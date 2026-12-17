@@ -1,0 +1,25 @@
+{
+  "final_text": "Moved Dockerfile line 1 to node:24-alpine and .tool-versions to 24. Added a test that checks engines.node matches .tool-versions.",
+  "outcome": { "status": "completed" },
+  "exit_classification": "success",
+  "usage": {
+    "turn": { "input_tokens": 18234, "output_tokens": 1207 },
+    "session": { "input_tokens": 18234, "output_tokens": 1207 }
+  },
+  "vortex": {
+    "phase": "ready",
+    "message": "Vortex analysis finished",
+    "binding": { "organization": "example-org", "project": "example-project" },
+    "available_tools": ["vortex_analyze_changes"],
+    "analysis": {
+      "scope": "task_changes",
+      "trigger": "completion",
+      "issues": [],
+      "findings": 0,
+      "change_status": "clean",
+      "analyzed_file_count": 3,
+      "coverage_incomplete": false,
+      "invocation_id": "example-invocation"
+    }
+  }
+}
