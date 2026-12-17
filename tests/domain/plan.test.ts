@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Pin, PinKind } from "../../src/domain/pin";
-import { planPinChange } from "../../src/domain/plan";
+import { orderForEdit, planPinChange } from "../../src/domain/plan";
 import { extractMajors } from "../../src/domain/version";
 
 const pin = (kind: PinKind, raw: string): Pin => ({
@@ -35,4 +35,36 @@ describe("planPinChange", () => {
     expect(planPinChange(pin("nvmrc", "v16.18.0"), 22)).toEqual({ from: "v16.18.0", to: "v22" }));
   test("nothing to change gives null", () =>
     expect(planPinChange(pin("engines", ">=22"), 22)).toBeNull());
+});
+
+describe("orderForEdit", () => {
+  test("Docker, then CI, then version files, then engines, then types", () =>
+    expect(
+      orderForEdit([
+        pin("types-node", "^20"),
+        pin("engines", ">=20"),
+        pin("nvmrc", "20"),
+        pin("ci-matrix", "[20]"),
+        pin("dockerfile", "node:20"),
+        pin("node-version", "20"),
+        pin("tool-versions", "20"),
+      ]).map((p) => p.kind),
+    ).toEqual([
+      "dockerfile",
+      "ci-matrix",
+      "nvmrc",
+      "node-version",
+      "tool-versions",
+      "engines",
+      "types-node",
+    ]));
+  test("keeps survey order within a kind and does not mutate the input", () => {
+    const input = [
+      pin("engines", ">=18"),
+      { ...pin("dockerfile", "node:20"), line: 9 },
+      pin("dockerfile", "node:18"),
+    ];
+    expect(orderForEdit(input).map((p) => p.raw)).toEqual(["node:20", "node:18", ">=18"]);
+    expect(input[0]?.kind).toBe("engines");
+  });
 });

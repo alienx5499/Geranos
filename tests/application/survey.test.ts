@@ -1,12 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import type { RepoFiles } from "../../src/application/ports";
 import { survey } from "../../src/application/survey";
-import { cycles, fixture, TODAY } from "../support/cycles";
+import { cycles, fixture, repoOf, TODAY } from "../support/cycles";
 
-const repoOf = (files: Record<string, string>): RepoFiles => ({
-  list: async () => Object.keys(files),
-  read: async (p) => files[p] ?? "",
-});
 const run = (files: Record<string, string>) =>
   survey({ files: repoOf(files), cycles: { fetch: async () => cycles } }, "owner/repo", TODAY);
 
