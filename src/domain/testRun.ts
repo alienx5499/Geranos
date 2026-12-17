@@ -1,0 +1,79 @@
+export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
+
+/** Lockfile to package manager, in precedence order for repos that carry more than one. */
+const LOCKFILES: readonly (readonly [string, PackageManager])[] = [
+  ["bun.lock", "bun"],
+  ["bun.lockb", "bun"],
+  ["pnpm-lock.yaml", "pnpm"],
+  ["yarn.lock", "yarn"],
+  ["package-lock.json", "npm"],
+  ["npm-shrinkwrap.json", "npm"],
+];
+
+/** `names`: file names at the repo root. No lockfile means npm with a plain install. */
+export function detectPackageManager(names: ReadonlySet<string>): {
+  pm: PackageManager;
+  locked: boolean;
+} {
+  const hit = LOCKFILES.find(([file]) => names.has(file));
+  return hit ? { pm: hit[1], locked: true } : { pm: "npm", locked: false };
+}
+
+export type StepEnd =
+  | { kind: "exit"; code: number }
+  | { kind: "signal"; signal: string }
+  | { kind: "timeout" }
+  | { kind: "missing-binary"; bin: string };
+
+export interface StepRun {
+  step: "node" | "install" | "test";
+  argv: string[];
+  end: StepEnd;
+  ms: number;
+  stdoutTail: string;
+  stderrTail: string;
+}
+
+/** Facts from one Verifier run; no judgement in here. */
+export interface TestRun {
+  packageManager: PackageManager;
+  hasTestScript: boolean;
+  /** in the order they ran; the run stops at the first step that does not exit 0 */
+  steps: StepRun[];
+  /** names the runner printed as failing, if it printed any */
+  failing: string[];
+}
+
+export type VerifyReason =
+  | "passed"
+  | "no-test-script"
+  | "missing-binary"
+  | "timed-out"
+  | "node-failed"
+  | "install-failed"
+  | "test-failed";
+
+export interface Verdict {
+  passed: boolean;
+  reason: VerifyReason;
+  failing: string[];
+}
+
+const isGreen = (s: StepRun) => s.end.kind === "exit" && s.end.code === 0;
+
+function reasonOf(s: StepRun): VerifyReason {
+  if (s.end.kind === "timeout") return "timed-out";
+  if (s.end.kind === "missing-binary") return "missing-binary";
+  return `${s.step}-failed`;
+}
+
+/** Pass means the repo's own test script exited 0 on the target Node; nothing else counts. */
+export function verdictOf(run: TestRun): Verdict {
+  const fail = (reason: VerifyReason): Verdict => ({ passed: false, reason, failing: run.failing });
+  if (!run.hasTestScript) return fail("no-test-script");
+  const red = run.steps.find((s) => !isGreen(s));
+  if (red) return fail(reasonOf(red));
+  return run.steps.some((s) => s.step === "test")
+    ? { passed: true, reason: "passed", failing: [] }
+    : fail("test-failed");
+}
