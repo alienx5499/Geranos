@@ -5,7 +5,7 @@ import { DEAD_DOCKERFILE, type FakeScript, fakeCrew, memoryLedger } from "../sup
 
 const A = "acme/api";
 const B = "acme/web";
-const night = (repos: string[]) => ({ repos, target: 22 });
+const night = (repos: string[]) => ({ repos, target: 24 });
 const crew = (script: FakeScript, entries: LedgerEntry[] = []) => {
   const ledger = memoryLedger(entries);
   return { ledger, ...fakeCrew(script, ledger) };
@@ -24,12 +24,12 @@ describe("runCrew", () => {
       `${A}:merge`,
       `${A}:report`,
     ]);
-    expect(c.edits[0]).toMatchObject({ attempt: 1, failing: [], target: 22 });
-    expect(c.edits[0]?.edits.map((e) => e.replacement)).toEqual(["node:22-alpine"]);
+    expect(c.edits[0]).toMatchObject({ attempt: 1, failing: [], target: 24 });
+    expect(c.edits[0]?.edits.map((e) => e.replacement)).toEqual(["node:24-alpine"]);
     expect(c.reports).toEqual([
       {
         repo: A,
-        target: 22,
+        target: 24,
         outcome: "merged",
         deadPins: 1,
         attempts: 1,
@@ -44,7 +44,7 @@ describe("runCrew", () => {
     await runCrew(c.deps, night([A]));
     expect(c.edits.map((e) => [e.attempt, e.failing])).toEqual([
       [1, []],
-      [2, ["test 1 on node 22"]],
+      [2, ["test 1 on node 24"]],
     ]);
     expect(c.reports[0]).toMatchObject({ outcome: "merged", attempts: 2 });
   });
@@ -58,7 +58,7 @@ describe("runCrew", () => {
     expect(c.reports[0]).toMatchObject({
       outcome: "tests-failed",
       attempts: 3,
-      failing: ["test 3 on node 22"],
+      failing: ["test 3 on node 24"],
       pr: null,
     });
   });
@@ -134,8 +134,8 @@ describe("runCrew", () => {
       { repo: B, status: "succeeded" },
     ]);
     const index = indexLedger(c.ledger.entries);
-    expect(index.get(jobKey(A, 22, "report"))?.done).toBe(true);
-    expect(index.get(jobKey(B, 22, "report"))?.done).toBe(true);
+    expect(index.get(jobKey(A, 24, "report"))?.done).toBe(true);
+    expect(index.get(jobKey(B, 24, "report"))?.done).toBe(true);
   });
 
   test("a role that throws fails the job and leaves its key started, not done", async () => {
@@ -153,7 +153,7 @@ describe("runCrew", () => {
 
   test("Surveyor target must match the night's target", async () => {
     const c = crew({ files: { [A]: DEAD_DOCKERFILE } });
-    const run = await runCrew(c.deps, { repos: [A], target: 24 });
+    const run = await runCrew(c.deps, { repos: [A], target: 22 });
     expect(run.jobs[0]?.status).toBe("failed");
     expect(c.calls).toEqual([]);
   });

@@ -54,12 +54,12 @@ async function pullThePlug(killAt: number) {
     },
     dying.ledger,
   );
-  const night1 = await runCrew(first.deps, { repos: [A, B], target: 22, signal: plug.signal });
+  const night1 = await runCrew(first.deps, { repos: [A, B], target: 24, signal: plug.signal });
   await dying.settled();
   const afterKill = indexLedger(await fileLedger(path).load());
 
   const second = fakeCrew({ ...script, verifyRuns }, fileLedger(path));
-  const night2 = await runCrew(second.deps, { repos: [A, B], target: 22 });
+  const night2 = await runCrew(second.deps, { repos: [A, B], target: 24 });
   const entries = await fileLedger(path).load();
   return { night1, night2, afterKill, first, second, entries };
 }
@@ -84,8 +84,8 @@ describe("pull the plug", () => {
       expect(r.second.calls).toHaveLength(night2Done.length);
 
       const finalIndex = indexLedger(r.entries);
-      expect(nextStep(finalIndex, A, 22)).toBeNull();
-      expect(nextStep(finalIndex, B, 22)).toBeNull();
+      expect(nextStep(finalIndex, A, 24)).toBeNull();
+      expect(nextStep(finalIndex, B, 24)).toBeNull();
       const reports = [...r.first.reports, ...r.second.reports];
       expect(reports.map((x) => [x.repo, x.outcome, x.attempts]).sort()).toEqual([
         [A, "merged", 2],

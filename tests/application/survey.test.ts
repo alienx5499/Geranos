@@ -13,12 +13,12 @@ describe("survey", () => {
       "src/app.ts": "FROM node:14",
     });
     expect(r.repo).toBe("owner/repo");
-    expect(r.target).toBe(22);
+    expect(r.target).toBe(24);
     expect(r.deadPins).toBe(3);
     expect(r.pins.map((p) => [p.file, p.line, p.raw, p.replacement])).toEqual([
-      [".nvmrc", 1, "v16.18.0", "v22"],
-      ["Dockerfile", 1, "node:20-alpine", "node:22-alpine"],
-      ["Dockerfile", 4, "node:20-alpine", "node:22-alpine"],
+      [".nvmrc", 1, "v16.18.0", "v24"],
+      ["Dockerfile", 1, "node:20-alpine", "node:24-alpine"],
+      ["Dockerfile", 4, "node:20-alpine", "node:24-alpine"],
     ]);
   });
 
@@ -32,7 +32,7 @@ describe("survey", () => {
         raw: "23.11.1",
         major: 23,
         dead: true,
-        replacement: "22",
+        replacement: "24",
       },
     ]);
     expect(r.deadPins).toBe(1);
@@ -51,14 +51,14 @@ describe("survey", () => {
     });
     expect(r.pins.find((p) => p.kind === "engines")).toMatchObject({
       dead: true,
-      replacement: "^22",
+      replacement: "^24",
     });
   });
 
   test("repo without pins", async () =>
     expect(await run({ "README.md": "hi" })).toEqual({
       repo: "owner/repo",
-      target: 22,
+      target: 24,
       deadPins: 0,
       pins: [],
     }));
