@@ -21,8 +21,14 @@ describe("isDead", () => {
 describe("targetMajor", () => {
   test("real data today is 22", () => expect(targetMajor(cycles, TODAY)).toBe(22));
   test("ignores a cycle that is not LTS yet", () =>
-    expect(targetMajor([c(22, "2027-04-30", "2024-10-29"), c(26, "2029-04-30", "2026-10-28")], new Date("2026-06-01"))).toBe(22));
+    expect(
+      targetMajor(
+        [c(22, "2027-04-30", "2024-10-29"), c(26, "2029-04-30", "2026-10-28")],
+        new Date("2026-06-01"),
+      ),
+    ).toBe(22));
   test("moves on when the oldest LTS dies", () =>
     expect(targetMajor(cycles, new Date("2027-05-01"))).toBe(24));
-  test("throws when nothing qualifies", () => expect(() => targetMajor([c(23, "2025-06-01")], TODAY)).toThrow());
+  test("throws when nothing qualifies", () =>
+    expect(() => targetMajor([c(23, "2025-06-01")], TODAY)).toThrow());
 });

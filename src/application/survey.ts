@@ -27,7 +27,10 @@ export async function survey(
   const deadMajors = new Set(cycles.filter((c) => isDead(c, today)).map((c) => c.cycle));
 
   const perFile = await Promise.all(
-    paths.filter(isPinFile).sort().map(async (p) => parsePins(p, await deps.files.read(p))),
+    paths
+      .filter(isPinFile)
+      .sort()
+      .map(async (p) => parsePins(p, await deps.files.read(p))),
   );
   const pins = perFile.flat().map((pin): SurveyedPin => {
     const dead = deadMajors.has(pin.major);

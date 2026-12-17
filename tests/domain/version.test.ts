@@ -23,12 +23,14 @@ describe("extractMajors", () => {
 
 describe("rewriteMajors", () => {
   const all = () => true;
-  test("keeps the tag suffix", () => expect(rewriteMajors("node:20-alpine", all, 22)).toBe("node:22-alpine"));
+  test("keeps the tag suffix", () =>
+    expect(rewriteMajors("node:20-alpine", all, 22)).toBe("node:22-alpine"));
   test("drops minor and patch", () => {
     expect(rewriteMajors("node:20.11.1-bookworm", all, 22)).toBe("node:22-bookworm");
     expect(rewriteMajors("v16.18.0", all, 22)).toBe("v22");
   });
   test("only replaces majors the predicate accepts", () =>
     expect(rewriteMajors("^20 || ^22 || ^24", (m) => m < 22, 22)).toBe("^22 || ^22 || ^24"));
-  test("leaves non-version text alone", () => expect(rewriteMajors("lts/*", all, 22)).toBe("lts/*"));
+  test("leaves non-version text alone", () =>
+    expect(rewriteMajors("lts/*", all, 22)).toBe("lts/*"));
 });

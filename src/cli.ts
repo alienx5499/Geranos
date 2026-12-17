@@ -9,5 +9,9 @@ if (!arg) {
   process.exit(2);
 }
 const root = resolve(arg);
-const report = await survey({ files: fsRepoFiles(root), cycles: endoflifeCycles() }, basename(root), new Date());
+const report = await survey(
+  { files: fsRepoFiles(root), cycles: endoflifeCycles() },
+  basename(root),
+  new Date(),
+);
 console.log(JSON.stringify(report, null, 2));
