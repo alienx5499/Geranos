@@ -7,8 +7,8 @@ const uniq = (parts: string[], sep: string) => [...new Set(parts.map((p) => p.tr
 // Rewriting several majors to one target leaves repeats; remove them so `^22 || ^22` never ships.
 function dedupe(kind: Pin["kind"], raw: string): string {
   if (kind === "engines") return uniq(raw.split("||"), " || ");
-  const inline = kind === "ci-matrix" ? INLINE_ARRAY.exec(raw) : null;
-  return inline ? `[${uniq(inline[1]!.split(","), ", ")}]` : raw;
+  const inline = kind === "ci-matrix" ? INLINE_ARRAY.exec(raw)?.[1] : undefined;
+  return inline === undefined ? raw : `[${uniq(inline.split(","), ", ")}]`;
 }
 
 /** Caller passes a dead pin: its own floor and everything below target are rewritten. */

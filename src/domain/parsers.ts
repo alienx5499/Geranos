@@ -1,17 +1,13 @@
 import type { Pin, PinKind } from "./pin";
 import { extractMajors } from "./version";
 
-const base = (file: string) => file.split("/").at(-1)!;
+const base = (file: string) => file.split("/").at(-1) ?? file;
 const VERSION_FILES = new Set([".nvmrc", ".node-version", ".tool-versions", "package.json"]);
 const WORKFLOW = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 
 export function isPinFile(file: string): boolean {
   const name = base(file);
-  return (
-    DOCKERFILE_NAME.test(name) ||
-    VERSION_FILES.has(name) ||
-    WORKFLOW.test(file)
-  );
+  return DOCKERFILE_NAME.test(name) || VERSION_FILES.has(name) || WORKFLOW.test(file);
 }
 
 function pinOf(file: string, kind: PinKind, line: number, raw: string): Pin[] {
@@ -31,23 +27,26 @@ const DOCKERFILE_NAME = /^Dockerfile|\.Dockerfile$/;
 
 const NEWLINE = /\r?\n/;
 const lines = (src: string) => src.split(NEWLINE);
+/** First capture group of a single-group pattern, or undefined when the line does not match. */
+const capture = (re: RegExp, line: string) => re.exec(line)?.[1];
 
 const dockerfile = (file: string, src: string) =>
   lines(src).flatMap((l, i) => {
-    const m = DOCKER_FROM.exec(l);
-    return m ? pinOf(file, "dockerfile", i + 1, m[1]!) : [];
+    const image = capture(DOCKER_FROM, l);
+    return image ? pinOf(file, "dockerfile", i + 1, image) : [];
   });
 
 function versionFile(file: string, kind: PinKind, src: string): Pin[] {
-  const ls = lines(src);
-  const i = ls.findIndex((l) => l.trim() !== "" && !l.trim().startsWith("#"));
-  return i < 0 ? [] : pinOf(file, kind, i + 1, ls[i]!.trim());
+  const ls = lines(src).map((l) => l.trim());
+  const i = ls.findIndex((l) => l !== "" && !l.startsWith("#"));
+  const first = ls[i];
+  return first === undefined ? [] : pinOf(file, kind, i + 1, first);
 }
 
 const toolVersions = (file: string, src: string) =>
   lines(src).flatMap((l, i) => {
-    const m = TOOL_LINE.exec(l);
-    return m ? pinOf(file, "tool-versions", i + 1, m[1]!) : [];
+    const version = capture(TOOL_LINE, l);
+    return version ? pinOf(file, "tool-versions", i + 1, version) : [];
   });
 
 function packageJson(file: string, src: string): Pin[] {
@@ -55,10 +54,10 @@ function packageJson(file: string, src: string): Pin[] {
   let inEngines = false;
   lines(src).forEach((l, i) => {
     if (ENGINES_KEY.test(l)) inEngines = true;
-    const engine = inEngines && ENGINES_NODE.exec(l);
-    if (engine) pins.push(...pinOf(file, "engines", i + 1, engine[1]!));
-    const types = TYPES_NODE.exec(l);
-    if (types) pins.push(...pinOf(file, "types-node", i + 1, types[1]!));
+    const engine = inEngines ? capture(ENGINES_NODE, l) : undefined;
+    if (engine) pins.push(...pinOf(file, "engines", i + 1, engine));
+    const types = capture(TYPES_NODE, l);
+    if (types) pins.push(...pinOf(file, "types-node", i + 1, types));
     if (inEngines && l.includes("}")) inEngines = false;
   });
   return pins;
@@ -69,16 +68,16 @@ const stripComment = (v: string) => v.replace(COMMENT_TAIL, "").trim();
 function workflow(file: string, src: string): Pin[] {
   const ls = lines(src);
   return ls.flatMap((l, i) => {
-    const m = WORKFLOW_KEY.exec(l);
-    if (!m) return [];
-    const value = stripComment(m[1]!);
+    const raw = capture(WORKFLOW_KEY, l);
+    if (raw === undefined) return [];
+    const value = stripComment(raw);
     if (value !== "") return pinOf(file, "ci-matrix", i + 1, value);
     // block list under the key: take the consecutive `- x` entries
     const items: Pin[] = [];
     for (let j = i + 1; j < ls.length; j++) {
-      const item = LIST_ITEM.exec(ls[j]!);
-      if (!item) break;
-      items.push(...pinOf(file, "ci-matrix", j + 1, stripComment(item[1]!)));
+      const item = capture(LIST_ITEM, ls[j] ?? "");
+      if (item === undefined) break;
+      items.push(...pinOf(file, "ci-matrix", j + 1, stripComment(item)));
     }
     return items;
   });
