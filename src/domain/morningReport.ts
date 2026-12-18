@@ -3,6 +3,7 @@ import { contentOf, type JobOutcome, type LedgerEntry, type StepName } from "./l
 import type { Pin } from "./pin";
 import { caughtLines, untrustedLines } from "./reportFlags";
 import type { GateDecision, VortexCheck } from "./sonar";
+import type { OtherFile } from "./workerNotes";
 
 /** Everything one night left behind; the report is built from this and nothing else. */
 export interface NightRecord {
@@ -72,6 +73,8 @@ export interface RepoReport {
   vortex: { attempt: number; check: VortexCheck }[];
   /** approval requests Tirion allowed with nobody there to approve them */
   asks: string[];
+  /** files the Worker changed outside the plan, as its last pass saw the worktree */
+  otherFiles: OtherFile[];
 }
 
 export interface MorningReport {
@@ -183,6 +186,7 @@ function repoReport(repo: string, entries: readonly LedgerEntry[], given?: JobOu
       c.vortex ? [{ attempt, check: c.vortex as VortexCheck }] : [],
     ),
     asks: edits.flatMap(({ c }) => texts(c.asks)),
+    otherFiles: (edits.at(-1)?.c.otherFiles as OtherFile[] | undefined) ?? [],
   };
 }
 

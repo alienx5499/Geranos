@@ -69,6 +69,14 @@ export const repoFacts = (r: RepoReport, target: number): [string, string][] => 
   ["Worker passes handed back", String(r.handBacks)],
   ["Steps re-run after a kill", String(r.rerunAfterKill)],
   ...(r.failure ? ([["Stopped because", r.failure]] as [string, string][]) : []),
+  ...(r.otherFiles.length
+    ? ([
+        [
+          "Other files the Worker changed",
+          r.otherFiles.map((f) => `${f.file} (${f.reason})`).join("; "),
+        ],
+      ] as [string, string][])
+    : []),
 ];
 
 export const NO_SURVEY = "No survey recorded, so the pins are unknown.";

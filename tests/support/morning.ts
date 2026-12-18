@@ -113,6 +113,7 @@ export const REPORT: MorningReport = {
       failure: null,
       vortex: [],
       asks: [],
+      otherFiles: [],
     },
     {
       repo: "acme/web",
@@ -150,6 +151,7 @@ export const REPORT: MorningReport = {
       failure: null,
       vortex: [],
       asks: [],
+      otherFiles: [],
     },
   ],
 };

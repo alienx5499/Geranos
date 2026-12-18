@@ -2,6 +2,7 @@ import type { NodeCycle } from "../domain/cycles";
 import type { JobOutcome, LedgerEntry } from "../domain/ledger";
 import type { MorningReport } from "../domain/morningReport";
 import type { GateDecision, QualityGate, SonarIssue, VortexCheck } from "../domain/sonar";
+import type { OtherFile } from "../domain/workerNotes";
 import type { SurveyedPin } from "./survey";
 
 export interface RepoFiles {
@@ -45,6 +46,8 @@ export type EditResult = {
   vortex?: VortexCheck | null;
   /** approval requests Tirion allowed unattended, as it printed them */
   asks?: string[];
+  /** files changed outside the planned pin moves and setup files, with the Worker's reason */
+  otherFiles?: OtherFile[];
 };
 export type VerifyResult = { passed: boolean; failing: string[] };
 /** `sha`: the head commit pushed, when known; the gate waits for SonarQube to analyse that one. */
@@ -63,7 +66,9 @@ export interface Verifier {
 
 /** Opens the PR, reads the quality gate and is the only role that merges. */
 export interface Warden {
-  openPr(change: Job & { edits: SurveyedPin[]; setup: string[] }): Promise<PullRequest>;
+  openPr(
+    change: Job & { edits: SurveyedPin[]; setup: string[]; otherFiles?: OtherFile[] },
+  ): Promise<PullRequest>;
   gate(job: Job & PullRequest): Promise<GateDecision>;
   merge(job: Job & PullRequest): Promise<MergeResult>;
 }

@@ -111,6 +111,12 @@ describe("editPrompt", () => {
     expect(p).toContain("SonarQube (Vortex) tools");
     expect(p).toContain("Do not commit, push");
   });
+  test("pin moves first, tests only when needed, and every other file listed with a reason", () => {
+    expect(p).toContain("Make the pin moves first");
+    expect(p).toContain("Only add or change tests when a move needs a guard or the tests broke");
+    expect(p).not.toContain("Add or update tests for any code you change");
+    expect(p).toContain("Other files:\n- path: one-line reason");
+  });
   test("is always safe to pass to --prompt", () => expect(() => tirionArgv(call(p))).not.toThrow());
 });
 
@@ -171,6 +177,7 @@ describe("tirionWorker", () => {
         coverageIncomplete: false,
       },
       asks: ["permission: allowed once MCP(mcp__sonarqube__x)"],
+      otherFiles: [],
     });
     const argv = f.calls[1] ?? [];
     expect(argv.slice(0, 2)).toEqual(["tirion", "--prompt"]);
@@ -183,6 +190,28 @@ describe("tirionWorker", () => {
       "tirion --prompt",
       "git rev-parse",
       "git status",
+    ]);
+  });
+  test("files outside the plan are kept with the reason from Tirion's final message", async () => {
+    const text = JSON.stringify({
+      final_text: "Done.\nOther files:\n- package-lock.json: npm install rewrote it s3cretvalue!",
+      exit_classification: "success",
+    });
+    const f = fake(ok(text));
+    const run: RunProcess = async (argv, o) =>
+      argv[1] === "status"
+        ? {
+            end: exit(0),
+            ms: 1,
+            stdout: " M Dockerfile\n?? sonar-project.properties\n?? package-lock.json\n?? x.js\n",
+            stderr: "",
+          }
+        : f.run(argv, o);
+    const w = tirionWorker(() => "/wt", { run, resultDir: f.resultDir, secrets: ["s3cretvalue!"] });
+    // the SonarQube setup files are planned too, so they are not "other"
+    expect((await w.edit({ ...task, setup: ["sonar-project.properties"] })).otherFiles).toEqual([
+      { file: "package-lock.json", reason: "npm install rewrote it [redacted]" },
+      { file: "x.js", reason: "no reason given" },
     ]);
   });
   test("the result file is read, and a stale one from a killed run is removed first", async () => {

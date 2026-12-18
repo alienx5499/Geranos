@@ -143,7 +143,7 @@ async function runJob(
     verify: () => deps.verifier.verify(job),
     "open-pr": () => {
       const { edits, setup } = must(state.plan, "plan");
-      return deps.warden.openPr({ ...job, edits, setup });
+      return deps.warden.openPr({ ...job, edits, setup, otherFiles: state.edit?.otherFiles ?? [] });
     },
     gate: () => deps.warden.gate({ ...job, ...must(state["open-pr"], "open-pr") }),
     merge: () => deps.warden.merge({ ...job, ...must(state["open-pr"], "open-pr") }),

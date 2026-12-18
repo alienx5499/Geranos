@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { buildMorningReport } from "../../src/domain/morningReport";
+import { repoFacts } from "../../src/domain/reportText";
 import { at, night, pin } from "../support/morning";
 
 const api = at("acme/api");
@@ -91,6 +92,32 @@ describe("report flags", () => {
     );
     expect(r.untrusted).toContain(
       "acme/api: Tirion was allowed 2 requests with nobody there to approve: a; b",
+    );
+  });
+
+  test("files the Worker changed outside the plan: the last pass's list, shown with reasons", () => {
+    const r = buildMorningReport(
+      night({
+        entries: [
+          api.done("edit", { changed: ["a.js"], otherFiles: [{ file: "a.js", reason: "old" }] }),
+          api.done(
+            "edit",
+            { changed: ["a.js"], otherFiles: [{ file: "package-lock.json", reason: "npm" }] },
+            2,
+          ),
+        ],
+      }),
+    );
+    const repo = r.repos[0];
+    expect(repo?.otherFiles).toEqual([{ file: "package-lock.json", reason: "npm" }]);
+    expect(repoFacts(repo!, 24)).toContainEqual([
+      "Other files the Worker changed",
+      "package-lock.json (npm)",
+    ]);
+    const none = buildMorningReport(night({ entries: [api.done("edit", { changed: [] })] }));
+    expect(none.repos[0]?.otherFiles).toEqual([]);
+    expect(repoFacts(none.repos[0]!, 24).map(([label]) => label)).not.toContain(
+      "Other files the Worker changed",
     );
   });
 });

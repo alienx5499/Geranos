@@ -2,6 +2,7 @@ import { mkdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { EditTask, Worker } from "../application/ports";
 import { redact } from "../domain/redact";
+import { otherFiles } from "../domain/workerNotes";
 import { type RunProcess, runProcess } from "./process";
 import { failureText, interpretTirion, permissionLines } from "./tirionResult";
 
@@ -88,13 +89,15 @@ export function editPrompt(task: EditTask): string {
       ]
     : [];
   return [
-    `Move this repository to Node ${task.target}. Make these version pin edits exactly, then fix anything they break:`,
+    `Move this repository to Node ${task.target}. Make the pin moves first, exactly as listed, then fix anything they break:`,
     ...edits,
     ...failing,
     ...setup,
     ...issues,
     "If SonarQube (Vortex) tools are available, check your changes with them and fix what they find.",
-    "Add or update tests for any code you change. Do not commit, push or open a pull request.",
+    "Only add or change tests when a move needs a guard or the tests broke. Do not commit, push or open a pull request.",
+    "When you finish, list every file you changed other than the pin files and the SonarQube files above, one line each, under this heading:",
+    "Other files:\n- path: one-line reason",
   ].join("\n");
 }
 
@@ -168,10 +171,13 @@ export const tirionWorker = (
       timeoutMs: GIT_TIMEOUT_MS,
     });
     if (git.end.kind !== "exit" || git.end.code !== 0) throw new Error("tirion: git status failed");
+    const changed = changedFiles(git.stdout);
+    const planned = [...task.edits.map((e) => e.file), ...task.setup];
     return {
-      changed: changedFiles(git.stdout),
+      changed,
       vortex: outcome.result.vortex,
       asks: permissionLines(stderr),
+      otherFiles: otherFiles(changed, planned, redact(outcome.result.finalText, secrets)),
     };
   },
 });

@@ -1,5 +1,6 @@
 import type { Pin } from "./pin";
 import type { GateDecision } from "./sonar";
+import type { OtherFile } from "./workerNotes";
 
 export type PinEdit = Pick<Pin, "file" | "line" | "raw"> & { replacement: string | null };
 
@@ -38,11 +39,24 @@ function setupSection(setup: readonly string[]): string[] {
   ];
 }
 
+function otherFilesSection(files: readonly OtherFile[]): string[] {
+  if (files.length === 0) return [];
+  return [
+    "## Other files the Worker changed",
+    "",
+    "| File | Why |",
+    "| --- | --- |",
+    ...files.map((f) => `| ${cell(f.file)} | ${cell(f.reason)} |`),
+    "",
+  ];
+}
+
 export function prBody(
   change: {
     target: number;
     edits: readonly PinEdit[];
     setup?: readonly string[];
+    otherFiles?: readonly OtherFile[];
   },
   decision: GateDecision | null,
 ): string {
@@ -60,6 +74,7 @@ export function prBody(
     ...rows,
     "",
     ...setupSection(change.setup ?? []),
+    ...otherFilesSection(change.otherFiles ?? []),
     "## SonarQube issue trail",
     "",
     decision

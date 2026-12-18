@@ -85,3 +85,22 @@ describe("SonarQube setup in the PR body", () => {
     expect(prBody({ target: 24, edits: [] }, null)).not.toContain("analysis added");
   });
 });
+
+describe("other files in the PR body", () => {
+  test("each file the Worker changed outside the plan, with its reason", () => {
+    const body = prBody(
+      {
+        target: 24,
+        edits: [],
+        otherFiles: [{ file: "package-lock.json", reason: "npm rewrote it | twice" }],
+      },
+      null,
+    );
+    expect(body).toContain(
+      "## Other files the Worker changed\n\n| File | Why |\n| --- | --- |\n| package-lock.json | npm rewrote it \\| twice |",
+    );
+  });
+  test("no section when the Worker kept to the plan", () => {
+    expect(prBody({ target: 24, edits: [], otherFiles: [] }, null)).not.toContain("Other files");
+  });
+});
