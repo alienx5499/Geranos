@@ -1,0 +1,36 @@
+import type { LedgerEntry, StepName } from "../domain/ledger";
+import type { GateDecision } from "../domain/sonar";
+import { ROLE_OF } from "./crewWorkflow";
+
+type Content = Record<string, unknown>;
+
+const list = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
+
+function gateLine(g: GateDecision): string {
+  const { fixed, introduced, unchanged } = g.trail;
+  const counts = `fixed ${fixed.length}, introduced ${introduced.length}, unchanged ${unchanged.length}`;
+  if (g.passed) return `gate OK; ${counts}`;
+  return `${g.reason}; ${counts}; ${g.handBack ? "handed back to Worker" : "nothing to hand back"}`;
+}
+
+const SUMMARY: Record<StepName, (c: Content) => string> = {
+  survey: (c) => `${c.deadPins} dead pins, target Node ${c.target}`,
+  edit: (c) => `changed ${list(c.changed).join(", ") || "nothing"}`,
+  verify: (c) =>
+    c.passed
+      ? "tests passed"
+      : `tests failed: ${list(c.failing).join(", ") || "no test names found"}`,
+  "open-pr": (c) => `PR ${c.pr}`,
+  gate: (c) => gateLine(c as unknown as GateDecision),
+  merge: (c) => (c.merged ? "merged" : `not merged (${c.reason})`),
+  report: (c) => String(c.outcome),
+};
+
+/** One readable line per finished ledger step: what each role decided, in run order. */
+export const decisionLines = (entries: readonly LedgerEntry[]): string[] =>
+  entries
+    .filter((e) => e.phase === "done")
+    .map((e) => {
+      const content = ((e.output as { content?: unknown } | null)?.content ?? {}) as Content;
+      return `${e.repo} ${e.step}#${e.attempt} ${ROLE_OF[e.step]}: ${SUMMARY[e.step](content)}`;
+    });

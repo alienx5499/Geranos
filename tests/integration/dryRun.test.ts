@@ -1,0 +1,110 @@
+import { afterAll, describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { RunProcess } from "../../src/adapters/process";
+import { runNight } from "../../src/night";
+import { cycles, TODAY } from "../support/cycles";
+
+const dir = mkdtempSync(join(tmpdir(), "geranos-dry-"));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+// fnm, the package manager and the tests all "pass" without running anything.
+const green: RunProcess = async () => ({
+  end: { kind: "exit", code: 0 },
+  ms: 1,
+  stdout: "",
+  stderr: "",
+});
+
+async function night(env: Record<string, string>, fetch?: typeof globalThis.fetch) {
+  const root = mkdtempSync(join(dir, "repo-"));
+  writeFileSync(join(root, "Dockerfile"), "FROM node:20-alpine\n");
+  writeFileSync(join(root, "package.json"), '{"scripts":{"test":"node -e 0"}}');
+  return runNight({
+    root,
+    repo: "acme/api",
+    mode: "dry-run",
+    env,
+    ledgerPath: join(root, "ledger.jsonl"),
+    today: TODAY,
+    cycles: { fetch: async () => cycles },
+    run: green,
+    has: () => false,
+    fetch,
+  });
+}
+
+describe("dry-run night", () => {
+  test("no Tirion, no token: stubs are named, the gate has no result, nothing merges", async () => {
+    const r = await night({});
+    expect(r.stubs).toEqual([
+      "Worker: tirion is not on PATH, so the stub Worker changes nothing",
+      "Sonar: SONAR_TOKEN is not set, so the stub reports no issues and no gate result",
+    ]);
+    expect(r.reports.map((x) => x.outcome)).toEqual(["gate-blocked"]);
+    expect(r.decisions).toEqual([
+      "acme/api survey#1 Surveyor: 1 dead pins, target Node 24",
+      "acme/api edit#1 Worker: changed nothing",
+      "acme/api verify#1 Verifier: tests passed",
+      "acme/api open-pr#1 Warden: PR dry-run://your-fork-owner/api/pull/1",
+      "acme/api gate#1 Warden: no quality gate result yet (status NONE); fixed 0, introduced 0, unchanged 0; nothing to hand back",
+      "acme/api report#1 Scribe: gate-blocked",
+    ]);
+    expect(r.github.map((c) => c.argv.slice(0, 3).join(" "))).toEqual([
+      "gh repo fork",
+      "git checkout -B",
+      "git add -A",
+      "git commit --allow-empty",
+      "git push --force",
+      "gh pr list",
+      "gh pr create",
+      "gh pr comment",
+    ]);
+  });
+
+  test("with a token the Sonar adapter is read and an OK gate reaches merge, which a dry run only records", async () => {
+    const gets: string[] = [];
+    const fetch = (async (url: string) => {
+      gets.push(new URL(url).pathname);
+      const body = url.includes("project_status")
+        ? { projectStatus: { status: "OK", conditions: [] } }
+        : { issues: [], total: 0 };
+      return new Response(JSON.stringify(body));
+    }) as unknown as typeof globalThis.fetch;
+    const r = await night(
+      { SONAR_TOKEN: "t", SONAR_ORGANIZATION: "night", GITHUB_FORK_OWNER: "me" },
+      fetch,
+    );
+    expect(r.stubs).toEqual(["Worker: tirion is not on PATH, so the stub Worker changes nothing"]);
+    expect(new Set(gets)).toEqual(
+      new Set(["/api/issues/search", "/api/qualitygates/project_status"]),
+    );
+    expect(r.decisions.slice(-3)).toEqual([
+      "acme/api gate#1 Warden: gate OK; fixed 0, introduced 0, unchanged 0",
+      "acme/api merge#1 Warden: not merged (dry run: merge recorded, not sent)",
+      "acme/api report#1 Scribe: merge-refused",
+    ]);
+    expect(r.github.at(-1)?.argv).toEqual([
+      "gh",
+      "pr",
+      "merge",
+      "dry-run://me/api/pull/1",
+      "--squash",
+    ]);
+  });
+
+  test("live mode refuses to start on stubs", async () => {
+    const root = mkdtempSync(join(dir, "live-"));
+    expect(
+      runNight({
+        root,
+        repo: "acme/api",
+        mode: "live",
+        env: {},
+        ledgerPath: join(root, "l.jsonl"),
+        has: () => false,
+      }),
+    ).rejects.toThrow("live mode needs");
+  });
+});
