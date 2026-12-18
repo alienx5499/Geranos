@@ -4,7 +4,7 @@ import type { GateDecision } from "./sonar";
 export type PinEdit = Pick<Pin, "file" | "line" | "raw"> & { replacement: string | null };
 
 // A pipe inside a cell would split the Markdown table row.
-const cell = (text: string) => text.replaceAll("|", "\\|");
+export const cell = (text: string) => text.replaceAll("|", "\\|");
 const keys = (list: readonly string[]) =>
   list.length ? list.map((k) => `\`${cell(k)}\``).join(", ") : "none";
 

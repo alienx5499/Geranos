@@ -1,0 +1,110 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`renderMarkdown fixed report 1`] = `
+"# Upgrade desk, night edition
+
+_2026-12-18, target Node 24_
+
+**Node 20 has been dead 232 days (end of life 2026-04-30).**
+
+Node 16 has been dead 1194 days (end of life 2023-09-11).
+
+## Front page
+
+**2** repos · **1** merged · **1** blocked · **0** nothing to do · **0** unfinished · **2** dead pins removed (merged)
+
+Dead pins: 3 planned, 3 changed by the Worker, 2 in merged PRs.
+
+## Blocked by the gate
+
+- acme/web: no quality gate result yet (status NONE)
+
+## Caught red-handed
+
+- acme/api: the Verifier caught 1 failing test on pass 1: auth > logs in
+- acme/api: the gate caught 1 new issue on pass 1: AX-1
+
+## Things I would not trust
+
+- Stand-in: Worker: tirion is not on PATH
+- acme/web: gate pass 1 had no result (status NONE), so code quality after the change is unknown
+
+## Repos
+
+### acme/api: merged
+
+| File | Line | From | To | Changed |
+| --- | --- | --- | --- | --- |
+| Dockerfile | 1 | \`node:20-alpine\` | \`node:24-alpine\` | yes |
+| .nvmrc | 1 | \`v16.18.0\` | \`v24\` | yes |
+
+- Tests on Node 24: pass 1 failed (auth > logs in); pass 2 passed
+- Quality gate: pass 1 ERROR (gate status ERROR: 0 failed conditions, 1 new issues): fixed 0, introduced 1 [AX-1], unchanged 1; pass 2 OK: fixed 1, introduced 0, unchanged 1
+- PR: https://github.com/me/api/pull/7
+- Merge: merged
+- Worker passes handed back: 2
+- Steps re-run after a kill: 1
+
+### acme/web: blocked by the quality gate
+
+| File | Line | From | To | Changed |
+| --- | --- | --- | --- | --- |
+| package.json | 5 | \`^20 \\|\\| ^22\` | \`^24\` | yes |
+
+- Tests on Node 24: pass 1 passed
+- Quality gate: pass 1 NONE (no quality gate result yet (status NONE)): fixed 0, introduced 0, unchanged 0
+- PR: dry-run://me/web/pull/1
+- Merge: never ran
+- Worker passes handed back: 0
+- Steps re-run after a kill: 0
+"
+`;
+
+exports[`renderHtml fixed report 1`] = `
+"<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upgrade desk, night edition: 2026-12-18</title>
+<style>
+:root{--ink:#1b1a17;--paper:#f6f1e7;--rule:#1b1a17;--muted:#5d584e;--ok:#1f6b3a;--bad:#a3201c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
+main{max-width:1080px;margin:0 auto;padding:32px 24px 48px}
+.mast{text-align:center;border-bottom:4px double var(--rule);padding-bottom:12px}
+.kicker,.dateline,.label,th{font:600 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
+.mast h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:6px 0}
+.dateline{color:var(--muted);border-top:1px solid var(--rule);padding-top:8px;margin:10px 0 0}
+.lead{text-align:center;padding:18px 0;border-bottom:1px solid var(--rule)}
+.lead h2{font-size:clamp(24px,3.4vw,36px);margin:0;text-wrap:balance}
+.lead p{margin:6px 0 0;color:var(--muted)}
+.numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border-bottom:1px solid var(--rule)}
+.numbers div{padding:14px 10px;text-align:center;border-right:1px solid #cfc7b6}
+.numbers div:last-child{border-right:0}
+.numbers b{display:block;font-size:34px;line-height:1.1}
+.pins{text-align:center;margin:10px 0 0;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin:22px 0;border-bottom:1px solid var(--rule);padding-bottom:18px}
+.cols h3,.repos>h3{font-size:20px;border-bottom:1px solid var(--rule);margin:0 0 8px;padding-bottom:4px}
+.cols ul{margin:0;padding-left:18px}.cols li{margin:0 0 6px}
+.cols .empty{color:var(--muted);font-style:italic;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.card{position:relative;border:1px solid var(--rule);background:#fffdf8;padding:16px 16px 10px}
+.card h4{font-size:20px;margin:0 110px 2px 0;word-break:break-word}
+.card .outcome{margin:0 0 10px;color:var(--muted);font-style:italic}
+.stamp{position:absolute;top:14px;right:12px;transform:rotate(-6deg);border:2px solid;padding:2px 8px;font:700 13px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase}
+.stamp.ok{color:var(--ok)}.stamp.bad{color:var(--bad)}.stamp.none{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 10px}
+th,td{text-align:left;border-bottom:1px solid #d8d0bf;padding:4px 6px;vertical-align:top}
+code{font:13px ui-monospace,Menlo,monospace;word-break:break-all}
+dl{margin:0;font-size:15px}dt{margin-top:6px}dd{margin:0;word-break:break-word}
+footer{margin-top:28px;border-top:4px double var(--rule);padding-top:10px;color:var(--muted);font-size:14px;text-align:center}
+</style></head>
+<body><main>
+<header class="mast"><p class="kicker">Geranos</p><h1>Upgrade desk, night edition</h1><p class="dateline">2026-12-18 · target Node 24</p></header>
+<section class="lead"><h2>Node 20 has been dead 232 days (end of life 2026-04-30).</h2><p>Node 16 has been dead 1194 days (end of life 2023-09-11).</p></section>
+<section class="numbers"><div><b>2</b><span class="label">repos</span></div><div><b>1</b><span class="label">merged</span></div><div><b>1</b><span class="label">blocked</span></div><div><b>0</b><span class="label">nothing to do</span></div><div><b>0</b><span class="label">unfinished</span></div><div><b>2</b><span class="label">dead pins removed (merged)</span></div></section>
+<p class="pins">Dead pins: 3 planned, 3 changed by the Worker, 2 in merged PRs.</p>
+<div class="cols"><section><h3>Blocked by the gate</h3><ul><li>acme/web: no quality gate result yet (status NONE)</li></ul></section><section><h3>Caught red-handed</h3><ul><li>acme/api: the Verifier caught 1 failing test on pass 1: auth &gt; logs in</li><li>acme/api: the gate caught 1 new issue on pass 1: AX-1</li></ul></section><section><h3>Things I would not trust</h3><ul><li>Stand-in: Worker: tirion is not on PATH</li><li>acme/web: gate pass 1 had no result (status NONE), so code quality after the change is unknown</li></ul></section></div>
+<section class="repos"><h3>Repos</h3><div class="grid"><article class="card"><span class="stamp ok">Gate OK</span><h4>acme/api</h4><p class="outcome">merged</p><table><thead><tr><th>Pin</th><th>From</th><th>To</th><th>Changed</th></tr></thead><tbody><tr><td>Dockerfile:1</td><td><code>node:20-alpine</code></td><td><code>node:24-alpine</code></td><td>yes</td></tr><tr><td>.nvmrc:1</td><td><code>v16.18.0</code></td><td><code>v24</code></td><td>yes</td></tr></tbody></table><dl><dt class="label">Tests on Node 24</dt><dd>pass 1 failed (auth &gt; logs in); pass 2 passed</dd><dt class="label">Quality gate</dt><dd>pass 1 ERROR (gate status ERROR: 0 failed conditions, 1 new issues): fixed 0, introduced 1 [AX-1], unchanged 1; pass 2 OK: fixed 1, introduced 0, unchanged 1</dd><dt class="label">PR</dt><dd>https://github.com/me/api/pull/7</dd><dt class="label">Merge</dt><dd>merged</dd><dt class="label">Worker passes handed back</dt><dd>2</dd><dt class="label">Steps re-run after a kill</dt><dd>1</dd></dl></article><article class="card"><span class="stamp bad">Gate NONE</span><h4>acme/web</h4><p class="outcome">blocked by the quality gate</p><table><thead><tr><th>Pin</th><th>From</th><th>To</th><th>Changed</th></tr></thead><tbody><tr><td>package.json:5</td><td><code>^20 || ^22</code></td><td><code>^24</code></td><td>yes</td></tr></tbody></table><dl><dt class="label">Tests on Node 24</dt><dd>pass 1 passed</dd><dt class="label">Quality gate</dt><dd>pass 1 NONE (no quality gate result yet (status NONE)): fixed 0, introduced 0, unchanged 0</dd><dt class="label">PR</dt><dd>dry-run://me/web/pull/1</dd><dt class="label">Merge</dt><dd>never ran</dd><dt class="label">Worker passes handed back</dt><dd>0</dd><dt class="label">Steps re-run after a kill</dt><dd>0</dd></dl></article></div></section>
+<footer>Every line on this page comes from the night's ledger, the Scribe's reports, the stand-in notices and the endoflife.date cycle data. Where a field is missing, the page says so.</footer>
+</main></body></html>
+"
+`;
