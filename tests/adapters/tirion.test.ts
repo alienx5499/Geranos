@@ -20,6 +20,7 @@ const task: EditTask = {
   target: 24,
   attempt: 2,
   failing: ["src/a.test.ts > adds"],
+  issues: [],
   edits: [
     {
       file: "Dockerfile",
@@ -58,6 +59,15 @@ describe("editPrompt", () => {
     expect(p).toContain("Node 24");
     expect(p).toContain("Dockerfile line 1: node:20-alpine -> node:24-alpine");
     expect(p).toContain("- src/a.test.ts > adds");
+  });
+  test("SonarQube issues from a failed gate are named for fixing", () => {
+    const q = editPrompt({
+      ...task,
+      issues: ["AX-1 typescript:S1854 at src/a.ts:3: Remove this."],
+    });
+    expect(q).toContain("SonarQube quality gate failed");
+    expect(q).toContain("- AX-1 typescript:S1854 at src/a.ts:3: Remove this.");
+    expect(p).not.toContain("SonarQube");
   });
   test("first pass has no failing section", () =>
     expect(editPrompt({ ...task, attempt: 1, failing: [] })).not.toContain("failed"));

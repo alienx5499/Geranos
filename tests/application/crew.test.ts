@@ -25,8 +25,9 @@ describe("runCrew", () => {
       `${A}:merge`,
       `${A}:report`,
     ]);
-    expect(c.edits[0]).toMatchObject({ attempt: 1, failing: [], target: 24 });
+    expect(c.edits[0]).toMatchObject({ attempt: 1, failing: [], issues: [], target: 24 });
     expect(c.edits[0]?.edits.map((e) => e.replacement)).toEqual(["node:24-alpine"]);
+    expect(c.opened[0]?.edits.map((e) => e.replacement)).toEqual(["node:24-alpine"]);
     expect(c.reports).toEqual([
       {
         repo: A,
@@ -69,6 +70,53 @@ describe("runCrew", () => {
     await runCrew(c.deps, night([A]));
     expect(c.calls).not.toContain(`${A}:merge`);
     expect(c.reports[0]?.outcome).toBe("gate-blocked");
+  });
+
+  test("a red gate hands the new issues back to Worker, then merges on OK", async () => {
+    const c = crew({ files: { [A]: DEAD_DOCKERFILE }, gateFails: { [A]: 1 } });
+    await runCrew(c.deps, night([A]));
+    expect(c.calls).toEqual([
+      `${A}:edit`,
+      `${A}:verify`,
+      `${A}:open-pr`,
+      `${A}:gate`,
+      `${A}:edit`,
+      `${A}:verify`,
+      `${A}:open-pr`,
+      `${A}:gate`,
+      `${A}:merge`,
+      `${A}:report`,
+    ]);
+    expect(c.edits.map((e) => [e.attempt, e.issues])).toEqual([
+      [1, []],
+      [2, ["AX-1 typescript:S1854 at src/a.ts:1: Remove this useless assignment."]],
+    ]);
+    expect(c.reports[0]).toMatchObject({ outcome: "merged", attempts: 2 });
+  });
+
+  test("gate hand-backs stop after 2 fix passes and nothing merges", async () => {
+    const c = crew({ files: { [A]: DEAD_DOCKERFILE }, gateFails: { [A]: 9 } });
+    await runCrew(c.deps, night([A]));
+    expect(c.calls.filter((x) => x.endsWith(":gate"))).toHaveLength(3);
+    expect(c.calls).not.toContain(`${A}:merge`);
+    expect(c.reports[0]).toMatchObject({ outcome: "gate-blocked", attempts: 3 });
+  });
+
+  test("the ledger keeps each gate decision with its reason and trail", async () => {
+    const c = crew({ files: { [A]: DEAD_DOCKERFILE }, gateFails: { [A]: 1 } });
+    await runCrew(c.deps, night([A]));
+    const gates = c.ledger.entries.filter((e) => e.step === "gate" && e.phase === "done");
+    expect(gates.map((e) => (e.output as { content: { passed: boolean } }).content.passed)).toEqual(
+      [false, true],
+    );
+    expect(JSON.stringify(gates[0]?.output)).toContain("AX-1");
+  });
+
+  test("Warden refusing the merge is reported as merge-refused", async () => {
+    const c = crew({ files: { [A]: DEAD_DOCKERFILE } });
+    c.deps.warden.merge = async () => ({ merged: false, reason: "gate is ERROR at merge time" });
+    await runCrew(c.deps, night([A]));
+    expect(c.reports[0]?.outcome).toBe("merge-refused");
   });
 
   test("no dead pins: straight to the report", async () => {

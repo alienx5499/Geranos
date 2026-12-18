@@ -18,12 +18,14 @@ import {
   type StepName,
 } from "../domain/ledger";
 import { orderForEdit } from "../domain/plan";
+import { fixRequests, type GateDecision } from "../domain/sonar";
 import { crewWorkflow, type RoleCalls } from "./crewWorkflow";
 import type {
   EditResult,
   Job,
   JobLedger,
   JobReport,
+  MergeResult,
   NodeCycles,
   PullRequest,
   RepoFiles,
@@ -67,8 +69,8 @@ interface JobState {
   edit?: EditResult;
   verify?: VerifyResult;
   "open-pr"?: PullRequest;
-  gate?: { passed: boolean };
-  merge?: { merged: boolean };
+  gate?: GateDecision;
+  merge?: MergeResult;
 }
 
 const LEDGER_STEPS: ReadonlySet<string> = new Set(STEPS);
@@ -128,9 +130,10 @@ async function runJob(
         attempt: passes.get("edit") ?? 1,
         edits: must(state.plan, "plan").edits,
         failing: state.verify?.failing ?? [],
+        issues: state.gate ? fixRequests(state.gate) : [],
       }),
     verify: () => deps.verifier.verify(job),
-    "open-pr": () => deps.warden.openPr(job),
+    "open-pr": () => deps.warden.openPr({ ...job, edits: must(state.plan, "plan").edits }),
     gate: () => deps.warden.gate({ ...job, ...must(state["open-pr"], "open-pr") }),
     merge: () => deps.warden.merge({ ...job, ...must(state["open-pr"], "open-pr") }),
     report: async () => {

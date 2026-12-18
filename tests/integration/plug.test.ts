@@ -14,9 +14,11 @@ const B = "acme/web";
 const script: FakeScript = {
   files: { [A]: DEAD_DOCKERFILE, [B]: { ".nvmrc": "v16.18.0\n" } },
   verifyFails: { [A]: 1 },
+  gateFails: { [A]: 1 },
 };
-// A: edit, verify (red), edit, verify, open-pr, gate, merge, report = 8; B: 6 without the fix loop.
-const ROLE_CALLS = 14;
+// A: edit, verify (red), edit, verify, open-pr, gate (red), edit, verify, open-pr, gate, merge,
+// report = 12; B: edit, verify, open-pr, gate, merge, report = 6.
+const ROLE_CALLS = 18;
 
 const dir = mkdtempSync(join(tmpdir(), "geranos-plug-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -41,12 +43,14 @@ async function pullThePlug(killAt: number) {
   const path = join(dir, `ledger-${killAt}.jsonl`);
   const plug = new AbortController();
   const verifyRuns = new Map<string, number>();
+  const gateRuns = new Map<string, number>();
   const dying = killable(fileLedger(path), plug.signal);
   let seen = 0;
   const first = fakeCrew(
     {
       ...script,
       verifyRuns,
+      gateRuns,
       beforeCall: () => {
         if (++seen < killAt) return;
         plug.abort();
@@ -59,7 +63,7 @@ async function pullThePlug(killAt: number) {
   await dying.settled();
   const afterKill = indexLedger(await fileLedger(path).load());
 
-  const second = fakeCrew({ ...script, verifyRuns }, fileLedger(path));
+  const second = fakeCrew({ ...script, verifyRuns, gateRuns }, fileLedger(path));
   const night2 = await runCrew(second.deps, { repos: [A, B], target: 24 });
   const entries = await fileLedger(path).load();
   return { night1, night2, afterKill, first, second, entries };
@@ -88,8 +92,11 @@ describe("pull the plug", () => {
       expect(nextStep(finalIndex, sha256, A, 24)).toBeNull();
       expect(nextStep(finalIndex, sha256, B, 24)).toBeNull();
       const reports = [...r.first.reports, ...r.second.reports];
+      // the gate hand-back happened once, before or after the kill, never twice
+      const gateDone = done.filter((e) => e.repo === A && e.step === "gate");
+      expect(gateDone.map((e) => e.attempt)).toEqual([1, 2]);
       expect(reports.map((x) => [x.repo, x.outcome, x.attempts]).sort()).toEqual([
-        [A, "merged", 2],
+        [A, "merged", 3],
         [B, "merged", 1],
       ]);
     });

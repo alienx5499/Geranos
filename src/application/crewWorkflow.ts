@@ -55,6 +55,11 @@ const HANDOFFS = [
   workflowEdge("verify", "open-pr", passed),
   workflowEdge("verify", "report", otherwise),
   workflowEdge("open-pr", "gate"),
+  workflowLoopEdge("gate", "edit", {
+    until: { path: "output.content.handBack", equals: false },
+    maxPasses: MAX_FIX_LOOPS + 1,
+    label: "Warden hands SonarQube issues back to Worker",
+  }),
   workflowEdge("gate", "merge", passed),
   workflowEdge("gate", "report", otherwise),
   workflowEdge("merge", "report"),

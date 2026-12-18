@@ -81,10 +81,17 @@ export function editPrompt(task: EditTask): string {
         ...task.failing.map((t) => `- ${t}`),
       ]
     : [];
+  const issues = task.issues.length
+    ? [
+        "The SonarQube quality gate failed on the pull request. Fix these at the cause; do not suppress or mark them as false positives:",
+        ...task.issues.map((i) => `- ${i}`),
+      ]
+    : [];
   return [
     `Move this repository to Node ${task.target}. Make these version pin edits exactly, then fix anything they break:`,
     ...edits,
     ...failing,
+    ...issues,
     "Add or update tests for any code you change. Do not commit, push or open a pull request.",
   ].join("\n");
 }
@@ -193,3 +200,6 @@ export const tirionWorker = (
     return { changed: changedFiles(git.stdout) };
   },
 });
+
+/** Stands in when `tirion` is not installed: changes nothing, so the run shows the other roles only. */
+export const tirionStub: Worker = { edit: async () => ({ changed: [] }) };

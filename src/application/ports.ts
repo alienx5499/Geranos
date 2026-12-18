@@ -1,6 +1,6 @@
 import type { NodeCycle } from "../domain/cycles";
 import type { JobOutcome, LedgerEntry } from "../domain/ledger";
-import type { QualityGate, SonarIssue } from "../domain/sonar";
+import type { GateDecision, QualityGate, SonarIssue } from "../domain/sonar";
 import type { SurveyedPin } from "./survey";
 
 export interface RepoFiles {
@@ -30,6 +30,8 @@ export interface EditTask extends Job {
   edits: SurveyedPin[];
   /** test names the Verifier reported on the previous pass; empty on the first */
   failing: string[];
+  /** SonarQube issues and failed gate conditions from the last failed gate; empty before any */
+  issues: string[];
 }
 
 export type EditResult = { changed: string[] };
@@ -49,9 +51,9 @@ export interface Verifier {
 
 /** Opens the PR, reads the quality gate and is the only role that merges. */
 export interface Warden {
-  openPr(job: Job): Promise<PullRequest>;
-  gate(job: Job & PullRequest): Promise<{ passed: boolean }>;
-  merge(job: Job & PullRequest): Promise<{ merged: boolean }>;
+  openPr(change: Job & { edits: SurveyedPin[] }): Promise<PullRequest>;
+  gate(job: Job & PullRequest): Promise<GateDecision>;
+  merge(job: Job & PullRequest): Promise<MergeResult>;
 }
 
 export type JobReport = Job & {
