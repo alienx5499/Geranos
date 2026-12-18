@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { sha256 } from "../../src/adapters/sha256";
 import { runCrew } from "../../src/application/crew";
 import { indexLedger, jobKey, type LedgerEntry } from "../../src/domain/ledger";
 import { DEAD_DOCKERFILE, type FakeScript, fakeCrew, memoryLedger } from "../support/crewFakes";
@@ -134,8 +135,8 @@ describe("runCrew", () => {
       { repo: B, status: "succeeded" },
     ]);
     const index = indexLedger(c.ledger.entries);
-    expect(index.get(jobKey(A, 24, "report"))?.done).toBe(true);
-    expect(index.get(jobKey(B, 24, "report"))?.done).toBe(true);
+    expect(index.get(jobKey(sha256, A, 24, "report"))?.done).toBe(true);
+    expect(index.get(jobKey(sha256, B, 24, "report"))?.done).toBe(true);
   });
 
   test("a role that throws fails the job and leaves its key started, not done", async () => {

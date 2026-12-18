@@ -3,6 +3,7 @@ import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileLedger } from "../../src/adapters/fileLedger";
+import { sha256 } from "../../src/adapters/sha256";
 import { jobKey, type LedgerEntry } from "../../src/domain/ledger";
 
 const dir = mkdtempSync(join(tmpdir(), "geranos-ledger-"));
@@ -11,7 +12,7 @@ let n = 0;
 const fresh = () => join(dir, `ledger-${n++}.jsonl`);
 
 const entry = (step: LedgerEntry["step"], phase: LedgerEntry["phase"]): LedgerEntry => ({
-  key: jobKey("a/b", 22, step),
+  key: jobKey(sha256, "a/b", 22, step),
   repo: "a/b",
   target: 22,
   step,

@@ -1,3 +1,4 @@
+import { sha256 } from "../../src/adapters/sha256";
 import type { CrewDeps } from "../../src/application/crew";
 import type { EditTask, JobLedger, JobReport } from "../../src/application/ports";
 import type { LedgerEntry } from "../../src/domain/ledger";
@@ -44,6 +45,7 @@ export function fakeCrew(script: FakeScript, ledger: JobLedger = memoryLedger())
     cycles: { fetch: async () => cycles },
     today: TODAY,
     ledger,
+    hash: sha256,
     worker: {
       edit: (t) =>
         role(t.repo, "edit", () => {

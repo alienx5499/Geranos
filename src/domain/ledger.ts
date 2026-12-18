@@ -1,5 +1,3 @@
-import { createHash } from "node:crypto";
-
 /** Run order of one repo job. Planner is pure and re-derived on resume, so it has no ledger step. */
 export const STEPS = ["survey", "edit", "verify", "open-pr", "gate", "merge", "report"] as const;
 export type StepName = (typeof STEPS)[number];
@@ -25,10 +23,19 @@ export interface KeyState {
 }
 export type LedgerIndex = ReadonlyMap<string, KeyState>;
 
+/** Hex digest of a text; passed in so the ledger rules hold no crypto library. */
+export type Hash = (text: string) => string;
+
 /** hash(repo|target|step); a fix-loop pass adds `#attempt` so each pass is its own key. */
-export function jobKey(repo: string, target: number, step: StepName, attempt = 1): string {
+export function jobKey(
+  hash: Hash,
+  repo: string,
+  target: number,
+  step: StepName,
+  attempt = 1,
+): string {
   const name = attempt === 1 ? step : `${step}#${attempt}`;
-  return createHash("sha256").update(`${repo}|${target}|${name}`).digest("hex").slice(0, 16);
+  return hash(`${repo}|${target}|${name}`).slice(0, 16);
 }
 
 export function indexLedger(entries: readonly LedgerEntry[]): LedgerIndex {
@@ -43,9 +50,14 @@ export function indexLedger(entries: readonly LedgerEntry[]): LedgerIndex {
 export const isDone = (index: LedgerIndex, key: string): boolean => index.get(key)?.done === true;
 
 /** First step whose first pass is not done; null once the report is written. */
-export function nextStep(index: LedgerIndex, repo: string, target: number): StepName | null {
-  if (isDone(index, jobKey(repo, target, "report"))) return null;
-  return STEPS.find((s) => !isDone(index, jobKey(repo, target, s))) ?? null;
+export function nextStep(
+  index: LedgerIndex,
+  hash: Hash,
+  repo: string,
+  target: number,
+): StepName | null {
+  if (isDone(index, jobKey(hash, repo, target, "report"))) return null;
+  return STEPS.find((s) => !isDone(index, jobKey(hash, repo, target, s))) ?? null;
 }
 
 export interface ResumeSummary {

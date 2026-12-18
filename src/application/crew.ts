@@ -7,6 +7,7 @@ import {
   type WorkflowStepHooks,
 } from "@future-agi/omega-core";
 import {
+  type Hash,
   indexLedger,
   jobKey,
   type LedgerIndex,
@@ -39,6 +40,8 @@ export interface CrewDeps {
   cycles: NodeCycles;
   today: Date;
   ledger: JobLedger;
+  /** makes the ledger keys */
+  hash: Hash;
   worker: Worker;
   verifier: Verifier;
   warden: Warden;
@@ -157,7 +160,7 @@ async function runJob(
       if (step === null) return;
       const attempt = (passes.get(step) ?? 0) + 1;
       passes.set(step, attempt);
-      const key = jobKey(job.repo, job.target, step, attempt);
+      const key = jobKey(deps.hash, job.repo, job.target, step, attempt);
       const saved = index.get(key);
       if (saved?.done) {
         remember(node.id, saved.output);
@@ -170,7 +173,7 @@ async function runJob(
       const step = asStep(node.id);
       if (step === null) return;
       const attempt = passes.get(step) ?? 1;
-      const key = jobKey(job.repo, job.target, step, attempt);
+      const key = jobKey(deps.hash, job.repo, job.target, step, attempt);
       await deps.ledger.append({ key, ...job, step, attempt, phase: "done", output });
     },
   };

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { sha256 } from "../../src/adapters/sha256";
 import {
   indexLedger,
   isDone,
@@ -13,7 +14,7 @@ import {
 
 const R = "owner/repo";
 const started = (step: StepName, attempt = 1): LedgerEntry => ({
-  key: jobKey(R, 22, step, attempt),
+  key: jobKey(sha256, R, 22, step, attempt),
   repo: R,
   target: 22,
   step,
@@ -28,49 +29,67 @@ const done = (step: StepName, attempt = 1, output: unknown = { ok: true }): Ledg
 
 describe("jobKey", () => {
   test("is stable and short hex", () => {
-    expect(jobKey(R, 22, "edit")).toBe(jobKey(R, 22, "edit"));
-    expect(jobKey(R, 22, "edit")).toMatch(/^[0-9a-f]{16}$/);
+    expect(jobKey(sha256, R, 22, "edit")).toBe(jobKey(sha256, R, 22, "edit"));
+    expect(jobKey(sha256, R, 22, "edit")).toMatch(/^[0-9a-f]{16}$/);
+  });
+  test("sha256 keys are unchanged from earlier ledgers", () => {
+    expect(jobKey(sha256, R, 22, "edit")).toBe("00e630cb4bec07f4");
+    expect(jobKey(sha256, R, 22, "edit", 2)).toBe("c8998e99c8ee4814");
+  });
+  test("hashes repo|target|step#attempt with the hash it is given", () => {
+    const seen: string[] = [];
+    jobKey(
+      (t) => {
+        seen.push(t);
+        return "0";
+      },
+      R,
+      22,
+      "edit",
+      3,
+    );
+    expect(seen).toEqual(["owner/repo|22|edit#3"]);
   });
   test("differs by repo, target, step and attempt", () => {
     const keys = new Set([
-      jobKey(R, 22, "edit"),
-      jobKey("other/repo", 22, "edit"),
-      jobKey(R, 24, "edit"),
-      jobKey(R, 22, "verify"),
-      jobKey(R, 22, "edit", 2),
+      jobKey(sha256, R, 22, "edit"),
+      jobKey(sha256, "other/repo", 22, "edit"),
+      jobKey(sha256, R, 24, "edit"),
+      jobKey(sha256, R, 22, "verify"),
+      jobKey(sha256, R, 22, "edit", 2),
     ]);
     expect(keys.size).toBe(5);
   });
   test("attempt 1 is the plain repo|target|step hash", () =>
-    expect(jobKey(R, 22, "edit", 1)).toBe(jobKey(R, 22, "edit")));
+    expect(jobKey(sha256, R, 22, "edit", 1)).toBe(jobKey(sha256, R, 22, "edit")));
 });
 
 describe("indexLedger and isDone", () => {
   test("started only is not done", () =>
-    expect(isDone(indexLedger([started("survey")]), jobKey(R, 22, "survey"))).toBe(false));
+    expect(isDone(indexLedger([started("survey")]), jobKey(sha256, R, 22, "survey"))).toBe(false));
   test("done keeps the output", () => {
     const index = indexLedger([started("survey"), done("survey", 1, { pins: 3 })]);
-    expect(isDone(index, jobKey(R, 22, "survey"))).toBe(true);
-    expect(index.get(jobKey(R, 22, "survey"))?.output).toEqual({ pins: 3 });
+    expect(isDone(index, jobKey(sha256, R, 22, "survey"))).toBe(true);
+    expect(index.get(jobKey(sha256, R, 22, "survey"))?.output).toEqual({ pins: 3 });
   });
   test("a later started entry never undoes done", () =>
-    expect(isDone(indexLedger([done("survey"), started("survey")]), jobKey(R, 22, "survey"))).toBe(
-      true,
-    ));
+    expect(
+      isDone(indexLedger([done("survey"), started("survey")]), jobKey(sha256, R, 22, "survey")),
+    ).toBe(true));
   test("unknown key is not done", () => expect(isDone(indexLedger([]), "nope")).toBe(false));
 });
 
 describe("nextStep", () => {
   test("fresh repo starts with survey", () =>
-    expect(nextStep(indexLedger([]), R, 22)).toBe("survey"));
+    expect(nextStep(indexLedger([]), sha256, R, 22)).toBe("survey"));
   test("first step without a done entry, in order", () =>
-    expect(nextStep(indexLedger([done("survey"), done("edit"), started("verify")]), R, 22)).toBe(
-      "verify",
-    ));
+    expect(
+      nextStep(indexLedger([done("survey"), done("edit"), started("verify")]), sha256, R, 22),
+    ).toBe("verify"));
   test("a finished report ends the job even when middle steps were skipped", () =>
-    expect(nextStep(indexLedger([done("survey"), done("report")]), R, 22)).toBeNull());
+    expect(nextStep(indexLedger([done("survey"), done("report")]), sha256, R, 22)).toBeNull());
   test("other repos do not count", () =>
-    expect(nextStep(indexLedger([done("survey")]), "other/repo", 22)).toBe("survey"));
+    expect(nextStep(indexLedger([done("survey")]), sha256, "other/repo", 22)).toBe("survey"));
   test("all steps are listed in run order", () =>
     expect(STEPS).toEqual(["survey", "edit", "verify", "open-pr", "gate", "merge", "report"]));
 });

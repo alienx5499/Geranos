@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileLedger } from "../../src/adapters/fileLedger";
+import { sha256 } from "../../src/adapters/sha256";
 import { runCrew } from "../../src/application/crew";
 import type { JobLedger } from "../../src/application/ports";
 import { indexLedger, nextStep, resumeSummary } from "../../src/domain/ledger";
@@ -84,8 +85,8 @@ describe("pull the plug", () => {
       expect(r.second.calls).toHaveLength(night2Done.length);
 
       const finalIndex = indexLedger(r.entries);
-      expect(nextStep(finalIndex, A, 24)).toBeNull();
-      expect(nextStep(finalIndex, B, 24)).toBeNull();
+      expect(nextStep(finalIndex, sha256, A, 24)).toBeNull();
+      expect(nextStep(finalIndex, sha256, B, 24)).toBeNull();
       const reports = [...r.first.reports, ...r.second.reports];
       expect(reports.map((x) => [x.repo, x.outcome, x.attempts]).sort()).toEqual([
         [A, "merged", 2],
