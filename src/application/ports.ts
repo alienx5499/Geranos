@@ -1,6 +1,7 @@
 import type { NodeCycle } from "../domain/cycles";
 import type { JobOutcome, LedgerEntry } from "../domain/ledger";
 import type { MorningReport } from "../domain/morningReport";
+import type { NightEvent } from "../domain/nightLog";
 import type { GateDecision, QualityGate, SonarIssue, VortexCheck } from "../domain/sonar";
 import type { OtherFile } from "../domain/workerNotes";
 import type { SurveyedPin } from "./survey";
@@ -84,6 +85,11 @@ export type JobReport = Job & {
 
 export interface Scribe {
   record(report: JobReport): Promise<void>;
+}
+
+/** The readable night log: one line per handoff, retry, wait and resume. */
+export interface NightLog {
+  record(event: NightEvent): Promise<void>;
 }
 
 /** Where the Scribe files the morning report; returns the paths it wrote. */

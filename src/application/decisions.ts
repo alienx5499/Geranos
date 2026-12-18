@@ -26,6 +26,10 @@ const SUMMARY: Record<StepName, (c: Content) => string> = {
   report: (c) => String(c.outcome),
 };
 
+/** What a finished step decided, in a few words. */
+export const stepSummary = (step: StepName, output: unknown): string =>
+  SUMMARY[step]((contentOf(output) ?? {}) as Content);
+
 /** One readable line per finished or failed ledger step: what each role decided, in run order. */
 export const decisionLines = (entries: readonly LedgerEntry[]): string[] =>
   entries
@@ -34,6 +38,6 @@ export const decisionLines = (entries: readonly LedgerEntry[]): string[] =>
       const said =
         e.phase === "failed"
           ? `FAILED: ${e.error ?? "no reason recorded"}`
-          : SUMMARY[e.step]((contentOf(e.output) ?? {}) as Content);
+          : stepSummary(e.step, e.output);
       return `${e.repo} ${e.step}#${e.attempt} ${ROLE_OF[e.step]}: ${said}`;
     });

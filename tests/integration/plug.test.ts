@@ -2,11 +2,13 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createWorkflowCheckpointer, FileWorkflowRunStore } from "@future-agi/omega-core";
 import { fileLedger } from "../../src/adapters/fileLedger";
 import { sha256 } from "../../src/adapters/sha256";
-import { runCrew } from "../../src/application/crew";
+import { runCrew, threadOf } from "../../src/application/crew";
 import type { JobLedger } from "../../src/application/ports";
 import { indexLedger, nextStep, resumeSummary } from "../../src/domain/ledger";
+import type { NightEvent } from "../../src/domain/nightLog";
 import { DEAD_DOCKERFILE, type FakeScript, fakeCrew } from "../support/crewFakes";
 
 const A = "acme/api";
@@ -38,9 +40,41 @@ function killable(inner: JobLedger, plug: AbortSignal) {
   return { ledger, settled: () => Promise.allSettled(accepted) };
 }
 
-/** Night 1 dies on role call `killAt`; night 2 restarts on the same ledger file. */
+const never = <T>() => new Promise<T>(() => {});
+/**
+ * Omega's run store as a killed process leaves it: a write after the plug never lands and never returns;
+ * writes already handed to the OS still land, and `settled` waits for them.
+ */
+class DyingStore extends FileWorkflowRunStore {
+  private readonly accepted: Promise<unknown>[] = [];
+  constructor(
+    path: string,
+    private readonly plug: AbortSignal,
+  ) {
+    super(path);
+  }
+  private write<T>(go: () => Promise<T>): Promise<T> {
+    if (this.plug.aborted) return never<T>();
+    const p = go();
+    this.accepted.push(p);
+    return p;
+  }
+  settled = () => Promise.allSettled(this.accepted);
+  override save(...a: Parameters<FileWorkflowRunStore["save"]>) {
+    return this.write(() => super.save(...a));
+  }
+  override saveIf(...a: Parameters<FileWorkflowRunStore["saveIf"]>) {
+    return this.write(() => super.saveIf(...a));
+  }
+  override appendCheckpoint(...a: Parameters<FileWorkflowRunStore["appendCheckpoint"]>) {
+    return this.write(() => super.appendCheckpoint(...a));
+  }
+}
+
+/** Night 1 dies on role call `killAt`; night 2 restarts on the same ledger and Omega run store files. */
 async function pullThePlug(killAt: number) {
   const path = join(dir, `ledger-${killAt}.jsonl`);
+  const storePath = join(dir, `runs-${killAt}.json`);
   const plug = new AbortController();
   const verifyRuns = new Map<string, number>();
   const gateRuns = new Map<string, number>();
@@ -59,21 +93,44 @@ async function pullThePlug(killAt: number) {
     },
     dying.ledger,
   );
-  const night1 = await runCrew(first.deps, { repos: [A, B], target: 24, signal: plug.signal });
-  await dying.settled();
+  const store = new DyingStore(storePath, plug.signal);
+  const killed = new Promise<"killed">((done) =>
+    plug.signal.addEventListener("abort", () => done("killed")),
+  );
+  const night1 = await Promise.race([
+    runCrew(
+      {
+        ...first.deps,
+        checkpointer: createWorkflowCheckpointer({ store }),
+      },
+      { repos: [A, B], target: 24, signal: plug.signal },
+    ),
+    killed,
+  ]);
+  await Promise.all([dying.settled(), store.settled()]);
   const afterKill = indexLedger(await fileLedger(path).load());
+  const runsAfterKill = await new FileWorkflowRunStore(storePath).list();
 
   const second = fakeCrew({ ...script, verifyRuns, gateRuns }, fileLedger(path));
-  const night2 = await runCrew(second.deps, { repos: [A, B], target: 24 });
+  const logged: NightEvent[] = [];
+  const night2 = await runCrew(
+    {
+      ...second.deps,
+      checkpointer: createWorkflowCheckpointer({ store: new FileWorkflowRunStore(storePath) }),
+      log: { record: async (e) => void logged.push(e) },
+    },
+    { repos: [A, B], target: 24 },
+  );
   const entries = await fileLedger(path).load();
-  return { night1, night2, afterKill, first, second, entries };
+  const runs = await new FileWorkflowRunStore(storePath).list();
+  return { night1, night2, afterKill, first, second, entries, runsAfterKill, runs, logged };
 }
 
 describe("pull the plug", () => {
   for (let killAt = 1; killAt <= ROLE_CALLS; killAt++) {
     test(`killed at role call ${killAt}: restart finishes and no finished step runs twice`, async () => {
       const r = await pullThePlug(killAt);
-      expect(r.night1.jobs.some((j) => j.status === "failed")).toBe(true);
+      expect(r.night1).toBe("killed");
 
       const expected = resumeSummary(r.afterKill);
       expect(r.night2.resume).toEqual(expected);
@@ -99,6 +156,21 @@ describe("pull the plug", () => {
         [A, "merged", 3],
         [B, "merged", 1],
       ]);
+
+      // Omega's own store: each job cut off mid-way was resumed in place from its last checkpoint,
+      // so the store still holds one run per job, under the id it had before the kill, now succeeded.
+      const cut = r.runsAfterKill.filter((x) => x.status === "failed");
+      expect(cut.length).toBeGreaterThanOrEqual(1);
+      expect(r.runs).toHaveLength(2);
+      expect(r.runs.every((x) => x.status === "succeeded")).toBe(true);
+      expect(r.runs.map((x) => x.id).sort()).toEqual(r.runsAfterKill.map((x) => x.id).sort());
+      const resumed = r.logged.filter((e) => e.kind === "resumed");
+      expect(resumed.map((e) => e.kind === "resumed" && e.runId).sort()).toEqual(
+        cut.map((x) => x.id).sort(),
+      );
+      expect(r.runs.map((x) => x.metadata?.threadId).sort()).toEqual(
+        [threadOf({ repo: A, target: 24 }), threadOf({ repo: B, target: 24 })].sort(),
+      );
     });
   }
 });
