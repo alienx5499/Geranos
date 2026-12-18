@@ -17,6 +17,10 @@ export interface LedgerEntry {
   output?: unknown;
 }
 
+/** A done entry's output is the role tool's result; the role's own value sits under `content`. */
+export const contentOf = (output: unknown): unknown =>
+  (output as { content?: unknown } | null | undefined)?.content;
+
 export interface KeyState {
   done: boolean;
   output?: unknown;

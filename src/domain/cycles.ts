@@ -6,7 +6,8 @@ export interface NodeCycle {
   lts: string | null;
 }
 
-const day = (d: Date) => d.toISOString().slice(0, 10);
+/** The ISO date of a moment, UTC. */
+export const day = (d: Date) => d.toISOString().slice(0, 10);
 
 export const isDead = (c: NodeCycle, today: Date): boolean => c.eol !== null && c.eol <= day(today);
 

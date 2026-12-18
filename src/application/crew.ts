@@ -7,6 +7,7 @@ import {
   type WorkflowStepHooks,
 } from "@future-agi/omega-core";
 import {
+  contentOf,
   type Hash,
   indexLedger,
   jobKey,
@@ -101,7 +102,7 @@ async function runJob(
   const state: JobState = {};
   const passes = new Map<StepName, number>();
   const remember = (nodeId: string, output: unknown) => {
-    (state as Record<string, unknown>)[nodeId] = (output as { content?: unknown } | null)?.content;
+    (state as Record<string, unknown>)[nodeId] = contentOf(output);
   };
 
   const calls: RoleCalls = {

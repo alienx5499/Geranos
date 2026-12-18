@@ -1,4 +1,4 @@
-import type { LedgerEntry, StepName } from "../domain/ledger";
+import { contentOf, type LedgerEntry, type StepName } from "../domain/ledger";
 import type { GateDecision } from "../domain/sonar";
 import { ROLE_OF } from "./crewWorkflow";
 
@@ -31,6 +31,6 @@ export const decisionLines = (entries: readonly LedgerEntry[]): string[] =>
   entries
     .filter((e) => e.phase === "done")
     .map((e) => {
-      const content = ((e.output as { content?: unknown } | null)?.content ?? {}) as Content;
+      const content = (contentOf(e.output) ?? {}) as Content;
       return `${e.repo} ${e.step}#${e.attempt} ${ROLE_OF[e.step]}: ${SUMMARY[e.step](content)}`;
     });
