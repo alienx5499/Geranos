@@ -63,6 +63,15 @@ export function githubHost(o: GithubOptions): CodeHost {
         ["git", "push", "--force", `https://github.com/${fork}.git`, `HEAD:refs/heads/${branch}`],
         cwd,
       );
+      // a dry run committed nothing, so it has no commit to name
+      return { sha: (await exec(["git", "rev-parse", "HEAD"], cwd)).trim() || null };
+    },
+    async prepareAnalysis({ fork, projectKey }) {
+      // Account steps stay with a person: live mode lists them as prerequisites and runs neither.
+      if (!o.dryRun) return;
+      await exec(["gh", "secret", "set", "SONAR_TOKEN", "--repo", fork]);
+      // not a real command: it names the by-hand import in SonarQube Cloud (Analyze new project)
+      await exec(["sonarcloud", "import", projectKey]);
     },
     async openPr({ fork, branch, base, title, body }) {
       const listed = await exec([

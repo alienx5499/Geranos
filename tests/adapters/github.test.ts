@@ -16,12 +16,15 @@ describe("dry-run host", () => {
     const { rec, host } = dry();
     const { fork } = await host.fork("acme/api");
     await host.branch({ repo: "acme/api", branch: "geranos/node-24" });
-    await host.push({
+    const pushed = await host.push({
       repo: "acme/api",
       fork,
       branch: "geranos/node-24",
       message: "chore: move to node 24",
     });
+    // nothing was committed, so there is no commit to name
+    expect(pushed).toEqual({ sha: null });
+    await host.prepareAnalysis({ fork, projectKey: "night_api" });
     const { pr } = await host.openPr({
       fork,
       branch: "geranos/node-24",
@@ -52,6 +55,9 @@ describe("dry-run host", () => {
           "HEAD:refs/heads/geranos/node-24",
         ],
       },
+      { cwd: "/work/acme/api", argv: ["git", "rev-parse", "HEAD"] },
+      { argv: ["gh", "secret", "set", "SONAR_TOKEN", "--repo", "night/api"] },
+      { argv: ["sonarcloud", "import", "night_api"] },
       {
         argv: [
           "gh",
@@ -131,6 +137,23 @@ describe("live exec", () => {
     expect(await host.merge({ pr: "https://github.com/night/api/pull/3" })).toEqual({
       merged: true,
     });
+  });
+  test("push names the commit it pushed", async () => {
+    const exec = liveExec(async (argv) => ok(argv[1] === "rev-parse" ? "abc123\n" : ""));
+    const host = githubHost({ forkOwner: "night", worktreeFor: wt, exec, dryRun: false });
+    expect(
+      await host.push({ repo: "acme/api", fork: "night/api", branch: "b", message: "m" }),
+    ).toEqual({ sha: "abc123" });
+  });
+  test("account steps never run live: no secret is set, no project imported", async () => {
+    const seen: string[][] = [];
+    const exec = liveExec(async (argv) => {
+      seen.push(argv);
+      return ok("");
+    });
+    const host = githubHost({ forkOwner: "night", worktreeFor: wt, exec, dryRun: false });
+    await host.prepareAnalysis({ fork: "night/api", projectKey: "night_api" });
+    expect(seen).toEqual([]);
   });
   test("a failed command throws with its exit and stderr tail", async () => {
     const exec = liveExec(async () => ({

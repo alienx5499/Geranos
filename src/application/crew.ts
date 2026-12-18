@@ -21,6 +21,7 @@ import {
 } from "../domain/ledger";
 import { orderForEdit } from "../domain/plan";
 import { fixRequests, type GateDecision } from "../domain/sonar";
+import { SONAR_SETUP_PATHS } from "../domain/sonarSetup";
 import { crewWorkflow, type RoleCalls } from "./crewWorkflow";
 import type {
   EditResult,
@@ -67,7 +68,7 @@ export interface CrewRun {
 
 interface JobState {
   survey?: PinsReport;
-  plan?: { edits: SurveyedPin[]; count: number };
+  plan?: { edits: SurveyedPin[]; count: number; setup: string[] };
   edit?: EditResult;
   verify?: VerifyResult;
   "open-pr"?: PullRequest;
@@ -126,7 +127,8 @@ async function runJob(
       const edits = orderForEdit(
         must(state.survey, "survey").pins.filter((p) => p.replacement !== null),
       );
-      return { edits, count: edits.length };
+      const setup = must(state.survey, "survey").sonarConfigured ? [] : [...SONAR_SETUP_PATHS];
+      return { edits, count: edits.length, setup };
     },
     edit: () =>
       deps.worker.edit({
@@ -136,9 +138,13 @@ async function runJob(
         edits: must(state.plan, "plan").edits,
         failing: state.verify?.failing ?? [],
         issues: state.gate ? fixRequests(state.gate) : [],
+        setup: must(state.plan, "plan").setup,
       }),
     verify: () => deps.verifier.verify(job),
-    "open-pr": () => deps.warden.openPr({ ...job, edits: must(state.plan, "plan").edits }),
+    "open-pr": () => {
+      const { edits, setup } = must(state.plan, "plan");
+      return deps.warden.openPr({ ...job, edits, setup });
+    },
     gate: () => deps.warden.gate({ ...job, ...must(state["open-pr"], "open-pr") }),
     merge: () => deps.warden.merge({ ...job, ...must(state["open-pr"], "open-pr") }),
     report: async () => {

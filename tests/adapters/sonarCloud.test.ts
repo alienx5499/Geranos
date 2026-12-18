@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   parseGate,
   parseIssues,
+  parsePullRequest,
   sonarCloud,
   sonarConfigFromEnv,
   sonarStub,
@@ -195,7 +196,46 @@ describe("sonarConfigFromEnv", () => {
   });
 });
 
+describe("pull request analysis", () => {
+  test("real list: the PR's analysis date and analysed commit", async () =>
+    expect(parsePullRequest(await fixture("pull-requests.json"), "831")).toEqual({
+      sha: "1337637a84e645e7c6e16181d0d6951881d56150",
+      analysedAt: "2026-12-15T14:53:52+0000",
+    }));
+  test("a PR SonarQube never analysed is null", async () => {
+    expect(parsePullRequest(await fixture("pull-requests.json"), "999999")).toBeNull();
+    expect(parsePullRequest({ pullRequests: [{ key: "5" }] }, "5")).toBeNull();
+    expect(parsePullRequest(null, "5")).toBeNull();
+  });
+  test("no commit block keeps the date, with no sha", () =>
+    expect(parsePullRequest({ pullRequests: [{ key: "5", analysisDate: "d" }] }, "5")).toEqual({
+      sha: null,
+      analysedAt: "d",
+    }));
+  test("asks project_pull_requests/list for the project", async () => {
+    const { f, calls } = fakeFetch(async () => json(await fixture("pull-requests.json")));
+    expect((await client(f).pullRequestAnalysis("acme/api", "830"))?.sha).toBe(
+      "487038df670231bfccc3a2e1f7f54a847e9d3e54",
+    );
+    const url = calls[0]!.url;
+    expect(url.pathname).toBe("/api/project_pull_requests/list");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ project: PROJECT });
+  });
+  test("the real 404 for a PR gate that was never analysed is a typed not-found", async () => {
+    const { f } = fakeFetch(async () => json(await fixture("pr-not-analysed.json"), 404));
+    const err = await client(f)
+      .gate("acme/api", { pullRequest: "999999" })
+      .catch((e: Error) => e);
+    expect((err as Error).cause).toEqual({
+      kind: "not-found",
+      message: "Component 'SonarSource_sonar-scanner-npm' of pull request '999999' not found",
+    });
+  });
+});
+
 describe("sonarStub", () => {
+  test("no analysis ever, so the Warden never waits on it for a result", async () =>
+    expect(await sonarStub.pullRequestAnalysis("a/b", "1")).toBeNull());
   test("no issues and no gate result, so nothing can merge", async () => {
     expect(await sonarStub.issues("a/b", { branch: "main" })).toEqual([]);
     expect(await sonarStub.gate("a/b", { pullRequest: "1" })).toEqual({

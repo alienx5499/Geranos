@@ -4,6 +4,8 @@ import {
   type GateCondition,
   gateDecision,
   issueTrail,
+  notAnalysed,
+  prTrail,
   type SonarIssue,
 } from "../../src/domain/sonar";
 
@@ -113,4 +115,22 @@ describe("fixRequests", () => {
   });
   test("a gate with nothing named asks for nothing", () =>
     expect(fixRequests(gateDecision({ status: "OK", conditions: [] }, noTrail))).toEqual([]));
+});
+
+describe("free-plan PR trail", () => {
+  test("new and pre-existing issues by key; nothing claimed fixed from a PR view", () =>
+    expect(prTrail([issue("A"), issue("B")], [issue("B"), issue("C")])).toEqual({
+      fixed: [],
+      introduced: [issue("C")],
+      unchanged: ["B"],
+    }));
+  test("not analysed: NONE, never passes, nothing to hand back, and says how long it waited", () =>
+    expect(notAnalysed("12", 150_000)).toEqual({
+      passed: false,
+      status: "NONE",
+      handBack: false,
+      reason: "SonarQube has not analysed PR 12 yet (waited 3 min)",
+      failedConditions: [],
+      trail: { fixed: [], introduced: [], unchanged: [] },
+    }));
 });

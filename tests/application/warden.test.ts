@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { CodeHost, Sonar, SonarRef } from "../../src/application/ports";
-import { branchFor, warden } from "../../src/application/warden";
+import type { CodeHost, PullRequestAnalysis, Sonar, SonarRef } from "../../src/application/ports";
+import { type AnalysisWait, SONAR_WAIT, warden } from "../../src/application/warden";
 import type { GateStatus, SonarIssue } from "../../src/domain/sonar";
 
 const issue = (key: string): SonarIssue => ({
@@ -23,17 +23,51 @@ const edit = {
   replacement: "node:24",
 };
 
+const PR = "https://github.com/night/api/pull/12";
+const analysis = (sha: string | null): PullRequestAnalysis => ({
+  sha,
+  analysedAt: "2026-12-19T01:00:00+0000",
+});
+
+/** A clock that only moves when the Warden sleeps. */
+function clock(maxWaitMs = 600_000) {
+  let t = 0;
+  const slept: number[] = [];
+  const wait: AnalysisWait = {
+    pollMs: 30_000,
+    maxWaitMs,
+    sleep: async (ms) => {
+      slept.push(ms);
+      t += ms;
+    },
+    now: () => t,
+  };
+  return { wait, slept };
+}
+
 function fakes(
   gates: GateStatus[],
-  before = [issue("A"), issue("B")],
-  after = [issue("B"), issue("C")],
+  o: {
+    main?: SonarIssue[];
+    pr?: SonarIssue[];
+    /** what each analysis read returns, in turn; the last one repeats */
+    analyses?: (PullRequestAnalysis | null)[];
+    maxWaitMs?: number;
+  } = {},
 ) {
+  const { main = [issue("A"), issue("B")], pr = [issue("B"), issue("C")] } = o;
+  const analyses = [...(o.analyses ?? [analysis(null)])];
   const log: string[] = [];
   const reads: SonarRef[] = [];
+  const t = clock(o.maxWaitMs);
   const sonar: Sonar = {
+    pullRequestAnalysis: async (_repo, n) => {
+      log.push(`analysis? ${n}`);
+      return (analyses.length > 1 ? analyses.shift() : analyses[0]) ?? null;
+    },
     issues: async (_repo, ref) => {
       reads.push(ref);
-      return "branch" in ref && ref.branch === "main" ? before : after;
+      return "branch" in ref && ref.branch === "main" ? main : pr;
     },
     gate: async (_repo, ref) => {
       reads.push(ref);
@@ -54,7 +88,8 @@ function fakes(
   const host: CodeHost = {
     fork: async (repo) => note(`fork ${repo}`, { fork: "night/api" }),
     branch: async (o) => note(`branch ${o.branch}`, undefined),
-    push: async (o) => note(`push ${o.fork} ${o.branch} ${o.message}`, undefined),
+    push: async (o) => note(`push ${o.fork} ${o.branch} ${o.message}`, { sha: "head1" }),
+    prepareAnalysis: async (o) => note(`prepare ${o.fork} ${o.projectKey}`, undefined),
     openPr: async (o) =>
       note(`open ${o.fork} ${o.base}<-${o.branch} ${o.title}`, {
         pr: "https://github.com/night/api/pull/12",
@@ -62,14 +97,20 @@ function fakes(
     merge: async (o) => note(`merge ${o.pr}`, { merged: true }),
     comment: async (o) => note(`comment ${o.body.split("\n")[0]}`, undefined),
   };
-  return { log, reads, w: warden({ host, sonar, base: "main" }) };
+  return {
+    log,
+    reads,
+    slept: t.slept,
+    w: warden({ host, sonar, base: "main", projectKeyFor: (r) => `org_${r}`, wait: t.wait }),
+  };
 }
 
 describe("warden", () => {
   test("openPr forks, branches, pushes and opens a PR in the fork with the pin edits", async () => {
     const f = fakes([]);
-    expect(await f.w.openPr({ ...job, edits: [edit] })).toEqual({
-      pr: "https://github.com/night/api/pull/12",
+    expect(await f.w.openPr({ ...job, edits: [edit], setup: [] })).toEqual({
+      pr: PR,
+      sha: "head1",
     });
     expect(f.log).toEqual([
       "fork acme/api",
@@ -79,25 +120,59 @@ describe("warden", () => {
     ]);
   });
 
-  test("gate: trail of base vs branch by key, PR gate by number, comment with the verdict", async () => {
+  test("openPr with SonarQube setup files asks for the account steps first", async () => {
+    const f = fakes([]);
+    await f.w.openPr({ ...job, edits: [edit], setup: ["sonar-project.properties"] });
+    expect(f.log.slice(0, 2)).toEqual(["fork acme/api", "prepare night/api org_acme/api"]);
+  });
+
+  test("gate: PR issues against main by key, PR gate by number, comment with the verdict", async () => {
     const f = fakes(["ERROR"]);
-    const d = await f.w.gate({ ...job, pr: "https://github.com/night/api/pull/12" });
-    expect(d.trail).toEqual({ fixed: ["A"], introduced: [issue("C")], unchanged: ["B"] });
+    const d = await f.w.gate({ ...job, pr: PR });
+    // the free plan's PR view lists only new code, so nothing is claimed fixed
+    expect(d.trail).toEqual({ fixed: [], introduced: [issue("C")], unchanged: ["B"] });
     expect(d).toMatchObject({
       passed: false,
       handBack: true,
       failedConditions: ["new_bugs is 1, limit 0"],
     });
-    expect(f.reads).toEqual([{ branch: "main" }, { branch: branchFor(24) }, { pullRequest: "12" }]);
-    expect(f.log).toEqual([`comment Quality gate: **ERROR** (${d.reason})`]);
+    expect(f.reads).toEqual([{ branch: "main" }, { pullRequest: "12" }, { pullRequest: "12" }]);
+    expect(f.log).toEqual(["analysis? 12", `comment Quality gate: **ERROR** (${d.reason})`]);
+    expect(f.slept).toEqual([]);
+  });
+
+  test("gate waits for the analysis of the pushed commit, not an older one", async () => {
+    const f = fakes(["OK"], { analyses: [null, analysis("old"), analysis("head1")] });
+    const d = await f.w.gate({ ...job, pr: PR, sha: "head1" });
+    expect(d.passed).toBe(true);
+    expect(f.slept).toEqual([30_000, 30_000]);
+    expect(f.log.filter((l) => l.startsWith("analysis?"))).toHaveLength(3);
+  });
+
+  test("no analysis within the wait: NONE with the reason, and no issue read", async () => {
+    const f = fakes(["OK"], { analyses: [null], maxWaitMs: 90_000 });
+    const d = await f.w.gate({ ...job, pr: PR, sha: "head1" });
+    expect(d).toMatchObject({
+      passed: false,
+      status: "NONE",
+      handBack: false,
+      reason: "SonarQube has not analysed PR 12 yet (waited 2 min)",
+    });
+    expect(f.slept).toEqual([30_000, 30_000, 30_000]);
+    expect(f.reads).toEqual([]);
+    expect(f.log.at(-1)).toBe(`comment Quality gate: **NONE** (${d.reason})`);
+  });
+
+  test("no wait at all reads once and gives up", async () => {
+    const f = fakes([], { analyses: [null], maxWaitMs: 0 });
+    expect((await f.w.gate({ ...job, pr: PR })).status).toBe("NONE");
+    expect(f.slept).toEqual([]);
   });
 
   test("merge only when the gate is OK at merge time", async () => {
     const ok = fakes(["OK"]);
-    expect(await ok.w.merge({ ...job, pr: "https://github.com/night/api/pull/12" })).toEqual({
-      merged: true,
-    });
-    expect(ok.log).toEqual(["merge https://github.com/night/api/pull/12"]);
+    expect(await ok.w.merge({ ...job, pr: PR })).toEqual({ merged: true });
+    expect(ok.log).toEqual([`merge ${PR}`]);
     for (const status of ["ERROR", "WARN", "NONE"] as const) {
       const red = fakes([status]);
       expect(await red.w.merge({ ...job, pr: "dry-run://night/api/pull/3" })).toEqual({
@@ -107,5 +182,14 @@ describe("warden", () => {
       expect(red.log).toEqual([]);
       expect(red.reads).toEqual([{ pullRequest: "3" }]);
     }
+  });
+});
+
+describe("SONAR_WAIT", () => {
+  test("polls every 30 s for at most 10 min on the real clock", async () => {
+    expect([SONAR_WAIT.pollMs, SONAR_WAIT.maxWaitMs]).toEqual([30_000, 600_000]);
+    const before = SONAR_WAIT.now();
+    await SONAR_WAIT.sleep(5);
+    expect(SONAR_WAIT.now() - before).toBeGreaterThanOrEqual(4);
   });
 });

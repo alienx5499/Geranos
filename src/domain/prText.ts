@@ -24,8 +24,26 @@ export function trailSection(d: GateDecision): string {
   ].join("\n");
 }
 
+function setupSection(setup: readonly string[]): string[] {
+  if (setup.length === 0) return [];
+  return [
+    "## SonarQube analysis added",
+    "",
+    "This repo had no SonarQube analysis, so this PR adds it:",
+    "",
+    ...setup.map((p) => `- \`${p}\``),
+    "",
+    "The scan needs a `SONAR_TOKEN` repository secret and the project imported in SonarQube Cloud.",
+    "",
+  ];
+}
+
 export function prBody(
-  change: { target: number; edits: readonly PinEdit[] },
+  change: {
+    target: number;
+    edits: readonly PinEdit[];
+    setup?: readonly string[];
+  },
   decision: GateDecision | null,
 ): string {
   const rows = change.edits.map(
@@ -41,6 +59,7 @@ export function prBody(
     "| --- | --- | --- | --- |",
     ...rows,
     "",
+    ...setupSection(change.setup ?? []),
     "## SonarQube issue trail",
     "",
     decision

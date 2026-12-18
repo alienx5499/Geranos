@@ -64,3 +64,24 @@ describe("prText", () => {
     expect(body).not.toContain("Pending");
   });
 });
+
+describe("SonarQube setup in the PR body", () => {
+  test("added files are listed with what they need", () => {
+    const body = prBody(
+      {
+        target: 24,
+        edits: [],
+        setup: [".github/workflows/sonarqube.yml", "sonar-project.properties"],
+      },
+      null,
+    );
+    expect(body).toContain(
+      "## SonarQube analysis added\n\nThis repo had no SonarQube analysis, so this PR adds it:\n\n- `.github/workflows/sonarqube.yml`\n- `sonar-project.properties`",
+    );
+    expect(body).toContain("`SONAR_TOKEN` repository secret");
+  });
+  test("no section when nothing was added", () => {
+    expect(prBody({ target: 24, edits: [], setup: [] }, null)).not.toContain("analysis added");
+    expect(prBody({ target: 24, edits: [] }, null)).not.toContain("analysis added");
+  });
+});

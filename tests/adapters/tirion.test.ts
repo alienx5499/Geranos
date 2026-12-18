@@ -32,6 +32,7 @@ const task: EditTask = {
   key: "00e630cb4bec07f4",
   failing: ["src/a.test.ts > adds"],
   issues: [],
+  setup: [],
   edits: [
     {
       file: "Dockerfile",
@@ -101,6 +102,11 @@ describe("editPrompt", () => {
   });
   test("first pass has no failing section", () =>
     expect(editPrompt({ ...task, attempt: 1, failing: [] })).not.toContain("failed"));
+  test("files Geranos added for SonarQube are named and left alone", () => {
+    const q = editPrompt({ ...task, setup: ["sonar-project.properties"] });
+    expect(q).toContain("leave them as they are:\n- sonar-project.properties");
+    expect(p).not.toContain("leave them");
+  });
   test("asks Tirion to use SonarQube tools when it has them, and forbids commits", () => {
     expect(p).toContain("SonarQube (Vortex) tools");
     expect(p).toContain("Do not commit, push");

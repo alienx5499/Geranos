@@ -8,14 +8,16 @@ import { type RunProcess, runProcess } from "./adapters/process";
 import { runFiles } from "./adapters/runFiles";
 import { sha256 } from "./adapters/sha256";
 import { sonarCloud, sonarConfigFromEnv, sonarStub } from "./adapters/sonarCloud";
+import { withSonarSetup } from "./adapters/sonarSetupWriter";
 import { tirionStub, tirionWorker } from "./adapters/tirion";
 import { type CrewRun, runCrew } from "./application/crew";
 import { decisionLines } from "./application/decisions";
 import { writeMorningReport } from "./application/morning";
 import type { JobReport, NodeCycles } from "./application/ports";
-import { warden } from "./application/warden";
+import { type AnalysisWait, SONAR_WAIT, warden } from "./application/warden";
 import { targetMajor } from "./domain/cycles";
 import { secretValues } from "./domain/redact";
+import { projectKey } from "./domain/sonarSetup";
 
 export interface NightOptions {
   /** the checked-out repo; it is the worktree every role works in */
@@ -47,6 +49,8 @@ export interface NightResult {
 }
 
 const BASE_BRANCH = "main";
+const PLACEHOLDER_ORG = "your-sonar-organization";
+const NO_WAIT: AnalysisWait = { ...SONAR_WAIT, maxWaitMs: 0 };
 
 /** Wires the crew for one local repo and runs it. A dry run sends no GitHub writes. */
 export async function runNight(o: NightOptions): Promise<NightResult> {
@@ -76,6 +80,7 @@ export async function runNight(o: NightOptions): Promise<NightResult> {
     dryRun: !live,
   });
   const sonar = sonarConfig ? sonarCloud({ ...sonarConfig, fetch: o.fetch }) : sonarStub;
+  const organization = sonarConfig?.organization ?? PLACEHOLDER_ORG;
   const worker = has("tirion")
     ? tirionWorker(worktreeFor, {
         run,
@@ -83,6 +88,8 @@ export async function runNight(o: NightOptions): Promise<NightResult> {
         secrets: secretValues(env),
       })
     : tirionStub;
+  // the stand-in never analyses anything, so waiting for it would only stall the night
+  const wait = sonarConfig ? SONAR_WAIT : NO_WAIT;
   const reports: JobReport[] = [];
   const ledger = fileLedger(o.ledgerPath);
 
@@ -94,9 +101,15 @@ export async function runNight(o: NightOptions): Promise<NightResult> {
       today,
       ledger,
       hash: sha256,
-      worker,
+      worker: withSonarSetup(worker, { organization, worktreeFor }),
       verifier: fnmVerifier(worktreeFor, { run, has }),
-      warden: warden({ host, sonar, base: BASE_BRANCH }),
+      warden: warden({
+        host,
+        sonar,
+        base: BASE_BRANCH,
+        projectKeyFor: sonarConfig?.projectKeyFor ?? ((r) => projectKey(organization, r)),
+        wait,
+      }),
       scribe: { record: async (r) => void reports.push(r) },
     },
     { repos: [o.repo], target },

@@ -2,6 +2,7 @@ import { isDead, targetMajor } from "../domain/cycles";
 import { isPinFile, parsePins } from "../domain/parsers";
 import type { Pin } from "../domain/pin";
 import { planPinChange } from "../domain/plan";
+import { isSonarSetup, mayHoldSonarSetup } from "../domain/sonarSetup";
 import type { NodeCycles, RepoFiles } from "./ports";
 
 export interface SurveyedPin extends Pin {
@@ -15,6 +16,8 @@ export interface PinsReport {
   target: number;
   deadPins: number;
   pins: SurveyedPin[];
+  /** the repo already runs a SonarQube scan (properties file or a workflow that mentions sonar) */
+  sonarConfigured: boolean;
 }
 
 export async function survey(
@@ -26,15 +29,31 @@ export async function survey(
   const target = targetMajor(cycles, today);
   const deadMajors = new Set(cycles.filter((c) => isDead(c, today)).map((c) => c.cycle));
 
-  const perFile = await Promise.all(
-    paths
-      .filter(isPinFile)
-      .sort()
-      .map(async (p) => parsePins(p, await deps.files.read(p))),
-  );
+  // a workflow is read for its pins and for a sonar scan: one read serves both
+  const reads = new Map<string, Promise<string>>();
+  const read = (p: string) => {
+    const text = reads.get(p) ?? deps.files.read(p);
+    reads.set(p, text);
+    return text;
+  };
+  const [perFile, sonar] = await Promise.all([
+    Promise.all(
+      paths
+        .filter(isPinFile)
+        .sort()
+        .map(async (p) => parsePins(p, await read(p))),
+    ),
+    Promise.all(paths.filter(mayHoldSonarSetup).map(async (p) => isSonarSetup(p, await read(p)))),
+  ]);
   const pins = perFile.flat().map((pin): SurveyedPin => {
     const dead = deadMajors.has(pin.major);
     return { ...pin, dead, replacement: dead ? (planPinChange(pin, target)?.to ?? null) : null };
   });
-  return { repo, target, deadPins: pins.filter((p) => p.dead).length, pins };
+  return {
+    repo,
+    target,
+    deadPins: pins.filter((p) => p.dead).length,
+    pins,
+    sonarConfigured: sonar.includes(true),
+  };
 }

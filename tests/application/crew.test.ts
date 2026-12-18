@@ -31,7 +31,9 @@ describe("runCrew", () => {
       failing: [],
       issues: [],
       target: 24,
+      setup: [".github/workflows/sonarqube.yml", "sonar-project.properties"],
     });
+    expect(c.opened[0]?.setup).toEqual(c.edits[0]?.setup);
     expect(c.edits[0]?.edits.map((e) => e.replacement)).toEqual(["node:24-alpine"]);
     expect(c.opened[0]?.edits.map((e) => e.replacement)).toEqual(["node:24-alpine"]);
     expect(c.reports).toEqual([
@@ -244,6 +246,14 @@ describe("runCrew", () => {
     });
     await runCrew(c.deps, { ...night([A]), signal: plug.signal });
     expect(c.ledger.entries.filter((e) => e.phase === "failed")).toEqual([]);
+  });
+
+  test("a repo that already runs SonarQube gets no setup files", async () => {
+    const c = crew({
+      files: { [A]: { ...DEAD_DOCKERFILE, "sonar-project.properties": "sonar.projectKey=x\n" } },
+    });
+    await runCrew(c.deps, night([A]));
+    expect(c.edits[0]?.setup).toEqual([]);
   });
 
   test("Surveyor target must match the night's target", async () => {

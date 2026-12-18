@@ -1,5 +1,6 @@
-import type { Sonar, SonarRef } from "../application/ports";
+import type { PullRequestAnalysis, Sonar, SonarRef } from "../application/ports";
 import type { GateCondition, GateStatus, QualityGate, SonarIssue } from "../domain/sonar";
+import { projectKey } from "../domain/sonarSetup";
 
 export type SonarError =
   | { kind: "unauthorized"; status: number }
@@ -72,6 +73,16 @@ export function parseGate(json: unknown): QualityGate {
   return { status: GATE_STATUSES.has(raw) ? (raw as GateStatus) : "NONE", conditions };
 }
 
+/** The PR's last analysis from `project_pull_requests/list`; null when SonarQube has none for it. */
+export function parsePullRequest(json: unknown, pr: string): PullRequestAnalysis | null {
+  const found = list(obj(json).pullRequests)
+    .map(obj)
+    .find((p) => str(p.key) === pr);
+  const analysedAt = str(found?.analysisDate);
+  if (!found || analysedAt === null) return null;
+  return { sha: str(obj(found.commit).sha), analysedAt };
+}
+
 const fail = (error: SonarError): never => {
   throw new Error(`sonar: ${error.kind}`, { cause: error });
 };
@@ -129,6 +140,12 @@ export function sonarCloud(config: SonarConfig): Sonar {
         }),
       );
     },
+    async pullRequestAnalysis(repo, pr) {
+      return parsePullRequest(
+        await call("/api/project_pull_requests/list", { project: config.projectKeyFor(repo) }),
+        pr,
+      );
+    },
   };
 }
 
@@ -139,8 +156,7 @@ export function sonarConfigFromEnv(env: Record<string, string | undefined>): Son
   const organization = env.SONAR_ORGANIZATION;
   if (!organization) throw new Error("sonar: SONAR_TOKEN is set but SONAR_ORGANIZATION is not");
   const fixed = env.SONAR_PROJECT_KEY;
-  // SonarQube Cloud names an imported GitHub repo `<organization>_<repo name>`.
-  const projectKeyFor = (repo: string) => fixed || `${organization}_${repo.split("/").at(-1)}`;
+  const projectKeyFor = (repo: string) => fixed || projectKey(organization, repo);
   return { token, organization, projectKeyFor };
 }
 
@@ -148,4 +164,5 @@ export function sonarConfigFromEnv(env: Record<string, string | undefined>): Son
 export const sonarStub: Sonar = {
   issues: async () => [],
   gate: async () => ({ status: "NONE", conditions: [] }),
+  pullRequestAnalysis: async () => null,
 };

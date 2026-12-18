@@ -85,6 +85,28 @@ export const fixRequests = (d: GateDecision): string[] => [
   ...d.failedConditions.map((c) => `quality gate: ${c}`),
 ];
 
+/**
+ * Trail for one PR on the free plan, which analyses only main and PRs into main.
+ * A PR analysis lists only issues on the PR's new code, so a main issue missing from it is not
+ * proof of a fix: `fixed` stays empty, and fixes show on main after the merge.
+ */
+export const prTrail = (main: readonly SonarIssue[], pr: readonly SonarIssue[]): IssueTrail => ({
+  ...issueTrail(main, pr),
+  fixed: [],
+});
+
+/** The PR had no analysis of its head commit within the wait: nothing is known, so nothing passes. */
+export function notAnalysed(pr: string, waitedMs: number): GateDecision {
+  const waited = Math.round(waitedMs / 60_000);
+  return {
+    ...gateDecision(
+      { status: "NONE", conditions: [] },
+      { fixed: [], introduced: [], unchanged: [] },
+    ),
+    reason: `SonarQube has not analysed PR ${pr} yet (waited ${waited} min)`,
+  };
+}
+
 /** Tirion's own SonarQube check of its edits (`vortex.analysis` in its result), when it ran. */
 export interface VortexCheck {
   /** `clean` passes; `findings`, `partial`, `stale`, `failed`, `cancelled`, `not_run` do not */

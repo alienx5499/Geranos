@@ -75,6 +75,12 @@ export function editPrompt(task: EditTask): string {
         ...task.failing.map((t) => `- ${t}`),
       ]
     : [];
+  const setup = task.setup.length
+    ? [
+        "Geranos added these files so SonarQube analyses the pull request; leave them as they are:",
+        ...task.setup.map((p) => `- ${p}`),
+      ]
+    : [];
   const issues = task.issues.length
     ? [
         "The SonarQube quality gate failed on the pull request. Fix these at the cause; do not suppress or mark them as false positives:",
@@ -85,6 +91,7 @@ export function editPrompt(task: EditTask): string {
     `Move this repository to Node ${task.target}. Make these version pin edits exactly, then fix anything they break:`,
     ...edits,
     ...failing,
+    ...setup,
     ...issues,
     "If SonarQube (Vortex) tools are available, check your changes with them and fix what they find.",
     "Add or update tests for any code you change. Do not commit, push or open a pull request.",

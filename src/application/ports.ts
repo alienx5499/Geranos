@@ -35,6 +35,8 @@ export interface EditTask extends Job {
   failing: string[];
   /** SonarQube issues and failed gate conditions from the last failed gate; empty before any */
   issues: string[];
+  /** files to add so SonarQube analyses the repo's PRs; empty when it already does */
+  setup: string[];
 }
 
 export type EditResult = {
@@ -45,7 +47,8 @@ export type EditResult = {
   asks?: string[];
 };
 export type VerifyResult = { passed: boolean; failing: string[] };
-export type PullRequest = { pr: string };
+/** `sha`: the head commit pushed, when known; the gate waits for SonarQube to analyse that one. */
+export type PullRequest = { pr: string; sha?: string | null };
 export type MergeResult = { merged: boolean; reason?: string };
 
 /** Edits files in the repo's worktree. Holds no merge tool. */
@@ -60,7 +63,7 @@ export interface Verifier {
 
 /** Opens the PR, reads the quality gate and is the only role that merges. */
 export interface Warden {
-  openPr(change: Job & { edits: SurveyedPin[] }): Promise<PullRequest>;
+  openPr(change: Job & { edits: SurveyedPin[]; setup: string[] }): Promise<PullRequest>;
   gate(job: Job & PullRequest): Promise<GateDecision>;
   merge(job: Job & PullRequest): Promise<MergeResult>;
 }
@@ -86,11 +89,16 @@ export interface ReportDesk {
 /** Where SonarQube Cloud analysed: a branch or a pull request number. */
 export type SonarRef = { branch: string } | { pullRequest: string };
 
+/** SonarQube's last analysis of a PR: when, and of which commit. */
+export type PullRequestAnalysis = { sha: string | null; analysedAt: string };
+
 /** Read-only SonarQube results for a repo. */
 export interface Sonar {
-  /** unresolved issues */
+  /** unresolved issues; a PR that was never analysed reads as none, so wait for its analysis first */
   issues(repo: string, ref: SonarRef): Promise<SonarIssue[]>;
   gate(repo: string, ref: SonarRef): Promise<QualityGate>;
+  /** null until SonarQube has analysed the PR */
+  pullRequestAnalysis(repo: string, pr: string): Promise<PullRequestAnalysis | null>;
 }
 
 /** GitHub side of a change. Every write goes to the night's fork, never to the upstream repo. */
@@ -98,8 +106,12 @@ export interface CodeHost {
   fork(repo: string): Promise<{ fork: string }>;
   /** puts the repo's worktree on `branch`, keeping its edits */
   branch(o: { repo: string; branch: string }): Promise<void>;
-  /** commits the worktree and pushes `branch` to the fork */
-  push(o: { repo: string; fork: string; branch: string; message: string }): Promise<void>;
+  /** commits the worktree and pushes `branch` to the fork; returns the commit pushed when known */
+  push(o: { repo: string; fork: string; branch: string; message: string }): Promise<{
+    sha: string | null;
+  }>;
+  /** account steps a new SonarQube project needs (fork secret, project import); never automated live */
+  prepareAnalysis(o: { fork: string; projectKey: string }): Promise<void>;
   /** opens the PR inside the fork, or returns the one already open for `branch` */
   openPr(o: {
     fork: string;

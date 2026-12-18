@@ -61,6 +61,31 @@ describe("survey", () => {
       target: 24,
       deadPins: 0,
       pins: [],
+      sonarConfigured: false,
     }));
   test("empty repo", async () => expect((await run({})).pins).toEqual([]));
+
+  test("a workflow read for pins is not read again for the sonar check", async () => {
+    const files = repoOf({ ".github/workflows/ci.yml": "steps:\n  - run: npm test\n" });
+    const read = files.read;
+    const seen: string[] = [];
+    files.read = (p) => {
+      seen.push(p);
+      return read(p);
+    };
+    await survey({ files, cycles: { fetch: async () => cycles } }, "owner/repo", TODAY);
+    expect(seen).toEqual([".github/workflows/ci.yml"]);
+  });
+
+  test.each([
+    [{ "sonar-project.properties": "sonar.projectKey=o_r\n" }, true],
+    [
+      { ".github/workflows/ci.yml": "steps:\n  - uses: SonarSource/sonarqube-scan-action@v8\n" },
+      true,
+    ],
+    [{ ".github/workflows/ci.yml": "steps:\n  - run: npm test\n" }, false],
+    [{ "docs/sonar.yml": "sonar" }, false],
+  ])("SonarQube already set up: %o -> %p", async (files, configured) =>
+    expect((await run(files)).sonarConfigured).toBe(configured),
+  );
 });

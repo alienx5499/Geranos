@@ -50,18 +50,21 @@ describe("dry-run night", () => {
     expect(r.reports.map((x) => x.outcome)).toEqual(["gate-blocked"]);
     expect(r.decisions).toEqual([
       "acme/api survey#1 Surveyor: 1 dead pins, target Node 24",
-      "acme/api edit#1 Worker: changed nothing",
+      "acme/api edit#1 Worker: changed .github/workflows/sonarqube.yml, sonar-project.properties",
       "acme/api verify#1 Verifier: tests passed",
       "acme/api open-pr#1 Warden: PR dry-run://your-fork-owner/api/pull/1",
-      "acme/api gate#1 Warden: no quality gate result yet (status NONE); fixed 0, introduced 0, unchanged 0; nothing to hand back",
+      "acme/api gate#1 Warden: SonarQube has not analysed PR 1 yet (waited 0 min); fixed 0, introduced 0, unchanged 0; nothing to hand back",
       "acme/api report#1 Scribe: gate-blocked",
     ]);
     expect(r.github.map((c) => c.argv.slice(0, 3).join(" "))).toEqual([
       "gh repo fork",
+      "gh secret set",
+      "sonarcloud import your-sonar-organization_api",
       "git checkout -B",
       "git add -A",
       "git commit --allow-empty",
       "git push --force",
+      "git rev-parse HEAD",
       "gh pr list",
       "gh pr create",
       "gh pr comment",
@@ -85,7 +88,7 @@ describe("dry-run night", () => {
       unfinished: 0,
     });
     expect(report.gateBlocked).toEqual([
-      { repo: "acme/api", reason: "no quality gate result yet (status NONE)" },
+      { repo: "acme/api", reason: "SonarQube has not analysed PR 1 yet (waited 0 min)" },
     ]);
     for (const text of [
       "Node 20 has been dead 232 days",
@@ -104,7 +107,9 @@ describe("dry-run night", () => {
       gets.push(new URL(url).pathname);
       const body = url.includes("project_status")
         ? { projectStatus: { status: "OK", conditions: [] } }
-        : { issues: [], total: 0 };
+        : url.includes("project_pull_requests")
+          ? { pullRequests: [{ key: "1", analysisDate: "2026-12-18T02:00:00+0000" }] }
+          : { issues: [], total: 0 };
       return new Response(JSON.stringify(body));
     }) as unknown as typeof globalThis.fetch;
     const r = await night(
@@ -113,7 +118,11 @@ describe("dry-run night", () => {
     );
     expect(r.stubs).toEqual(["Worker: tirion is not on PATH, so the stub Worker changes nothing"]);
     expect(new Set(gets)).toEqual(
-      new Set(["/api/issues/search", "/api/qualitygates/project_status"]),
+      new Set([
+        "/api/project_pull_requests/list",
+        "/api/issues/search",
+        "/api/qualitygates/project_status",
+      ]),
     );
     expect(r.decisions.slice(-3)).toEqual([
       "acme/api gate#1 Warden: gate OK; fixed 0, introduced 0, unchanged 0",

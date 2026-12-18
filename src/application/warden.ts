@@ -1,41 +1,85 @@
 import { prBody, prTitle, trailSection } from "../domain/prText";
-import { gateDecision, issueTrail } from "../domain/sonar";
-import type { CodeHost, Sonar, Warden } from "./ports";
+import { gateDecision, notAnalysed, prTrail } from "../domain/sonar";
+import type { CodeHost, PullRequestAnalysis, Sonar, Warden } from "./ports";
+
+/** How long the gate waits for SonarQube to analyse the PR's head commit; injected so tests do not sleep. */
+export interface AnalysisWait {
+  pollMs: number;
+  maxWaitMs: number;
+  sleep(ms: number): Promise<void>;
+  now(): number;
+}
+
+// CI scans take minutes; a gate that has heard nothing after ten says so instead of guessing.
+export const SONAR_WAIT: AnalysisWait = {
+  pollMs: 30_000,
+  maxWaitMs: 10 * 60_000,
+  sleep: (ms) => Bun.sleep(ms),
+  now: () => Date.now(),
+};
 
 export interface WardenDeps {
   host: CodeHost;
   sonar: Sonar;
-  /** the fork's default branch: issues there are the "before" side of the trail */
+  /** the fork's default branch: the free plan analyses it and PRs into it, nothing else */
   base: string;
+  projectKeyFor(repo: string): string;
+  wait: AnalysisWait;
 }
 
 export const branchFor = (target: number) => `geranos/node-${target}`;
 /** PR number from a PR address such as `https://github.com/o/r/pull/12`. */
 const prNumber = (pr: string) => /(\d+)\/?$/.exec(pr)?.[1] ?? pr;
 
+/** Polls until SonarQube has analysed `sha` (any commit when unknown); null when the wait runs out. */
+async function analysed(
+  read: () => Promise<PullRequestAnalysis | null>,
+  sha: string | null,
+  wait: AnalysisWait,
+): Promise<PullRequestAnalysis | null> {
+  const start = wait.now();
+  for (;;) {
+    const a = await read();
+    if (a && (sha === null || a.sha === sha)) return a;
+    if (wait.now() - start >= wait.maxWaitMs) return null;
+    await wait.sleep(wait.pollMs);
+  }
+}
+
 /** The only role that merges, and only on an OK quality gate. */
-export function warden({ host, sonar, base }: WardenDeps): Warden {
+export function warden({ host, sonar, base, projectKeyFor, wait }: WardenDeps): Warden {
   return {
     async openPr(change) {
       const branch = branchFor(change.target);
       const { fork } = await host.fork(change.repo);
+      if (change.setup.length)
+        await host.prepareAnalysis({ fork, projectKey: projectKeyFor(change.repo) });
       await host.branch({ repo: change.repo, branch });
-      await host.push({
+      const { sha } = await host.push({
         repo: change.repo,
         fork,
         branch,
         message: `chore: move to node ${change.target}`,
       });
       const body = prBody(change, null);
-      return host.openPr({ fork, branch, base, title: prTitle(change.target), body });
+      const { pr } = await host.openPr({ fork, branch, base, title: prTitle(change.target), body });
+      return { pr, sha };
     },
     async gate(job) {
-      const [before, after, gate] = await Promise.all([
-        sonar.issues(job.repo, { branch: base }),
-        sonar.issues(job.repo, { branch: branchFor(job.target) }),
-        sonar.gate(job.repo, { pullRequest: prNumber(job.pr) }),
-      ]);
-      const decision = gateDecision(gate, issueTrail(before, after));
+      const pullRequest = prNumber(job.pr);
+      const started = wait.now();
+      const analysis = await analysed(
+        () => sonar.pullRequestAnalysis(job.repo, pullRequest),
+        job.sha ?? null,
+        wait,
+      );
+      const decision = analysis
+        ? await Promise.all([
+            sonar.issues(job.repo, { branch: base }),
+            sonar.issues(job.repo, { pullRequest }),
+            sonar.gate(job.repo, { pullRequest }),
+          ]).then(([main, pr, gate]) => gateDecision(gate, prTrail(main, pr)))
+        : notAnalysed(pullRequest, wait.now() - started);
       await host.comment({ pr: job.pr, body: trailSection(decision) });
       return decision;
     },
