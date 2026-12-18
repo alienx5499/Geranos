@@ -1,5 +1,6 @@
 import type { NodeCycle } from "../domain/cycles";
 import type { JobOutcome, LedgerEntry } from "../domain/ledger";
+import type { MorningReport } from "../domain/morningReport";
 import type { GateDecision, QualityGate, SonarIssue } from "../domain/sonar";
 import type { SurveyedPin } from "./survey";
 
@@ -67,6 +68,11 @@ export type JobReport = Job & {
 
 export interface Scribe {
   record(report: JobReport): Promise<void>;
+}
+
+/** Where the Scribe files the morning report; returns the paths it wrote. */
+export interface ReportDesk {
+  publish(report: MorningReport): Promise<string[]>;
 }
 
 /** Where SonarQube Cloud analysed: a branch or a pull request number. */

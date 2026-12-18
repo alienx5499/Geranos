@@ -54,4 +54,14 @@ describe("decisionLines", () => {
       "acme/api edit#1 Worker: changed nothing",
       "acme/api verify#1 Verifier: tests failed: no test names found",
     ]));
+  test("a failed step says FAILED and why", () =>
+    expect(
+      decisionLines([
+        { ...done("edit", {}), phase: "failed", output: undefined, error: "tirion: exit 1" },
+        { ...done("verify", {}), phase: "failed", output: undefined },
+      ]),
+    ).toEqual([
+      "acme/api edit#1 Worker: FAILED: tirion: exit 1",
+      "acme/api verify#1 Verifier: FAILED: no reason recorded",
+    ]));
 });

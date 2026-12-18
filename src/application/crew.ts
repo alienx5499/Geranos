@@ -8,6 +8,7 @@ import {
 } from "@future-agi/omega-core";
 import {
   contentOf,
+  failureOf,
   type Hash,
   indexLedger,
   jobKey,
@@ -104,6 +105,8 @@ async function runJob(
   const remember = (nodeId: string, output: unknown) => {
     (state as Record<string, unknown>)[nodeId] = contentOf(output);
   };
+  const keyOf = (step: StepName) =>
+    jobKey(deps.hash, job.repo, job.target, step, passes.get(step) ?? 1);
 
   const calls: RoleCalls = {
     survey: async () => {
@@ -157,6 +160,26 @@ async function runJob(
     },
   };
 
+  // A failed step is written down with its reason, so the report can say why the job stopped.
+  // A pulled plug writes nothing (a killed process cannot), and a failed note must not hide the error itself.
+  const recorded = Object.fromEntries(
+    Object.entries(calls).map(([id, call]) => [
+      id,
+      () =>
+        call().catch(async (e: unknown) => {
+          const step = asStep(id);
+          if (step !== null && !signal?.aborted) {
+            const attempt = passes.get(step) ?? 1;
+            const error = failureOf(e);
+            await deps.ledger
+              .append({ key: keyOf(step), ...job, step, attempt, phase: "failed", error })
+              .catch(() => {});
+          }
+          throw e;
+        }),
+    ]),
+  ) as RoleCalls;
+
   // Ledger before and after each step; a done key replays its saved output instead of running again.
   const stepHooks: WorkflowStepHooks = {
     beforeNode: async ({ node }) => {
@@ -182,7 +205,7 @@ async function runJob(
     },
   };
 
-  const { workflow, tools } = crewWorkflow(calls);
+  const { workflow, tools } = crewWorkflow(recorded);
   const registry = new ToolRegistry();
   for (const t of tools) registry.register(t);
   // journal off: the job ledger already records every tool step, Omega's own journal would duplicate it.

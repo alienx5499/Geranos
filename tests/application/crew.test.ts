@@ -187,7 +187,7 @@ describe("runCrew", () => {
     expect(index.get(jobKey(sha256, B, 24, "report"))?.done).toBe(true);
   });
 
-  test("a role that throws fails the job and leaves its key started, not done", async () => {
+  test("a role that throws fails the job and writes why; the key is not done", async () => {
     const c = crew({
       files: { [A]: DEAD_DOCKERFILE },
       beforeCall: (call) => {
@@ -197,7 +197,42 @@ describe("runCrew", () => {
     const run = await runCrew(c.deps, night([A]));
     expect(run.jobs).toEqual([{ repo: A, status: "failed" }]);
     const verify = c.ledger.entries.filter((e) => e.step === "verify");
-    expect(verify.map((e) => e.phase)).toEqual(["started"]);
+    expect(verify.map((e) => [e.phase, e.error])).toEqual([
+      ["started", undefined],
+      ["failed", "runner crashed"],
+    ]);
+    expect(verify[1]?.key).toBe(jobKey(sha256, A, 24, "verify"));
+    expect(indexLedger(c.ledger.entries).get(verify[1]?.key ?? "")?.done).toBe(false);
+  });
+
+  test("a restart runs a failed step again", async () => {
+    let fail = true;
+    const c = crew({
+      files: { [A]: DEAD_DOCKERFILE },
+      beforeCall: (call) => {
+        if (fail && call.endsWith(":edit")) throw new Error("tirion: exit 75");
+      },
+    });
+    await runCrew(c.deps, night([A]));
+    fail = false;
+    const again = fakeCrew({ files: { [A]: DEAD_DOCKERFILE } }, c.ledger);
+    const run = await runCrew(again.deps, night([A]));
+    expect(run.jobs[0]?.status).toBe("succeeded");
+    expect(again.calls[0]).toBe(`${A}:edit`);
+  });
+
+  test("a pulled plug writes no failed entry: a dead process writes nothing", async () => {
+    const plug = new AbortController();
+    const c = crew({
+      files: { [A]: DEAD_DOCKERFILE },
+      beforeCall: (call) => {
+        if (!call.endsWith(":verify")) return;
+        plug.abort();
+        throw new Error("plug pulled");
+      },
+    });
+    await runCrew(c.deps, { ...night([A]), signal: plug.signal });
+    expect(c.ledger.entries.filter((e) => e.phase === "failed")).toEqual([]);
   });
 
   test("Surveyor target must match the night's target", async () => {

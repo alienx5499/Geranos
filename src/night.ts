@@ -4,11 +4,13 @@ import { fnmVerifier } from "./adapters/fnmVerifier";
 import { fsRepoFiles } from "./adapters/fsRepoFiles";
 import { githubHost, type HostCall, liveExec, recordingExec } from "./adapters/github";
 import { type RunProcess, runProcess } from "./adapters/process";
+import { runFiles } from "./adapters/runFiles";
 import { sha256 } from "./adapters/sha256";
 import { sonarCloud, sonarConfigFromEnv, sonarStub } from "./adapters/sonarCloud";
 import { tirionStub, tirionWorker } from "./adapters/tirion";
 import { type CrewRun, runCrew } from "./application/crew";
 import { decisionLines } from "./application/decisions";
+import { writeMorningReport } from "./application/morning";
 import type { JobReport, NodeCycles } from "./application/ports";
 import { warden } from "./application/warden";
 import { targetMajor } from "./domain/cycles";
@@ -21,6 +23,8 @@ export interface NightOptions {
   mode: "live" | "dry-run";
   env: Record<string, string | undefined>;
   ledgerPath: string;
+  /** where the morning report files go */
+  runsDir: string;
   today?: Date;
   cycles?: NodeCycles;
   run?: RunProcess;
@@ -36,6 +40,8 @@ export interface NightResult {
   github: HostCall[];
   /** roles that ran as stand-ins, and why */
   stubs: string[];
+  /** the morning report files written */
+  morning: string[];
 }
 
 const BASE_BRANCH = "main";
@@ -87,5 +93,16 @@ export async function runNight(o: NightOptions): Promise<NightResult> {
     { repos: [o.repo], target },
   );
   const decisions = decisionLines((await ledger.load()).filter((e) => e.repo === o.repo));
-  return { run: crewRun, reports, decisions, github: recorder.calls, stubs };
+  const morning = await writeMorningReport(
+    { ledger, desk: runFiles(o.runsDir) },
+    { date: today, target, repos: [o.repo], reports, stubs, cycles: fetched },
+  );
+  return {
+    run: crewRun,
+    reports,
+    decisions,
+    github: recorder.calls,
+    stubs,
+    morning: morning.paths,
+  };
 }

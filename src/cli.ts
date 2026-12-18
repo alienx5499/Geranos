@@ -9,8 +9,9 @@ import { runNight } from "./night";
 
 const USAGE = `usage:
   bun run survey <path-to-checked-out-repo>
-  bun run src/cli.ts --dry-run <path> [--repo owner/name] [--ledger file.jsonl]
-  bun run src/cli.ts --live <path> --repo owner/name [--ledger file.jsonl]   (needs GERANOS_LIVE=1)`;
+  bun run src/cli.ts --dry-run <path> [--repo owner/name] [--ledger file.jsonl] [--runs dir]
+  bun run src/cli.ts --live <path> --repo owner/name [--ledger file.jsonl] [--runs dir]   (needs GERANOS_LIVE=1)
+  --runs: where the morning report goes; default ./runs live, a temp dir on a dry run`;
 
 const args = process.argv.slice(2);
 // quoted as JSON strings so a multi-line PR body prints on one line
@@ -20,7 +21,7 @@ const flag = (name: string) => {
   const i = args.indexOf(name);
   return i === -1 ? undefined : args[i + 1];
 };
-const valued = new Set(["--repo", "--ledger"]);
+const valued = new Set(["--repo", "--ledger", "--runs"]);
 const path = args.find((a, i) => !a.startsWith("--") && !valued.has(args[i - 1] ?? ""));
 if (!path) {
   console.error(USAGE);
@@ -37,14 +38,18 @@ if (!args.includes("--dry-run") && !args.includes("--live")) {
   console.log(JSON.stringify(report, null, 2));
 } else {
   const mode = hostMode(args, process.env);
-  const ledgerPath =
-    flag("--ledger") ?? join(mkdtempSync(join(tmpdir(), "geranos-night-")), "ledger.jsonl");
+  const tempRuns = !flag("--runs") && mode === "dry-run";
+  const scratch =
+    !flag("--ledger") || tempRuns ? mkdtempSync(join(tmpdir(), "geranos-night-")) : "";
+  const ledgerPath = flag("--ledger") ?? join(scratch, "ledger.jsonl");
+  const runsDir = flag("--runs") ?? (tempRuns ? join(scratch, "runs") : resolve("runs"));
   const night = await runNight({
     root,
     repo: flag("--repo") ?? `local/${basename(root)}`,
     mode,
     env: process.env,
     ledgerPath,
+    runsDir,
   });
   console.log(`Geranos ${mode} night on ${root}`);
   console.log(`ledger: ${ledgerPath}`);
@@ -58,4 +63,6 @@ if (!args.includes("--dry-run") && !args.includes("--live")) {
       console.log(`  ${c.cwd ? `(${c.cwd}) ` : ""}${shellText(c.argv)}`);
   }
   for (const j of night.run.jobs) console.log(`\njob ${j.repo}: ${j.status}`);
+  console.log("\nmorning report:");
+  for (const p of night.morning) console.log(`  ${p}`);
 }

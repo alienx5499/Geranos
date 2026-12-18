@@ -26,11 +26,14 @@ const SUMMARY: Record<StepName, (c: Content) => string> = {
   report: (c) => String(c.outcome),
 };
 
-/** One readable line per finished ledger step: what each role decided, in run order. */
+/** One readable line per finished or failed ledger step: what each role decided, in run order. */
 export const decisionLines = (entries: readonly LedgerEntry[]): string[] =>
   entries
-    .filter((e) => e.phase === "done")
+    .filter((e) => e.phase !== "started")
     .map((e) => {
-      const content = (contentOf(e.output) ?? {}) as Content;
-      return `${e.repo} ${e.step}#${e.attempt} ${ROLE_OF[e.step]}: ${SUMMARY[e.step](content)}`;
+      const said =
+        e.phase === "failed"
+          ? `FAILED: ${e.error ?? "no reason recorded"}`
+          : SUMMARY[e.step]((contentOf(e.output) ?? {}) as Content);
+      return `${e.repo} ${e.step}#${e.attempt} ${ROLE_OF[e.step]}: ${said}`;
     });

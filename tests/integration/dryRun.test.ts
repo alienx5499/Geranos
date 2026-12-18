@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { RunProcess } from "../../src/adapters/process";
@@ -27,6 +27,7 @@ async function night(env: Record<string, string>, fetch?: typeof globalThis.fetc
     mode: "dry-run",
     env,
     ledgerPath: join(root, "ledger.jsonl"),
+    runsDir: join(root, "runs"),
     today: TODAY,
     cycles: { fetch: async () => cycles },
     run: green,
@@ -61,6 +62,36 @@ describe("dry-run night", () => {
       "gh pr create",
       "gh pr comment",
     ]);
+  });
+
+  test("the Scribe files the morning report as Markdown, HTML and JSON from the same run", async () => {
+    const r = await night({});
+    expect(r.morning.map((p) => p.split("/").slice(-2).join("/"))).toEqual([
+      "runs/2026-12-18.md",
+      "runs/2026-12-18.html",
+      "runs/2026-12-18.json",
+    ]);
+    const [md, html, json] = r.morning.map((p) => readFileSync(p, "utf8"));
+    const report = JSON.parse(json!);
+    expect(report.counts).toEqual({
+      repos: 1,
+      merged: 0,
+      blocked: 1,
+      nothingToDo: 0,
+      unfinished: 0,
+    });
+    expect(report.gateBlocked).toEqual([
+      { repo: "acme/api", reason: "no quality gate result yet (status NONE)" },
+    ]);
+    for (const text of [
+      "Node 20 has been dead 232 days",
+      "Stand-in: Worker: tirion is not on PATH, so the stub Worker changes nothing",
+      "acme/api: the Worker changed none of the files for 1 planned pin move (Dockerfile)",
+    ]) {
+      expect(md).toContain(text);
+      expect(html).toContain(text);
+    }
+    expect(html).toContain('<span class="stamp bad">Gate NONE</span>');
   });
 
   test("with a token the Sonar adapter is read and an OK gate reaches merge, which a dry run only records", async () => {
@@ -103,6 +134,7 @@ describe("dry-run night", () => {
         mode: "live",
         env: {},
         ledgerPath: join(root, "l.jsonl"),
+        runsDir: join(root, "runs"),
         has: () => false,
       }),
     ).rejects.toThrow("live mode needs");

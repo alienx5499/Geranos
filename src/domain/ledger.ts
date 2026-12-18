@@ -12,9 +12,20 @@ export interface LedgerEntry {
   step: StepName;
   /** 1 on the first pass; edit and verify count up on each fix loop */
   attempt: number;
-  phase: "started" | "done";
+  /** a failed step stays not done, so a restart runs it again */
+  phase: "started" | "done" | "failed";
   /** the step's output, on done entries only */
   output?: unknown;
+  /** why the step stopped, on failed entries only */
+  error?: string;
+}
+
+const MAX_ERROR = 1000;
+
+/** One line a person can read for a thrown value; long text is cut. */
+export function failureOf(e: unknown): string {
+  const text = e instanceof Error ? e.message : String(e);
+  return text.length <= MAX_ERROR ? text : `${text.slice(0, MAX_ERROR - 3)}...`;
 }
 
 /** A done entry's output is the role tool's result; the role's own value sits under `content`. */

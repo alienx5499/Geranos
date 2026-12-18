@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { sha256 } from "../../src/adapters/sha256";
 import {
+  failureOf,
   indexLedger,
   isDone,
   jobKey,
@@ -132,4 +133,25 @@ describe("outcomeOf", () => {
     expect(outcomeOf({ deadPins: 2, testsPassed: true, gatePassed: true, merged: false })).toBe(
       "merge-refused",
     ));
+});
+
+describe("failureOf", () => {
+  test("an error's message, or the thrown value as text", () => {
+    expect(failureOf(new Error("tirion: exit 1"))).toBe("tirion: exit 1");
+    expect(failureOf("plain")).toBe("plain");
+  });
+  test("long text is cut to 1000 characters", () => {
+    const text = failureOf(new Error("x".repeat(1200)));
+    expect(text).toHaveLength(1000);
+    expect(text.endsWith("...")).toBe(true);
+    expect(failureOf("y".repeat(1000))).toBe("y".repeat(1000));
+  });
+  test("a failed entry is not done, so a restart runs it again", () => {
+    const e = { key: "k", repo: "r", target: 24, step: "edit", attempt: 1 } as const;
+    const index = indexLedger([
+      { ...e, phase: "started" },
+      { ...e, phase: "failed", error: "boom" },
+    ]);
+    expect(index.get("k")).toEqual({ done: false });
+  });
 });
