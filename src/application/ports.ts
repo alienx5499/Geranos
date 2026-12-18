@@ -35,6 +35,7 @@ export interface EditTask extends Job {
 export type EditResult = { changed: string[] };
 export type VerifyResult = { passed: boolean; failing: string[] };
 export type PullRequest = { pr: string };
+export type MergeResult = { merged: boolean; reason?: string };
 
 /** Edits files in the repo's worktree. Holds no merge tool. */
 export interface Worker {
@@ -74,4 +75,23 @@ export interface Sonar {
   /** unresolved issues */
   issues(repo: string, ref: SonarRef): Promise<SonarIssue[]>;
   gate(repo: string, ref: SonarRef): Promise<QualityGate>;
+}
+
+/** GitHub side of a change. Every write goes to the night's fork, never to the upstream repo. */
+export interface CodeHost {
+  fork(repo: string): Promise<{ fork: string }>;
+  /** puts the repo's worktree on `branch`, keeping its edits */
+  branch(o: { repo: string; branch: string }): Promise<void>;
+  /** commits the worktree and pushes `branch` to the fork */
+  push(o: { repo: string; fork: string; branch: string; message: string }): Promise<void>;
+  /** opens the PR inside the fork, or returns the one already open for `branch` */
+  openPr(o: {
+    fork: string;
+    branch: string;
+    base: string;
+    title: string;
+    body: string;
+  }): Promise<PullRequest>;
+  merge(o: PullRequest): Promise<MergeResult>;
+  comment(o: PullRequest & { body: string }): Promise<void>;
 }

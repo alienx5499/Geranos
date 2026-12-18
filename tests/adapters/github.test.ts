@@ -1,0 +1,165 @@
+import { describe, expect, test } from "bun:test";
+import { githubHost, hostMode, liveExec, recordingExec } from "../../src/adapters/github";
+import type { ProcessResult } from "../../src/adapters/process";
+
+const wt = (repo: string) => `/work/${repo}`;
+const dry = () => {
+  const rec = recordingExec();
+  return {
+    rec,
+    host: githubHost({ forkOwner: "night", worktreeFor: wt, exec: rec.exec, dryRun: true }),
+  };
+};
+
+describe("dry-run host", () => {
+  test("records every intended call in order and sends nothing", async () => {
+    const { rec, host } = dry();
+    const { fork } = await host.fork("acme/api");
+    await host.branch({ repo: "acme/api", branch: "geranos/node-24" });
+    await host.push({
+      repo: "acme/api",
+      fork,
+      branch: "geranos/node-24",
+      message: "chore: move to node 24",
+    });
+    const { pr } = await host.openPr({
+      fork,
+      branch: "geranos/node-24",
+      base: "main",
+      title: "T",
+      body: "B",
+    });
+    await host.comment({ pr, body: "C" });
+    const merge = await host.merge({ pr });
+    expect(fork).toBe("night/api");
+    expect(pr).toBe("dry-run://night/api/pull/1");
+    expect(merge).toEqual({ merged: false, reason: "dry run: merge recorded, not sent" });
+    expect(rec.calls).toEqual([
+      { argv: ["gh", "repo", "fork", "acme/api", "--clone=false", "--default-branch-only"] },
+      { cwd: "/work/acme/api", argv: ["git", "checkout", "-B", "geranos/node-24"] },
+      { cwd: "/work/acme/api", argv: ["git", "add", "-A"] },
+      {
+        cwd: "/work/acme/api",
+        argv: ["git", "commit", "--allow-empty", "-m", "chore: move to node 24"],
+      },
+      {
+        cwd: "/work/acme/api",
+        argv: [
+          "git",
+          "push",
+          "--force",
+          "https://github.com/night/api.git",
+          "HEAD:refs/heads/geranos/node-24",
+        ],
+      },
+      {
+        argv: [
+          "gh",
+          "pr",
+          "list",
+          "--repo",
+          "night/api",
+          "--head",
+          "geranos/node-24",
+          "--json",
+          "url",
+          "--jq",
+          ".[0].url",
+        ],
+      },
+      {
+        argv: [
+          "gh",
+          "pr",
+          "create",
+          "--repo",
+          "night/api",
+          "--base",
+          "main",
+          "--head",
+          "geranos/node-24",
+          "--title",
+          "T",
+          "--body",
+          "B",
+        ],
+      },
+      { argv: ["gh", "pr", "comment", "dry-run://night/api/pull/1", "--body", "C"] },
+      { argv: ["gh", "pr", "merge", "dry-run://night/api/pull/1", "--squash"] },
+    ]);
+  });
+  test("a second open for the same branch reuses the PR", async () => {
+    const { rec, host } = dry();
+    const o = { fork: "night/api", branch: "b", base: "main", title: "T", body: "B" };
+    const first = await host.openPr(o);
+    expect(await host.openPr(o)).toEqual(first);
+    expect(rec.calls.filter((c) => c.argv[2] === "create")).toHaveLength(1);
+  });
+});
+
+describe("live exec", () => {
+  const ok = (stdout: string): ProcessResult => ({
+    end: { kind: "exit", code: 0 },
+    ms: 1,
+    stdout,
+    stderr: "",
+  });
+  test("an existing PR is reused, no create", async () => {
+    const seen: string[][] = [];
+    const exec = liveExec(async (argv) => {
+      seen.push(argv);
+      return ok(argv[2] === "list" ? "https://github.com/night/api/pull/9\n" : "");
+    });
+    const host = githubHost({ forkOwner: "night", worktreeFor: wt, exec, dryRun: false });
+    const pr = await host.openPr({
+      fork: "night/api",
+      branch: "b",
+      base: "main",
+      title: "T",
+      body: "B",
+    });
+    expect(pr).toEqual({ pr: "https://github.com/night/api/pull/9" });
+    expect(seen.map((a) => a[2])).toEqual(["list"]);
+  });
+  test("create returns the URL gh prints; merge reports merged", async () => {
+    const exec = liveExec(async (argv) =>
+      ok(argv[2] === "create" ? "https://github.com/night/api/pull/3\n" : ""),
+    );
+    const host = githubHost({ forkOwner: "night", worktreeFor: wt, exec, dryRun: false });
+    const o = { fork: "night/api", branch: "b", base: "main", title: "T", body: "B" };
+    expect(await host.openPr(o)).toEqual({ pr: "https://github.com/night/api/pull/3" });
+    expect(await host.merge({ pr: "https://github.com/night/api/pull/3" })).toEqual({
+      merged: true,
+    });
+  });
+  test("a failed command throws with its exit and stderr tail", async () => {
+    const exec = liveExec(async () => ({
+      end: { kind: "exit", code: 1 },
+      ms: 1,
+      stdout: "",
+      stderr: "no\nauth\n",
+    }));
+    const err = await exec(["gh", "pr", "merge", "x"]).catch((e: Error) => e);
+    expect((err as Error).message).toBe("github: gh pr merge failed");
+    expect((err as Error).cause).toEqual({ end: { kind: "exit", code: 1 }, stderr: "no\nauth" });
+  });
+  test("a missing gh binary throws", async () => {
+    const exec = liveExec(async () => ({
+      end: { kind: "missing-binary", bin: "gh" },
+      ms: 0,
+      stdout: "",
+      stderr: "",
+    }));
+    expect(exec(["gh", "repo", "fork", "a/b"])).rejects.toThrow("github: gh repo fork failed");
+  });
+});
+
+describe("hostMode", () => {
+  test("dry run unless both the flag and GERANOS_LIVE=1 are given", () => {
+    expect(hostMode([], {})).toBe("dry-run");
+    expect(hostMode([], { GERANOS_LIVE: "1" })).toBe("dry-run");
+    expect(hostMode(["--live"], { GERANOS_LIVE: "1" })).toBe("live");
+  });
+  test("the flag alone refuses to start", () =>
+    expect(() => hostMode(["--live"], { GERANOS_LIVE: "yes" })).toThrow("GERANOS_LIVE=1"));
+});
