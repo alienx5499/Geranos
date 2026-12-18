@@ -1,5 +1,6 @@
 import type { NodeCycle } from "../domain/cycles";
 import type { JobOutcome, LedgerEntry } from "../domain/ledger";
+import type { QualityGate, SonarIssue } from "../domain/sonar";
 import type { SurveyedPin } from "./survey";
 
 export interface RepoFiles {
@@ -63,4 +64,14 @@ export type JobReport = Job & {
 
 export interface Scribe {
   record(report: JobReport): Promise<void>;
+}
+
+/** Where SonarQube Cloud analysed: a branch or a pull request number. */
+export type SonarRef = { branch: string } | { pullRequest: string };
+
+/** Read-only SonarQube results for a repo. */
+export interface Sonar {
+  /** unresolved issues */
+  issues(repo: string, ref: SonarRef): Promise<SonarIssue[]>;
+  gate(repo: string, ref: SonarRef): Promise<QualityGate>;
 }

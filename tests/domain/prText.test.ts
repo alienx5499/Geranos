@@ -1,0 +1,66 @@
+import { describe, expect, test } from "bun:test";
+import { prBody, prTitle, trailSection } from "../../src/domain/prText";
+import { gateDecision, type SonarIssue } from "../../src/domain/sonar";
+
+const issue = (key: string): SonarIssue => ({
+  key,
+  rule: "r",
+  severity: null,
+  type: null,
+  file: null,
+  line: null,
+  message: "m",
+});
+const edits = [
+  { file: "Dockerfile", line: 1, raw: "node:20-alpine", replacement: "node:24-alpine" },
+  { file: "package.json", line: 5, raw: "^20 || ^22", replacement: "^24" },
+];
+
+describe("prText", () => {
+  test("title names the target", () => expect(prTitle(24)).toBe("Move to Node 24"));
+
+  test("body lists each pin edit, escapes pipes, and marks the trail pending", () => {
+    const body = prBody({ target: 24, edits }, null);
+    expect(body).toContain("| Dockerfile | 1 | `node:20-alpine` | `node:24-alpine` |");
+    expect(body).toContain("| package.json | 5 | `^20 \\|\\| ^22` | `^24` |");
+    expect(body).toContain("## SonarQube issue trail");
+    expect(body).toContain("Pending");
+    expect(body).toContain("Nothing merges until the SonarQube quality gate is OK.");
+  });
+
+  test("trail table cites issue keys by change", () => {
+    const d = gateDecision(
+      { status: "ERROR", conditions: [] },
+      { fixed: ["F1", "F2"], introduced: [issue("N1")], unchanged: [] },
+    );
+    expect(trailSection(d).split("\n")).toEqual([
+      "Quality gate: **ERROR** (gate status ERROR: 0 failed conditions, 1 new issues)",
+      "",
+      "| Change | Count | Issue keys |",
+      "| --- | --- | --- |",
+      "| Fixed | 2 | `F1`, `F2` |",
+      "| Introduced | 1 | `N1` |",
+      "| Unchanged | 0 | none |",
+    ]);
+  });
+
+  test("an OK gate says so with no reason", () =>
+    expect(
+      trailSection(
+        gateDecision(
+          { status: "OK", conditions: [] },
+          { fixed: [], introduced: [], unchanged: [] },
+        ),
+      ).split("\n")[0],
+    ).toBe("Quality gate: **OK**"));
+
+  test("body with a decision embeds the same table", () => {
+    const d = gateDecision(
+      { status: "OK", conditions: [] },
+      { fixed: ["F1"], introduced: [], unchanged: ["U1"] },
+    );
+    const body = prBody({ target: 24, edits }, d);
+    expect(body).toContain(trailSection(d));
+    expect(body).not.toContain("Pending");
+  });
+});
