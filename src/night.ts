@@ -4,19 +4,24 @@ import { fileLedger } from "./adapters/fileLedger";
 import { fnmVerifier } from "./adapters/fnmVerifier";
 import { fsRepoFiles } from "./adapters/fsRepoFiles";
 import { githubHost, type HostCall, liveExec, recordingExec } from "./adapters/github";
+import { nightLogFile } from "./adapters/nightLogFile";
+import { omegaRuns } from "./adapters/omegaRuns";
 import { type RunProcess, runProcess } from "./adapters/process";
 import { runFiles } from "./adapters/runFiles";
 import { sha256 } from "./adapters/sha256";
 import { sonarCloud, sonarConfigFromEnv, sonarStub } from "./adapters/sonarCloud";
 import { withSonarSetup } from "./adapters/sonarSetupWriter";
+import { supervisedRun } from "./adapters/supervisedRun";
 import { tirionStub, tirionWorker } from "./adapters/tirion";
 import { type CrewRun, runCrew } from "./application/crew";
 import { decisionLines } from "./application/decisions";
 import { writeMorningReport } from "./application/morning";
-import type { JobReport, NodeCycles } from "./application/ports";
+import type { JobReport, NightLog, NodeCycles } from "./application/ports";
+import { withRetries } from "./application/retry";
 import { type AnalysisWait, SONAR_WAIT, warden } from "./application/warden";
 import { targetMajor } from "./domain/cycles";
-import { secretValues } from "./domain/redact";
+import { nightLogName } from "./domain/nightLog";
+import { secretValues, workerEnv } from "./domain/redact";
 import { projectKey } from "./domain/sonarSetup";
 
 export interface NightOptions {
@@ -32,6 +37,8 @@ export interface NightOptions {
   today?: Date;
   cycles?: NodeCycles;
   run?: RunProcess;
+  /** runs Tirion itself; Omega's supervisor by default */
+  runAgent?: RunProcess;
   has?: (bin: string) => boolean;
   fetch?: typeof fetch;
 }
@@ -46,15 +53,19 @@ export interface NightResult {
   stubs: string[];
   /** the morning report files written */
   morning: string[];
+  /** Omega's run store (`omega workflow list --run-store <it>`), its trace file, and the night log */
+  omega: { runStore: string; traceFile: string; futureAgi: boolean; nightLog: string };
 }
 
 const BASE_BRANCH = "main";
 const PLACEHOLDER_ORG = "your-sonar-organization";
 const NO_WAIT: AnalysisWait = { ...SONAR_WAIT, maxWaitMs: 0 };
+// The endoflife read runs before the crew's workflow, so Omega's step retry cannot cover it.
+const CYCLES_RETRY = { attempts: 3, waitMs: 2_000, sleep: (ms: number) => Bun.sleep(ms) };
 
 /** Wires the crew for one local repo and runs it. A dry run sends no GitHub writes. */
 export async function runNight(o: NightOptions): Promise<NightResult> {
-  const { root, env, run = runProcess, has = (bin) => Bun.which(bin) !== null } = o;
+  const { env, run = runProcess, has = (bin) => Bun.which(bin) !== null } = o;
   const live = o.mode === "live";
   const sonarConfig = sonarConfigFromEnv(env);
   const stubs = [
@@ -70,7 +81,58 @@ export async function runNight(o: NightOptions): Promise<NightResult> {
   }
 
   const today = o.today ?? new Date();
-  const fetched = await (o.cycles ?? endoflifeCycles()).fetch();
+  const omega = omegaRuns(o.runsDir, env, today);
+  const nightLog = join(o.runsDir, nightLogName(today));
+  const log = nightLogFile(nightLog);
+  try {
+    const night = await crewNight(o, { today, stubs, live, sonarConfig, run, has, omega, log });
+    return { ...night, omega: { ...pathsOf(omega), nightLog } };
+  } finally {
+    await log.close();
+    await omega.close();
+  }
+}
+
+const pathsOf = ({ runStore, traceFile, futureAgi }: ReturnType<typeof omegaRuns>) => ({
+  runStore,
+  traceFile,
+  futureAgi,
+});
+
+interface Wired {
+  today: Date;
+  stubs: string[];
+  live: boolean;
+  sonarConfig: ReturnType<typeof sonarConfigFromEnv>;
+  run: RunProcess;
+  has: (bin: string) => boolean;
+  omega: ReturnType<typeof omegaRuns>;
+  log: NightLog;
+}
+
+async function crewNight(
+  o: NightOptions,
+  { today, stubs, live, sonarConfig, run, has, omega, log }: Wired,
+): Promise<Omit<NightResult, "omega">> {
+  const { root, env } = o;
+  const swept = await omega.supervisor.sweepStaleSessions("Geranos restarted");
+  if (swept.length)
+    await log.record({
+      kind: "night",
+      text: `${swept.length} Worker sessions left by a killed run marked failed`,
+    });
+  const cycles = o.cycles ?? endoflifeCycles();
+  const fetched = await withRetries(() => cycles.fetch(), {
+    ...CYCLES_RETRY,
+    onRetry: (attempt, e) =>
+      log.record({
+        kind: "retry",
+        what: "endoflife.date read",
+        attempt,
+        maxAttempts: 3,
+        error: String(e),
+      }),
+  });
   const recorder = recordingExec();
   const worktreeFor = () => root;
   const host = githubHost({
@@ -84,6 +146,9 @@ export async function runNight(o: NightOptions): Promise<NightResult> {
   const worker = has("tirion")
     ? tirionWorker(worktreeFor, {
         run,
+        runAgent:
+          o.runAgent ??
+          supervisedRun({ supervisor: omega.supervisor, trace: omega.trace, env: workerEnv(env) }),
         resultDir: join(o.runsDir, "tirion"),
         secrets: secretValues(env),
       })
@@ -94,6 +159,10 @@ export async function runNight(o: NightOptions): Promise<NightResult> {
   const ledger = fileLedger(o.ledgerPath);
 
   const target = targetMajor(fetched, today);
+  await log.record({
+    kind: "night",
+    text: `started on ${o.repo}, target Node ${target}, ${o.mode}`,
+  });
   const crewRun = await runCrew(
     {
       filesFor: () => fsRepoFiles(root),
@@ -111,9 +180,14 @@ export async function runNight(o: NightOptions): Promise<NightResult> {
         wait,
       }),
       scribe: { record: async (r) => void reports.push(r) },
+      checkpointer: omega.checkpointer,
+      trace: omega.trace,
+      log,
     },
     { repos: [o.repo], target },
   );
+  const ended = crewRun.jobs.map((j) => `${j.repo} ${j.status}`).join(", ");
+  await log.record({ kind: "night", text: `finished: ${ended}` });
   const decisions = decisionLines((await ledger.load()).filter((e) => e.repo === o.repo));
   const morning = await writeMorningReport(
     { ledger, desk: runFiles(o.runsDir) },

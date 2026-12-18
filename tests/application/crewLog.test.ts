@@ -6,6 +6,7 @@ import { DEAD_DOCKERFILE, type FakeScript, fakeCrew, memoryLedger } from "../sup
 
 const A = "acme/api";
 const night = { repos: [A], target: 24 };
+const NO_WAIT = { maxAttempts: 3, backoffMs: 0 };
 
 function logged(
   script: FakeScript,
@@ -16,6 +17,7 @@ function logged(
   const c = fakeCrew(script, ledger);
   const deps: CrewDeps = {
     ...c.deps,
+    retry: NO_WAIT,
     checkpointer,
     log: { record: async (e) => void events.push(e) },
   };
@@ -81,6 +83,63 @@ describe("night log from the crew", () => {
     expect(again.events).toEqual([
       { kind: "night", text: `${A} finished in an earlier run; not run again` },
     ]);
+  });
+});
+
+describe("retries", () => {
+  test("a gate read that fails once is tried again; the log names the attempt", async () => {
+    let gates = 0;
+    const c = logged({
+      files: { [A]: DEAD_DOCKERFILE },
+      beforeCall: (call) => {
+        if (call.endsWith(":gate") && ++gates === 1) throw new Error("sonar: HTTP 502");
+      },
+    });
+    const run = await runCrew(c.deps, night);
+    expect(run.jobs[0]?.status).toBe("succeeded");
+    expect(c.events.filter((e) => e.kind === "retry")).toEqual([
+      {
+        kind: "retry",
+        what: `${A} gate#1 Warden`,
+        attempt: 1,
+        maxAttempts: 3,
+        error: "sonar: HTTP 502",
+      },
+    ]);
+    const gate = c.ledger.entries.filter((e) => e.step === "gate");
+    expect(gate.map((e) => e.phase)).toEqual(["started", "done"]);
+  });
+
+  test("open-pr gives up after its bound and writes the original error once", async () => {
+    const c = logged({
+      files: { [A]: DEAD_DOCKERFILE },
+      beforeCall: (call) => {
+        if (call.endsWith(":open-pr")) throw new Error("github: gh pr list failed");
+      },
+    });
+    const run = await runCrew(c.deps, night);
+    expect(run.jobs[0]?.status).toBe("failed");
+    expect(
+      c.events.filter((e) => e.kind === "retry").map((e) => e.kind === "retry" && e.attempt),
+    ).toEqual([1, 2]);
+    const failed = c.ledger.entries.filter((e) => e.phase === "failed");
+    expect(failed.map((e) => [e.step, e.error])).toEqual([
+      ["open-pr", "github: gh pr list failed"],
+    ]);
+    expect(lines(c.events).at(-1)).toBe("open-pr#1 Warden failed: github: gh pr list failed");
+  });
+
+  test("the Worker is never retried: a failed edit fails the step at once", async () => {
+    let edits = 0;
+    const c = logged({
+      files: { [A]: DEAD_DOCKERFILE },
+      beforeCall: (call) => {
+        if (call.endsWith(":edit") && ++edits > 0) throw new Error("tirion: exit 1");
+      },
+    });
+    await runCrew(c.deps, night);
+    expect(edits).toBe(1);
+    expect(c.events.some((e) => e.kind === "retry")).toBe(false);
   });
 });
 

@@ -36,6 +36,20 @@ export const ROLE_OF: Record<CrewNode, string> = {
 
 export type RoleCalls = Record<CrewNode, () => Promise<unknown>>;
 
+/** Omega's step retry: attempts in all, and the wait before the second, doubled for each one after. */
+export interface StepRetry {
+  maxAttempts: number;
+  backoffMs: number;
+}
+
+/**
+ * Steps whose work is network reads plus writes that are safe to repeat: the gate polls SonarQube and posts one
+ * comment; open-pr forks, force-pushes the same branch and reuses an open PR. The Worker is never retried here:
+ * a failed edit goes back through the hand-back loop. Merge is not retried: a lost answer may have merged.
+ */
+const RETRIED: ReadonlySet<CrewNode> = new Set(["open-pr", "gate"]);
+export const NETWORK_RETRY: StepRetry = { maxAttempts: 3, backoffMs: 5_000 };
+
 const ANY_OBJECT = { type: "object", additionalProperties: true };
 const passed = { condition: { path: "output.content.passed", equals: true } };
 const otherwise = { kind: "fallback" } as const;
@@ -66,7 +80,10 @@ const HANDOFFS = [
 ];
 
 /** One repo job as an Omega workflow: a tool step per role call, wired by the handoff edges. */
-export function crewWorkflow(calls: RoleCalls): {
+export function crewWorkflow(
+  calls: RoleCalls,
+  retry: StepRetry = NETWORK_RETRY,
+): {
   workflow: AgentWorkflow;
   tools: readonly ToolDefinition[];
 } {
@@ -79,7 +96,10 @@ export function crewWorkflow(calls: RoleCalls): {
         inputSchema: ANY_OBJECT,
         execute: async () => (await calls[id]()) as JsonValue,
       }),
-      { label: ROLE_OF[id] },
+      {
+        label: ROLE_OF[id],
+        ...(RETRIED.has(id) ? { retry: { ...retry, backoffFactor: 2, jitter: false } } : {}),
+      },
     ),
   );
   const { workflow, tools } = defineWorkflow({

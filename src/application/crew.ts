@@ -1,5 +1,6 @@
 import {
   type AgentWorkflowRunStatus,
+  type AgentWorkflowStreamEvent,
   createOmega,
   createWorkflowCheckpointer,
   InMemoryWorkflowRunStore,
@@ -22,7 +23,13 @@ import {
   type StepName,
 } from "../domain/ledger";
 import { resumePoint } from "../domain/nightLog";
-import { crewWorkflow, ROLE_OF, type RoleCalls } from "./crewWorkflow";
+import {
+  crewWorkflow,
+  NETWORK_RETRY,
+  ROLE_OF,
+  type RoleCalls,
+  type StepRetry,
+} from "./crewWorkflow";
 import { stepSummary } from "./decisions";
 import { type StoppedRun, stoppedRun } from "./omegaThread";
 import type { Job, JobLedger, NightLog } from "./ports";
@@ -37,6 +44,8 @@ export interface CrewDeps extends RoleDeps {
   /** where Omega's trace events go (trace file, Future AGI) */
   trace?: TraceSink;
   log?: NightLog;
+  /** retry of the steps that read over the network */
+  retry?: StepRetry;
 }
 
 export interface Night {
@@ -121,33 +130,40 @@ async function runJob(
 
   const calls = roleCalls(deps, job, { state, passes, keyOf });
 
-  // A failed step is written down with its reason, so the report can say why the job stopped.
-  // A killed process writes nothing more, and a failed note must not hide the error itself.
+  // The thrown error itself, kept for the failure note: Omega's event carries only its message.
+  const thrown = new Map<string, unknown>();
   const recorded = Object.fromEntries(
     Object.entries(calls).map(([id, call]) => [
       id,
       () =>
-        call().catch(async (e: unknown) => {
-          const step = asStep(id);
-          if (step !== null && !signal?.aborted) {
-            const ref = refOf(step);
-            const error = failureOf(e);
-            await deps.ledger
-              .append({
-                key: keyOf(step),
-                ...job,
-                step,
-                attempt: ref.attempt,
-                phase: "failed",
-                error,
-              })
-              .catch(() => {});
-            await log({ kind: "step", ...ref, phase: "failed", detail: error });
-          }
+        call().catch((e: unknown) => {
+          thrown.set(id, e);
           throw e;
         }),
     ]),
   ) as RoleCalls;
+
+  // A step that failed after its last attempt is written down with its reason, so the report can say why the job
+  // stopped. A killed process writes nothing more, and a failed note must not hide the error itself.
+  const onEvent = async (e: AgentWorkflowStreamEvent) => {
+    const step = asStep(e.nodeId ?? "");
+    if (step === null || signal?.aborted) return;
+    const ref = refOf(step);
+    if (e.kind === "workflow.step.retrying")
+      await log({
+        kind: "retry",
+        what: `${ref.repo} ${ref.step}#${ref.attempt} ${ref.role}`,
+        attempt: e.attempt ?? 1,
+        maxAttempts: Number(e.metadata?.maxAttempts ?? 1),
+        error: failureOf(thrown.get(step) ?? e.error),
+      });
+    if (e.kind !== "workflow.step.failed") return;
+    const error = failureOf(thrown.get(step) ?? e.error);
+    await deps.ledger
+      .append({ key: keyOf(step), ...job, step, attempt: ref.attempt, phase: "failed", error })
+      .catch(() => {});
+    await log({ kind: "step", ...ref, phase: "failed", detail: error });
+  };
 
   // Ledger before and after each step; a done key replays its saved output instead of running again.
   const stepHooks: WorkflowStepHooks = {
@@ -182,13 +198,13 @@ async function runJob(
     },
   };
 
-  const { workflow, tools } = crewWorkflow(recorded);
+  const { workflow, tools } = crewWorkflow(recorded, deps.retry ?? NETWORK_RETRY);
   // The job ledger is the idempotency record: a done key replays its output, so Omega's tool journal stays off.
   const app = createOmega({ tools: [...tools], journal: false, trace: deps.trace });
   const run = await app.runWorkflow(
     workflow,
     { ...job },
-    { threadId: threadOf(job), checkpointer: deps.checkpointer, stepHooks, signal },
+    { threadId: threadOf(job), checkpointer: deps.checkpointer, stepHooks, onEvent, signal },
   );
   return run.status;
 }

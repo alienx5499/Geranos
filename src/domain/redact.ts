@@ -19,3 +19,14 @@ export function redact(text: string, secrets: readonly string[]): string {
   for (const s of secrets) if (s.length >= MIN_SECRET) out = out.replaceAll(s, MASK);
   return out.replace(TOKEN_SHAPES, MASK);
 }
+
+// Geranos's own credentials: the Worker edits files and never needs them.
+const GERANOS_ONLY = /^(GITHUB_|GH_|SONAR_|OMEGA_|FI_|GERANOS_)/;
+
+/** The environment the Worker gets: everything but the keys of the hosts Geranos talks to itself. */
+export const workerEnv = (env: Record<string, string | undefined>): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(env).filter(
+      (e): e is [string, string] => e[1] !== undefined && !GERANOS_ONLY.test(e[0]),
+    ),
+  );

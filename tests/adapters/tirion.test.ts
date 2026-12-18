@@ -214,6 +214,18 @@ describe("tirionWorker", () => {
       { file: "x.js", reason: "no reason given" },
     ]);
   });
+  test("the Tirion call can go through its own runner; git stays on the plain one", async () => {
+    const f = fake(ok());
+    const agentCalls: string[] = [];
+    const runAgent: RunProcess = async (argv, o) => {
+      agentCalls.push(argv[0] ?? "");
+      return f.run(argv, o);
+    };
+    const w = tirionWorker(() => "/wt", { run: f.run, runAgent, resultDir: f.resultDir });
+    await w.edit(task);
+    expect(agentCalls).toEqual(["tirion"]);
+    expect(f.calls.map((c) => c[0])).toEqual(["git", "tirion", "git", "git"]);
+  });
   test("the result file is read, and a stale one from a killed run is removed first", async () => {
     const f = fake(ok("no json on stdout"), { file: SAMPLE });
     expect((await f.worker.edit(task)).vortex?.changeStatus).toBe("clean");

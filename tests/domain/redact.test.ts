@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { redact, secretValues } from "../../src/domain/redact";
+import { redact, secretValues, workerEnv } from "../../src/domain/redact";
 
 describe("secretValues", () => {
   test("values of secret-looking names, long enough to be secrets", () =>
@@ -38,4 +38,22 @@ describe("redact", () => {
     expect(redact("error: no provider is configured", [])).toBe(
       "error: no provider is configured",
     ));
+});
+
+test("workerEnv keeps the model's settings and drops the keys Geranos uses itself", () => {
+  expect(
+    workerEnv({
+      PATH: "/bin",
+      OLLAMA_HOST: "h",
+      TIRION_MODEL: "qwen",
+      OPENAI_API_KEY: "k",
+      GITHUB_TOKEN: "g",
+      GH_TOKEN: "g",
+      SONAR_TOKEN: "s",
+      OMEGA_STORE_KEY: "o",
+      FI_SECRET_KEY: "f",
+      GERANOS_LIVE: "1",
+      UNSET: undefined,
+    }),
+  ).toEqual({ PATH: "/bin", OLLAMA_HOST: "h", TIRION_MODEL: "qwen", OPENAI_API_KEY: "k" });
 });

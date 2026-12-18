@@ -117,6 +117,8 @@ export interface TirionOptions {
   /** Tirion's own `--timeout` */
   timeoutS?: number;
   run?: RunProcess;
+  /** runs the Tirion call itself, e.g. under a supervisor; git calls stay on `run` */
+  runAgent?: RunProcess;
   /** where each pass writes its `--result-file`; outside the worktree, so git never sees it */
   resultDir: string;
   /** values to mask in anything kept from Tirion's output */
@@ -134,7 +136,14 @@ async function headOf(run: RunProcess, cwd: string): Promise<string | null> {
 /** Worker port: Tirion edits the worktree; git reports what changed. Holds no merge tool. */
 export const tirionWorker = (
   worktreeFor: (repo: string) => string,
-  { bin, timeoutS = TIRION_TIMEOUT_S, run = runProcess, resultDir, secrets = [] }: TirionOptions,
+  {
+    bin,
+    timeoutS = TIRION_TIMEOUT_S,
+    run = runProcess,
+    runAgent = run,
+    resultDir,
+    secrets = [],
+  }: TirionOptions,
 ): Worker => ({
   async edit(task) {
     const worktree = worktreeFor(task.repo);
@@ -152,7 +161,7 @@ export const tirionWorker = (
       timeoutS,
       bin,
     });
-    const p = await run(argv, { cwd: worktree, timeoutMs: (timeoutS + OUTER_GRACE_S) * 1000 });
+    const p = await runAgent(argv, { cwd: worktree, timeoutMs: (timeoutS + OUTER_GRACE_S) * 1000 });
     const stderr = redact(p.stderr, secrets);
     const outcome = interpretTirion(
       p.end,

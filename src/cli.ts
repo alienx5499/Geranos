@@ -65,4 +65,9 @@ if (!args.includes("--dry-run") && !args.includes("--live")) {
   for (const j of night.run.jobs) console.log(`\njob ${j.repo}: ${j.status}`);
   console.log("\nmorning report:");
   for (const p of night.morning) console.log(`  ${p}`);
+  const { runStore, traceFile, futureAgi, nightLog } = night.omega;
+  console.log(`\nnight log: ${nightLog}`);
+  console.log(`Omega trace: ${traceFile}${futureAgi ? " (and Future AGI Observe)" : ""}`);
+  // the store is encrypted; the CLI reads it with the same OMEGA_STORE_KEY or Omega home
+  console.log(`Omega runs: node_modules/.bin/omega workflow list --run-store ${runStore}`);
 }

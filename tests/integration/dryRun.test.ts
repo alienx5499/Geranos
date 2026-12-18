@@ -35,6 +35,7 @@ async function night(
     today: TODAY,
     cycles: { fetch: async () => cycles },
     run: o.run ?? green,
+    runAgent: o.run,
     has: o.has ?? (() => false),
     fetch,
   });
