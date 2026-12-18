@@ -1,0 +1,86 @@
+/** One SonarQube issue as Geranos keeps it; the key is what the trail and the PR text cite. */
+export interface SonarIssue {
+  key: string;
+  rule: string;
+  severity: string | null;
+  type: string | null;
+  /** repo-relative path, null for project-level issues */
+  file: string | null;
+  line: number | null;
+  message: string;
+}
+
+export type GateStatus = "OK" | "WARN" | "ERROR" | "NONE";
+
+export interface GateCondition {
+  metric: string;
+  status: string;
+  actual: string | null;
+  threshold: string | null;
+}
+
+export interface QualityGate {
+  status: GateStatus;
+  conditions: GateCondition[];
+}
+
+/** Issues before vs after one change, matched by issue key. */
+export interface IssueTrail {
+  fixed: string[];
+  introduced: SonarIssue[];
+  unchanged: string[];
+}
+
+export interface GateDecision {
+  /** true only for status OK */
+  passed: boolean;
+  status: GateStatus;
+  /** the Worker gets another pass: the gate failed and there is something named to fix */
+  handBack: boolean;
+  /** why it did not pass, empty when it did */
+  reason: string;
+  failedConditions: string[];
+  trail: IssueTrail;
+}
+
+export function issueTrail(
+  before: readonly SonarIssue[],
+  after: readonly SonarIssue[],
+): IssueTrail {
+  const beforeKeys = new Set(before.map((i) => i.key));
+  const afterKeys = new Set(after.map((i) => i.key));
+  const introduced = new Map<string, SonarIssue>();
+  for (const i of after) if (!beforeKeys.has(i.key)) introduced.set(i.key, i);
+  return {
+    fixed: [...beforeKeys].filter((k) => !afterKeys.has(k)),
+    introduced: [...introduced.values()],
+    unchanged: [...afterKeys].filter((k) => beforeKeys.has(k)),
+  };
+}
+
+const conditionText = (c: GateCondition) =>
+  `${c.metric} is ${c.actual ?? "unknown"}, limit ${c.threshold ?? "unknown"}`;
+
+/** Warden rule: merge only on OK; hand back to the Worker only when the gate names something to fix. */
+export function gateDecision(gate: QualityGate, trail: IssueTrail): GateDecision {
+  const passed = gate.status === "OK";
+  const failedConditions = gate.conditions.filter((c) => c.status === "ERROR").map(conditionText);
+  const reason = passed
+    ? ""
+    : gate.status === "NONE"
+      ? "no quality gate result yet (status NONE)"
+      : `gate status ${gate.status}: ${failedConditions.length} failed conditions, ${trail.introduced.length} new issues`;
+  const handBack = !passed && (trail.introduced.length > 0 || failedConditions.length > 0);
+  return { passed, status: gate.status, handBack, reason, failedConditions, trail };
+}
+
+const issueText = (i: SonarIssue) => {
+  const at = i.file === null ? "" : ` at ${i.file}${i.line === null ? "" : `:${i.line}`}`;
+  return `${i.key} ${i.rule}${at}: ${i.message}`;
+};
+
+/** What the Worker is asked to fix after a failed gate: new issues first, then failed conditions. */
+export const fixRequests = (d: GateDecision): string[] => [
+  ...d.trail.introduced.map(issueText),
+  ...d.failedConditions.map((c) => `quality gate: ${c}`),
+];
