@@ -1,73 +1,67 @@
+import { mkdir, readFile, rm } from "node:fs/promises";
+import { join } from "node:path";
 import type { EditTask, Worker } from "../application/ports";
-import type { StepEnd } from "../domain/testRun";
+import { redact } from "../domain/redact";
 import { type RunProcess, runProcess } from "./process";
+import { failureText, interpretTirion, permissionLines } from "./tirionResult";
 
-/** What Geranos reads from `--format result-json`; every field is optional in what Tirion prints. */
-export interface TirionResult {
-  /** `outcome.status` */
-  status: string | null;
-  finalText: string;
-  /** `exit_classification` */
-  classification: string | null;
-  /** set when `auto-approve-ask` skipped an approval; never expected under `fail-on-ask` */
-  approvalBypass: boolean;
-  /** `vortex.analysis.findings`, null when Vortex did not run */
-  vortexFindings: number | null;
-  usage: unknown;
-}
-
-export type ExitMeaning =
-  | "incomplete-or-failed"
-  | "bad-arguments"
-  | "unknown-session-or-command"
-  | "provider-unreachable"
-  | "interrupted"
-  | "terminated"
-  | "unknown";
-
-export type TirionError =
-  | { kind: "missing-binary"; bin: string }
-  | { kind: "timeout" }
-  | { kind: "signal"; signal: string }
-  | { kind: "bad-output"; exitCode: 0 }
-  | {
-      kind: "failed";
-      exitCode: number;
-      meaning: ExitMeaning;
-      /** only a provider outage is worth the same call again */
-      retryable: boolean;
-      result: TirionResult | null;
-    };
-
-export type TirionOutcome = { ok: true; result: TirionResult } | { ok: false; error: TirionError };
-
-// Documented exit codes: https://tirioncode.com/reference/cli/exit-codes/
-const EXIT_MEANINGS: ReadonlyMap<number, ExitMeaning> = new Map([
-  [1, "incomplete-or-failed"],
-  [2, "bad-arguments"],
-  [3, "unknown-session-or-command"],
-  [75, "provider-unreachable"],
-  [130, "interrupted"],
-  [143, "terminated"],
-]);
 // `--prompt` treats a leading @ as a file, / as a slash command and ! as a shell line run outside the sandbox.
 const SPECIAL_PROMPT = /^[@/!-]/;
 const NEWLINE = /\r?\n/;
 const RENAME = " -> ";
-const HALF_HOUR = 30 * 60 * 1000;
+/** Tirion's own wall-clock bound; it cancels cleanly, writes its result and exits 143. */
+const TIRION_TIMEOUT_S = 25 * 60;
+/** Geranos kills the process group only if Tirion overruns its own bound by this much. */
+const OUTER_GRACE_S = 5 * 60;
+// Package registries only: the same flag shuts every other host, so `git push` has no network.
+const NETWORK = "registry.npmjs.org,registry.yarnpkg.com";
+const GIT_TIMEOUT_MS = 60_000;
 
-export function tirionArgv(prompt: string, worktree: string, bin = "tirion"): string[] {
-  if (SPECIAL_PROMPT.test(prompt)) throw new Error("tirion: prompt must start with plain text");
+export interface TirionCall {
+  prompt: string;
+  worktree: string;
+  /** caller-chosen session id; the same id reopens the same conversation after a restart */
+  sessionId: string;
+  resultFile: string;
+  timeoutS: number;
+  bin?: string;
+}
+
+/**
+ * Headless run with only the permissions an unattended edit needs (flags as in `tirion --help`, 0.4.0).
+ * Workspace access lets edits, shell and local git run and makes anything outside the worktree an ask.
+ * allow-and-record allows an ordinary ask once and prints it, so one SonarQube or MCP ask does not
+ * end the job the way fail-on-ask did, while network asks follow --allow-network and stay closed.
+ */
+export function tirionArgv(c: TirionCall): string[] {
+  if (SPECIAL_PROMPT.test(c.prompt)) throw new Error("tirion: prompt must start with plain text");
   return [
-    bin,
+    c.bin ?? "tirion",
     "--prompt",
-    prompt,
+    c.prompt,
     "-C",
-    worktree,
+    c.worktree,
     "--format",
     "result-json",
+    "--result-file",
+    c.resultFile,
+    "--access",
+    "workspace",
     "--prompt-permission-mode",
-    "fail-on-ask",
+    "allow-and-record",
+    `--allow-network=${NETWORK}`,
+    "--shell-sandbox",
+    "required",
+    // the one built-in tool that writes to GitHub
+    "--deny-tool",
+    "publish_pr_review",
+    "--timeout",
+    String(c.timeoutS),
+    "--session-id",
+    c.sessionId,
+    "--resume-existing",
+    // in this process, not the background service, so a timeout or a kill also stops the agent
+    "--in-process",
   ];
 }
 
@@ -92,67 +86,9 @@ export function editPrompt(task: EditTask): string {
     ...edits,
     ...failing,
     ...issues,
+    "If SonarQube (Vortex) tools are available, check your changes with them and fix what they find.",
     "Add or update tests for any code you change. Do not commit, push or open a pull request.",
   ].join("\n");
-}
-
-const str = (v: unknown) => (typeof v === "string" ? v : null);
-const obj = (v: unknown): Record<string, unknown> =>
-  typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {};
-
-function findings(v: unknown): number | null {
-  if (typeof v === "number") return v;
-  return Array.isArray(v) ? v.length : null;
-}
-
-function parseObject(text: string): Record<string, unknown> | null {
-  try {
-    const v: unknown = JSON.parse(text);
-    return typeof v === "object" && v !== null && !Array.isArray(v)
-      ? (v as Record<string, unknown>)
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Tolerant: unknown or missing fields become null; output that holds no JSON object gives null. */
-export function parseTirionResult(stdout: string): TirionResult | null {
-  // A warning line before the JSON should not lose the result.
-  const start = stdout.indexOf("{");
-  const json = parseObject(stdout) ?? (start > 0 ? parseObject(stdout.slice(start)) : null);
-  if (json === null) return null;
-  const outcome = obj(json.outcome);
-  return {
-    status: str(outcome.status),
-    finalText: str(json.final_text) ?? "",
-    classification: str(json.exit_classification),
-    approvalBypass: json.approval_bypass === true,
-    vortexFindings: findings(obj(obj(json.vortex).analysis).findings),
-    usage: json.usage ?? null,
-  };
-}
-
-/** The exit code decides success; the JSON adds detail. */
-export function interpretTirion(end: StepEnd, stdout: string): TirionOutcome {
-  if (end.kind !== "exit") return { ok: false, error: end };
-  const result = parseTirionResult(stdout);
-  if (end.code === 0) {
-    return result
-      ? { ok: true, result }
-      : { ok: false, error: { kind: "bad-output", exitCode: 0 } };
-  }
-  const meaning = EXIT_MEANINGS.get(end.code) ?? "unknown";
-  return {
-    ok: false,
-    error: {
-      kind: "failed",
-      exitCode: end.code,
-      meaning,
-      retryable: meaning === "provider-unreachable",
-      result,
-    },
-  };
 }
 
 /** Paths from `git status --porcelain`; a rename reports its new name. */
@@ -168,36 +104,68 @@ export const changedFiles = (porcelain: string): string[] =>
 
 export interface TirionOptions {
   bin?: string;
-  timeoutMs?: number;
+  /** Tirion's own `--timeout` */
+  timeoutS?: number;
   run?: RunProcess;
+  /** where each pass writes its `--result-file`; outside the worktree, so git never sees it */
+  resultDir: string;
+  /** values to mask in anything kept from Tirion's output */
+  secrets?: readonly string[];
 }
 
-/** Runs Tirion headless in the worktree once per call. */
-export async function runTirion(
-  prompt: string,
-  worktree: string,
-  { bin = "tirion", timeoutMs = HALF_HOUR, run = runProcess }: TirionOptions = {},
-): Promise<TirionOutcome> {
-  const p = await run(tirionArgv(prompt, worktree, bin), { cwd: worktree, timeoutMs });
-  return interpretTirion(p.end, p.stdout);
+async function headOf(run: RunProcess, cwd: string): Promise<string | null> {
+  const p = await run(["git", "rev-parse", "-q", "--verify", "HEAD"], {
+    cwd,
+    timeoutMs: GIT_TIMEOUT_MS,
+  });
+  return p.end.kind === "exit" && p.end.code === 0 ? p.stdout.trim() : null;
 }
 
 /** Worker port: Tirion edits the worktree; git reports what changed. Holds no merge tool. */
 export const tirionWorker = (
   worktreeFor: (repo: string) => string,
-  options: TirionOptions = {},
+  { bin, timeoutS = TIRION_TIMEOUT_S, run = runProcess, resultDir, secrets = [] }: TirionOptions,
 ): Worker => ({
   async edit(task) {
     const worktree = worktreeFor(task.repo);
-    const outcome = await runTirion(editPrompt(task), worktree, options);
-    if (!outcome.ok) throw new Error(`tirion: ${outcome.error.kind}`, { cause: outcome.error });
-    const run = options.run ?? runProcess;
+    const sessionId = `geranos-${task.key}`;
+    const resultFile = join(resultDir, `${sessionId}.json`);
+    await mkdir(resultDir, { recursive: true });
+    // a result left by a killed earlier run of this pass must not be read as this run's
+    await rm(resultFile, { force: true });
+    const head = await headOf(run, worktree);
+    const argv = tirionArgv({
+      prompt: editPrompt(task),
+      worktree,
+      sessionId,
+      resultFile,
+      timeoutS,
+      bin,
+    });
+    const p = await run(argv, { cwd: worktree, timeoutMs: (timeoutS + OUTER_GRACE_S) * 1000 });
+    const stderr = redact(p.stderr, secrets);
+    const outcome = interpretTirion(
+      p.end,
+      p.stdout,
+      await readFile(resultFile, "utf8").catch(() => ""),
+    );
+    if (!outcome.ok)
+      throw new Error(`tirion: ${redact(failureText(outcome.error, stderr), secrets)}`, {
+        cause: outcome.error,
+      });
+    // Tirion's workspace access lets it commit; only the Warden may, so a moved HEAD fails the pass.
+    if ((await headOf(run, worktree)) !== head)
+      throw new Error("tirion: the Worker made a git commit (HEAD moved); only the Warden commits");
     const git = await run(["git", "status", "--porcelain", "-uall"], {
       cwd: worktree,
-      timeoutMs: 60_000,
+      timeoutMs: GIT_TIMEOUT_MS,
     });
     if (git.end.kind !== "exit" || git.end.code !== 0) throw new Error("tirion: git status failed");
-    return { changed: changedFiles(git.stdout) };
+    return {
+      changed: changedFiles(git.stdout),
+      vortex: outcome.result.vortex,
+      asks: permissionLines(stderr),
+    };
   },
 });
 

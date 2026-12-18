@@ -25,7 +25,13 @@ describe("runCrew", () => {
       `${A}:merge`,
       `${A}:report`,
     ]);
-    expect(c.edits[0]).toMatchObject({ attempt: 1, failing: [], issues: [], target: 24 });
+    expect(c.edits[0]).toMatchObject({
+      attempt: 1,
+      key: jobKey(sha256, A, 24, "edit"),
+      failing: [],
+      issues: [],
+      target: 24,
+    });
     expect(c.edits[0]?.edits.map((e) => e.replacement)).toEqual(["node:24-alpine"]);
     expect(c.opened[0]?.edits.map((e) => e.replacement)).toEqual(["node:24-alpine"]);
     expect(c.reports).toEqual([
@@ -47,6 +53,11 @@ describe("runCrew", () => {
     expect(c.edits.map((e) => [e.attempt, e.failing])).toEqual([
       [1, []],
       [2, ["test 1 on node 24"]],
+    ]);
+    // each fix pass is its own ledger key, so Tirion gets a fresh session per pass
+    expect(c.edits.map((e) => e.key)).toEqual([
+      jobKey(sha256, A, 24, "edit", 1),
+      jobKey(sha256, A, 24, "edit", 2),
     ]);
     expect(c.reports[0]).toMatchObject({ outcome: "merged", attempts: 2 });
   });

@@ -1,24 +1,35 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { ProcessResult, RunProcess } from "../../src/adapters/process";
 import {
   changedFiles,
   editPrompt,
-  interpretTirion,
-  parseTirionResult,
+  type TirionCall,
   tirionArgv,
   tirionWorker,
 } from "../../src/adapters/tirion";
 import type { EditTask } from "../../src/application/ports";
 import { fixture } from "../support/cycles";
 
-// Hand-written from the documented field names: Tirion was not installed when this was written.
 const SAMPLE = fixture("tirion/result.constructed.json");
 const exit = (code: number): ProcessResult["end"] => ({ kind: "exit", code });
+const dir = mkdtempSync(join(tmpdir(), "geranos-tirion-"));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+const call = (prompt: string): TirionCall => ({
+  prompt,
+  worktree: "/wt",
+  sessionId: "geranos-00e630cb4bec07f4",
+  resultFile: "/runs/tirion/geranos-00e630cb4bec07f4.json",
+  timeoutS: 1500,
+});
 
 const task: EditTask = {
   repo: "o/r",
   target: 24,
   attempt: 2,
+  key: "00e630cb4bec07f4",
   failing: ["src/a.test.ts > adds"],
   issues: [],
   edits: [
@@ -35,8 +46,8 @@ const task: EditTask = {
 };
 
 describe("tirionArgv", () => {
-  test("the documented headless call", () =>
-    expect(tirionArgv("Move it", "/wt")).toEqual([
+  test("every flag checked against `tirion --help` 0.4.0", () =>
+    expect(tirionArgv(call("Move it"))).toEqual([
       "tirion",
       "--prompt",
       "Move it",
@@ -44,12 +55,31 @@ describe("tirionArgv", () => {
       "/wt",
       "--format",
       "result-json",
+      "--result-file",
+      "/runs/tirion/geranos-00e630cb4bec07f4.json",
+      "--access",
+      "workspace",
       "--prompt-permission-mode",
-      "fail-on-ask",
+      "allow-and-record",
+      "--allow-network=registry.npmjs.org,registry.yarnpkg.com",
+      "--shell-sandbox",
+      "required",
+      "--deny-tool",
+      "publish_pr_review",
+      "--timeout",
+      "1500",
+      "--session-id",
+      "geranos-00e630cb4bec07f4",
+      "--resume-existing",
+      "--in-process",
     ]));
+  test("never the mode that ends the job on the first ask", () =>
+    expect(tirionArgv(call("x"))).not.toContain("fail-on-ask"));
+  test("another binary path", () =>
+    expect(tirionArgv({ ...call("x"), bin: "/opt/tirion" })[0]).toBe("/opt/tirion"));
   test("refuses prompts Tirion would treat as a file, command or shell line", () => {
     for (const p of ["@file", "/skill", "!rm -rf", "-x"])
-      expect(() => tirionArgv(p, "/wt")).toThrow();
+      expect(() => tirionArgv(call(p))).toThrow();
   });
 });
 
@@ -67,90 +97,15 @@ describe("editPrompt", () => {
     });
     expect(q).toContain("SonarQube quality gate failed");
     expect(q).toContain("- AX-1 typescript:S1854 at src/a.ts:3: Remove this.");
-    expect(p).not.toContain("SonarQube");
+    expect(p).not.toContain("quality gate failed");
   });
   test("first pass has no failing section", () =>
     expect(editPrompt({ ...task, attempt: 1, failing: [] })).not.toContain("failed"));
-  test("is always safe to pass to --prompt", () =>
-    expect(() => tirionArgv(p, "/wt")).not.toThrow());
-});
-
-describe("parseTirionResult", () => {
-  test("constructed sample", () =>
-    expect(parseTirionResult(SAMPLE)).toEqual({
-      status: "completed",
-      finalText: expect.stringContaining("node:24-alpine"),
-      classification: "success",
-      approvalBypass: false,
-      vortexFindings: 0,
-      usage: expect.objectContaining({ turn: expect.anything() }),
-    }));
-  test("missing fields become null, not guesses", () =>
-    expect(parseTirionResult('{"final_text": 3}')).toEqual({
-      status: null,
-      finalText: "",
-      classification: null,
-      approvalBypass: false,
-      vortexFindings: null,
-      usage: null,
-    }));
-  test("findings given as a list count their items", () =>
-    expect(parseTirionResult('{"vortex":{"analysis":{"findings":[{},{}]}}}')?.vortexFindings).toBe(
-      2,
-    ));
-  test("approval bypass is reported", () =>
-    expect(parseTirionResult('{"approval_bypass":true}')?.approvalBypass).toBe(true));
-  test("JSON after a log line is still found", () =>
-    expect(parseTirionResult(`warn: update available\n${SAMPLE}`)?.status).toBe("completed"));
-  test.each(["", "not json", "[1,2]", "null"])("%p is not a result", (s) =>
-    expect(parseTirionResult(s)).toBeNull(),
-  );
-});
-
-describe("interpretTirion", () => {
-  test("exit 0 with a result is ok", () =>
-    expect(interpretTirion(exit(0), SAMPLE)).toMatchObject({
-      ok: true,
-      result: { status: "completed" },
-    }));
-  test("exit 0 without parsable output is bad output", () =>
-    expect(interpretTirion(exit(0), "oops")).toEqual({
-      ok: false,
-      error: { kind: "bad-output", exitCode: 0 },
-    }));
-  test("missing binary", () =>
-    expect(interpretTirion({ kind: "missing-binary", bin: "tirion" }, "")).toEqual({
-      ok: false,
-      error: { kind: "missing-binary", bin: "tirion" },
-    }));
-  test("timeout and signal", () => {
-    expect(interpretTirion({ kind: "timeout" }, "")).toEqual({
-      ok: false,
-      error: { kind: "timeout" },
-    });
-    expect(interpretTirion({ kind: "signal", signal: "SIGKILL" }, "")).toEqual({
-      ok: false,
-      error: { kind: "signal", signal: "SIGKILL" },
-    });
+  test("asks Tirion to use SonarQube tools when it has them, and forbids commits", () => {
+    expect(p).toContain("SonarQube (Vortex) tools");
+    expect(p).toContain("Do not commit, push");
   });
-  test.each([
-    [1, "incomplete-or-failed", false],
-    [2, "bad-arguments", false],
-    [3, "unknown-session-or-command", false],
-    [75, "provider-unreachable", true],
-    [130, "interrupted", false],
-    [143, "terminated", false],
-    [9, "unknown", false],
-  ] as const)("exit %p -> %p", (code, meaning, retryable) =>
-    expect(interpretTirion(exit(code), "")).toEqual({
-      ok: false,
-      error: { kind: "failed", exitCode: code, meaning, retryable, result: null },
-    }),
-  );
-  test("a failed run keeps the result it printed", () => {
-    const out = interpretTirion(exit(1), '{"outcome":{"status":"failed"}}');
-    expect(out.ok ? null : out.error).toMatchObject({ result: { status: "failed" } });
-  });
+  test("is always safe to pass to --prompt", () => expect(() => tirionArgv(call(p))).not.toThrow());
 });
 
 describe("changedFiles", () => {
@@ -164,41 +119,119 @@ describe("changedFiles", () => {
 });
 
 describe("tirionWorker", () => {
-  const fake = (tirion: ProcessResult, gitCode = 0) => {
+  let n = 0;
+  /** git answers HEAD with `heads` in turn and status with one modified file */
+  const fake = (
+    tirion: ProcessResult,
+    o: { gitCode?: number; heads?: string[]; file?: string } = {},
+  ) => {
     const calls: string[][] = [];
-    const run: RunProcess = async (argv) => {
+    const heads = [...(o.heads ?? ["abc", "abc"])];
+    const run: RunProcess = async (argv, opts) => {
       calls.push(argv);
-      return argv[0] === "git"
-        ? { end: exit(gitCode), ms: 1, stdout: " M Dockerfile\n", stderr: "" }
-        : tirion;
+      if (argv[0] !== "git") {
+        const resultFile = argv[argv.indexOf("--result-file") + 1] ?? "";
+        if (o.file !== undefined) writeFileSync(resultFile, o.file);
+        expect(opts.timeoutMs).toBe((1500 + 300) * 1000);
+        return tirion;
+      }
+      if (argv[1] === "rev-parse")
+        return { end: exit(0), ms: 1, stdout: `${heads.shift()}\n`, stderr: "" };
+      return { end: exit(o.gitCode ?? 0), ms: 1, stdout: " M Dockerfile\n", stderr: "" };
     };
-    return { run, calls };
+    const resultDir = join(dir, `r${++n}`);
+    return {
+      run,
+      calls,
+      resultDir,
+      worker: tirionWorker(() => "/wt", { run, resultDir, secrets: ["s3cretvalue!"] }),
+    };
   };
-  test("runs Tirion in the worktree and reports what git sees changed", async () => {
-    const f = fake({ end: exit(0), ms: 1, stdout: SAMPLE, stderr: "" });
-    const w = tirionWorker(() => "/wt", { run: f.run });
-    expect(await w.edit(task)).toEqual({ changed: ["Dockerfile"] });
-    expect(f.calls[0]?.slice(0, 2)).toEqual(["tirion", "--prompt"]);
-    expect(f.calls[1]).toEqual(["git", "status", "--porcelain", "-uall"]);
+  const ok = (stdout = SAMPLE, stderr = ""): ProcessResult => ({
+    end: exit(0),
+    ms: 1,
+    stdout,
+    stderr,
   });
-  test("missing tirion rejects with the typed error, git is never asked", async () => {
+
+  test("runs Tirion with a session per pass and reports what git sees changed", async () => {
+    const f = fake(ok(SAMPLE, "permission: allowed once MCP(mcp__sonarqube__x)\n"));
+    expect(await f.worker.edit(task)).toEqual({
+      changed: ["Dockerfile"],
+      vortex: {
+        changeStatus: "clean",
+        scope: "task_changes",
+        findings: 0,
+        coverageIncomplete: false,
+      },
+      asks: ["permission: allowed once MCP(mcp__sonarqube__x)"],
+    });
+    const argv = f.calls[1] ?? [];
+    expect(argv.slice(0, 2)).toEqual(["tirion", "--prompt"]);
+    expect(argv[argv.indexOf("--session-id") + 1]).toBe("geranos-00e630cb4bec07f4");
+    expect(argv[argv.indexOf("--result-file") + 1]).toBe(
+      join(f.resultDir, "geranos-00e630cb4bec07f4.json"),
+    );
+    expect(f.calls.map((c) => c.slice(0, 2).join(" "))).toEqual([
+      "git rev-parse",
+      "tirion --prompt",
+      "git rev-parse",
+      "git status",
+    ]);
+  });
+  test("the result file is read, and a stale one from a killed run is removed first", async () => {
+    const f = fake(ok("no json on stdout"), { file: SAMPLE });
+    expect((await f.worker.edit(task)).vortex?.changeStatus).toBe("clean");
+    const stale = fake(ok("no json"));
+    const file = join(stale.resultDir, "geranos-00e630cb4bec07f4.json");
+    await Bun.write(file, SAMPLE);
+    await expect(stale.worker.edit(task)).rejects.toThrow("wrote no result");
+    expect(existsSync(file)).toBe(false);
+  });
+  test("a failure carries the reason and stderr, with secrets masked", async () => {
+    const f = fake({
+      end: exit(1),
+      ms: 1,
+      stdout: '{"exit_classification":"failure","error":"key s3cretvalue! refused"}',
+      stderr: "error: no provider is configured\nauth: Bearer abc.def\n",
+    });
+    const err = (await f.worker.edit(task).catch((e: Error) => e)) as Error;
+    expect(err.message).toBe(
+      "tirion: tirion exit 1 (incomplete-or-failed): failure, key [redacted] refused; stderr: error: no provider is configured | auth: [redacted]",
+    );
+    expect(err.cause).toMatchObject({ kind: "failed", exitCode: 1 });
+    expect(f.calls).toHaveLength(2);
+  });
+  test("asks are kept with secrets masked", async () => {
+    const f = fake(ok(SAMPLE, "permission: allowed once WebFetch(https://x/?t=s3cretvalue!)\n"));
+    expect((await f.worker.edit(task)).asks).toEqual([
+      "permission: allowed once WebFetch(https://x/?t=[redacted])",
+    ]);
+  });
+  test("missing tirion rejects with the typed error, git status is never asked", async () => {
     const f = fake({
       end: { kind: "missing-binary", bin: "tirion" },
       ms: 0,
       stdout: "",
       stderr: "",
     });
-    const err = await tirionWorker(() => "/wt", { run: f.run })
-      .edit(task)
-      .catch((e: Error) => e);
-    expect(err).toBeInstanceOf(Error);
-    expect((err as Error).cause).toEqual({ kind: "missing-binary", bin: "tirion" });
-    expect(f.calls).toHaveLength(1);
+    const err = (await f.worker.edit(task).catch((e: Error) => e)) as Error;
+    expect(err.cause).toEqual({ kind: "missing-binary", bin: "tirion" });
+    expect(f.calls.map((c) => c[0])).toEqual(["git", "tirion"]);
+  });
+  test("a commit made by Tirion fails the pass", async () => {
+    const f = fake(ok(), { heads: ["abc", "def"] });
+    await expect(f.worker.edit(task)).rejects.toThrow("made a git commit");
+  });
+  test("a repo with no commits yet is not a moved HEAD", async () => {
+    const f = fake(ok());
+    const run: RunProcess = async (argv, o) =>
+      argv[1] === "rev-parse" ? { end: exit(128), ms: 1, stdout: "", stderr: "" } : f.run(argv, o);
+    const w = tirionWorker(() => "/wt", { run, resultDir: f.resultDir });
+    expect((await w.edit(task)).changed).toEqual(["Dockerfile"]);
   });
   test("a worktree git cannot read rejects instead of claiming no changes", async () => {
-    const f = fake({ end: exit(0), ms: 1, stdout: SAMPLE, stderr: "" }, 128);
-    await expect(tirionWorker(() => "/wt", { run: f.run }).edit(task)).rejects.toThrow(
-      "git status",
-    );
+    const f = fake(ok(), { gitCode: 128 });
+    await expect(f.worker.edit(task)).rejects.toThrow("git status");
   });
 });

@@ -1,4 +1,46 @@
-import type { MorningReport } from "../../src/domain/morningReport";
+import type { LedgerEntry, StepName } from "../../src/domain/ledger";
+import type { MorningReport, NightRecord } from "../../src/domain/morningReport";
+import { cycles } from "./cycles";
+
+/** Ledger lines for one repo, as the crew writes them. */
+export const at = (repo: string) => ({
+  done: (step: StepName, content: unknown, attempt = 1): LedgerEntry => ({
+    key: `${repo}${step}${attempt}`,
+    repo,
+    target: 24,
+    step,
+    attempt,
+    phase: "done",
+    output: { content },
+  }),
+  started: (step: StepName, attempt = 1): LedgerEntry => ({
+    key: `${repo}${step}${attempt}`,
+    repo,
+    target: 24,
+    step,
+    attempt,
+    phase: "started",
+  }),
+});
+export const pin = (file: string, line: number, raw: string, major: number, to: string | null) => ({
+  file,
+  line,
+  raw,
+  major,
+  kind: "dockerfile",
+  dead: true,
+  replacement: to,
+});
+export const night = (over: Partial<NightRecord>): NightRecord => ({
+  date: new Date("2026-12-18"),
+  target: 24,
+  repos: ["acme/api"],
+  entries: [],
+  reports: [],
+  stubs: [],
+  cycles,
+  ...over,
+});
 
 /** A fixed two-repo night: one merged after hand-backs, one blocked by a gate with no result. */
 export const REPORT: MorningReport = {
@@ -68,6 +110,9 @@ export const REPORT: MorningReport = {
       handBacks: 2,
       rerunAfterKill: 1,
       lastStep: "report#1 done",
+      failure: null,
+      vortex: [],
+      asks: [],
     },
     {
       repo: "acme/web",
@@ -102,6 +147,9 @@ export const REPORT: MorningReport = {
       handBacks: 0,
       rerunAfterKill: 0,
       lastStep: "report#1 done",
+      failure: null,
+      vortex: [],
+      asks: [],
     },
   ],
 };

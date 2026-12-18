@@ -68,6 +68,7 @@ export const repoFacts = (r: RepoReport, target: number): [string, string][] => 
   ["Merge", mergeText(r)],
   ["Worker passes handed back", String(r.handBacks)],
   ["Steps re-run after a kill", String(r.rerunAfterKill)],
+  ...(r.failure ? ([["Stopped because", r.failure]] as [string, string][]) : []),
 ];
 
 export const NO_SURVEY = "No survey recorded, so the pins are unknown.";

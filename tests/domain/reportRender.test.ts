@@ -27,6 +27,9 @@ const empty: MorningReport = {
       handBacks: 0,
       rerunAfterKill: 0,
       lastStep: null,
+      failure: null,
+      vortex: [],
+      asks: [],
     },
   ],
 };

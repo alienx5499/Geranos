@@ -17,7 +17,11 @@ const green: RunProcess = async () => ({
   stderr: "",
 });
 
-async function night(env: Record<string, string>, fetch?: typeof globalThis.fetch) {
+async function night(
+  env: Record<string, string>,
+  fetch?: typeof globalThis.fetch,
+  o: { run?: RunProcess; has?: (bin: string) => boolean } = {},
+) {
   const root = mkdtempSync(join(dir, "repo-"));
   writeFileSync(join(root, "Dockerfile"), "FROM node:20-alpine\n");
   writeFileSync(join(root, "package.json"), '{"scripts":{"test":"node -e 0"}}');
@@ -30,8 +34,8 @@ async function night(env: Record<string, string>, fetch?: typeof globalThis.fetc
     runsDir: join(root, "runs"),
     today: TODAY,
     cycles: { fetch: async () => cycles },
-    run: green,
-    has: () => false,
+    run: o.run ?? green,
+    has: o.has ?? (() => false),
     fetch,
   });
 }
@@ -123,6 +127,36 @@ describe("dry-run night", () => {
       "dry-run://me/api/pull/1",
       "--squash",
     ]);
+  });
+
+  test("a failed Worker leaves its reason in the ledger, the decisions and the report", async () => {
+    const resultFiles: string[] = [];
+    const run: RunProcess = async (argv) => {
+      if (argv[0] !== "tirion") return green(argv, { cwd: "", timeoutMs: 1 });
+      resultFiles.push(argv[argv.indexOf("--result-file") + 1] ?? "");
+      return {
+        end: { kind: "exit", code: 1 },
+        ms: 1,
+        stdout: "",
+        stderr: "error: key plain-secret-value-1 rejected\nnext: run tirion auth login\n",
+      };
+    };
+    const r = await night({ PROVIDER_API_KEY: "plain-secret-value-1" }, undefined, {
+      run,
+      has: (bin) => bin === "tirion",
+    });
+    // one result file per pass, under the runs folder, never in the worktree
+    expect(resultFiles).toHaveLength(1);
+    expect(resultFiles[0]).toMatch(/\/runs\/tirion\/geranos-[0-9a-f]{16}\.json$/);
+    const why =
+      "tirion: tirion exit 1 (incomplete-or-failed); stderr: error: key [redacted] rejected | next: run tirion auth login";
+    expect(r.run.jobs).toEqual([{ repo: "acme/api", status: "failed" }]);
+    expect(r.decisions.at(-1)).toBe(`acme/api edit#1 Worker: FAILED: ${why}`);
+    const [md, html] = r.morning.map((p) => readFileSync(p, "utf8"));
+    const line = `acme/api: the run stopped before the report; last step recorded: edit#1 failed, because: ${why}`;
+    expect(md).toContain(line);
+    expect(md).toContain(`- Stopped because: ${why}`);
+    expect(html).toContain("because: tirion: tirion exit 1");
   });
 
   test("live mode refuses to start on stubs", async () => {

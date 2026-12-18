@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "session_id": "sess_2d496f3bc8a97d7a",
+  "outcome": {
+    "status": "failed"
+  },
+  "exit_code": 1,
+  "exit_classification": "failure",
+  "tools": {
+    "calls": 0,
+    "successes": 0,
+    "errors": 0,
+    "denials": 0
+  },
+  "permissions": {
+    "mode": "allow-and-record",
+    "auto_approved": 0,
+    "denied": 0
+  },
+  "usage": {
+    "pricing_status": [
+      {
+        "provider": "ollama",
+        "provider_profile": "ollama",
+        "model": "qwen3.8:latest",
+        "pricing": {
+          "origin": "unattributed",
+          "estimate_only": false,
+          "accounting_unavailable": true
+        },
+        "accounting_available": true,
+        "pin_rate_config_path": [
+          "base_model_facts",
+          "ollama:qwen3.8:latest"
+        ]
+      }
+    ],
+    "turn": {
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_output_tokens": null,
+      "cached_input_tokens": null,
+      "cache_write_input_tokens": null,
+      "estimated_usd_micros": null
+    },
+    "session": {
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_output_tokens": null,
+      "cached_input_tokens": null,
+      "cache_write_input_tokens": null,
+      "estimated_usd_micros": null
+    }
+  },
+  "provider": "ollama",
+  "configured_model": "qwen3.8:latest",
+  "model_steps": 0,
+  "sandbox_degraded": false,
+  "approval_bypass": false,
+  "error": "provider request failed: error sending request for url (http://localhost:11434/api/chat): tcp connect error: Connection refused (os error 61) — hint: nothing answered at http://localhost:11434, so Ollama isn't running there.",
+  "effective_restrictions": {
+    "deny_patterns": [
+      "publish_pr_review"
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { endoflifeCycles } from "./adapters/endoflife";
 import { fileLedger } from "./adapters/fileLedger";
 import { fnmVerifier } from "./adapters/fnmVerifier";
@@ -14,6 +15,7 @@ import { writeMorningReport } from "./application/morning";
 import type { JobReport, NodeCycles } from "./application/ports";
 import { warden } from "./application/warden";
 import { targetMajor } from "./domain/cycles";
+import { secretValues } from "./domain/redact";
 
 export interface NightOptions {
   /** the checked-out repo; it is the worktree every role works in */
@@ -74,6 +76,13 @@ export async function runNight(o: NightOptions): Promise<NightResult> {
     dryRun: !live,
   });
   const sonar = sonarConfig ? sonarCloud({ ...sonarConfig, fetch: o.fetch }) : sonarStub;
+  const worker = has("tirion")
+    ? tirionWorker(worktreeFor, {
+        run,
+        resultDir: join(o.runsDir, "tirion"),
+        secrets: secretValues(env),
+      })
+    : tirionStub;
   const reports: JobReport[] = [];
   const ledger = fileLedger(o.ledgerPath);
 
@@ -85,7 +94,7 @@ export async function runNight(o: NightOptions): Promise<NightResult> {
       today,
       ledger,
       hash: sha256,
-      worker: has("tirion") ? tirionWorker(worktreeFor, { run }) : tirionStub,
+      worker,
       verifier: fnmVerifier(worktreeFor, { run, has }),
       warden: warden({ host, sonar, base: BASE_BRANCH }),
       scribe: { record: async (r) => void reports.push(r) },

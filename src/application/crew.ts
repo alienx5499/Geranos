@@ -132,6 +132,7 @@ async function runJob(
       deps.worker.edit({
         ...job,
         attempt: passes.get("edit") ?? 1,
+        key: keyOf("edit"),
         edits: must(state.plan, "plan").edits,
         failing: state.verify?.failing ?? [],
         issues: state.gate ? fixRequests(state.gate) : [],

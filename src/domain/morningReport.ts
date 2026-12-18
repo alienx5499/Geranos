@@ -1,7 +1,8 @@
 import { day, type NodeCycle } from "./cycles";
 import { contentOf, type JobOutcome, type LedgerEntry, type StepName } from "./ledger";
 import type { Pin } from "./pin";
-import type { GateDecision } from "./sonar";
+import { caughtLines, untrustedLines } from "./reportFlags";
+import type { GateDecision, VortexCheck } from "./sonar";
 
 /** Everything one night left behind; the report is built from this and nothing else. */
 export interface NightRecord {
@@ -65,6 +66,12 @@ export interface RepoReport {
   rerunAfterKill: number;
   /** the last ledger line for the repo, e.g. `edit#1 started`; null when there is none */
   lastStep: string | null;
+  /** why the job stopped, when its last ledger line is a failed step */
+  failure: string | null;
+  /** Tirion's own SonarQube check, per Worker pass that ran one */
+  vortex: { attempt: number; check: VortexCheck }[];
+  /** approval requests Tirion allowed with nobody there to approve them */
+  asks: string[];
 }
 
 export interface MorningReport {
@@ -94,7 +101,6 @@ type Content = Record<string, unknown>;
 const DAY_MS = 86_400_000;
 const BLOCKED: ReadonlySet<JobOutcome> = new Set(["tests-failed", "gate-blocked", "merge-refused"]);
 const texts = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** Done outputs of one step, by attempt; a replayed step keeps the last one written. */
 function stepOutputs(entries: readonly LedgerEntry[]) {
@@ -172,59 +178,12 @@ function repoReport(repo: string, entries: readonly LedgerEntry[], given?: JobOu
     handBacks: Math.max(0, (edits.at(-1)?.attempt ?? 1) - 1),
     rerunAfterKill: rerunCount(entries),
     lastStep: last ? `${last.step}#${last.attempt} ${last.phase}` : null,
+    failure: last?.phase === "failed" ? (last.error ?? "no reason recorded") : null,
+    vortex: edits.flatMap(({ attempt, c }) =>
+      c.vortex ? [{ attempt, check: c.vortex as VortexCheck }] : [],
+    ),
+    asks: edits.flatMap(({ c }) => texts(c.asks)),
   };
-}
-
-function caughtLines(r: RepoReport): string[] {
-  const lines: string[] = [];
-  for (const t of r.tests.filter((t) => !t.passed)) {
-    lines.push(
-      t.failing.length
-        ? `${r.repo}: the Verifier caught ${plural(t.failing.length, "failing test")} on pass ${t.attempt}: ${t.failing.join(", ")}`
-        : `${r.repo}: the Verifier caught a failing test run on pass ${t.attempt} (no test names found)`,
-    );
-  }
-  for (const g of r.gates) {
-    if (g.introduced.length)
-      lines.push(
-        `${r.repo}: the gate caught ${plural(g.introduced.length, "new issue")} on pass ${g.attempt}: ${g.introduced.join(", ")}`,
-      );
-    if (g.failedConditions.length)
-      lines.push(`${r.repo}: gate pass ${g.attempt} failed on: ${g.failedConditions.join("; ")}`);
-  }
-  return lines;
-}
-
-function untrustedLines(r: RepoReport): string[] {
-  const lines: string[] = [];
-  const say = (text: string) => lines.push(`${r.repo}: ${text}`);
-  if (r.outcome === null)
-    say(`the run stopped before the report; last step recorded: ${r.lastStep ?? "none"}`);
-  if (r.moves === null) say("no survey recorded, so its pins are unknown");
-  const unchanged = (r.moves ?? []).filter((m) => !m.changed);
-  // only once the Worker ran: a job cut off before the edit has not had its chance yet
-  if (unchanged.length && r.workerPasses > 0) {
-    const n = unchanged.length;
-    say(
-      `the Worker changed none of the files for ${plural(n, "planned pin move")} (${unchanged.map((m) => m.file).join(", ")}), so the ${n === 1 ? "move is" : "moves are"} planned, not made`,
-    );
-  }
-  for (const d of r.deadLeft)
-    say(
-      `${d.file}:${d.line} \`${d.raw}\` is on dead Node but Geranos has no rewrite for it, so it was left alone`,
-    );
-  if (r.moves?.length && r.tests.length === 0)
-    say("pins were planned but no test run was recorded");
-  for (const t of r.tests)
-    if (!t.passed && t.failing.length === 0)
-      say(`test pass ${t.attempt} failed but no test names were found in the output`);
-  for (const g of r.gates)
-    if (g.status === "NONE")
-      say(
-        `gate pass ${g.attempt} had no result (status NONE), so code quality after the change is unknown`,
-      );
-  if (r.merge && !r.merge.merged) say(`not merged: ${r.merge.reason ?? "no reason recorded"}`);
-  return lines;
 }
 
 function deadFor(repos: readonly RepoReport[], night: NightRecord) {

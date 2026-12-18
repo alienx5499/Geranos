@@ -1,7 +1,7 @@
 import type { NodeCycle } from "../domain/cycles";
 import type { JobOutcome, LedgerEntry } from "../domain/ledger";
 import type { MorningReport } from "../domain/morningReport";
-import type { GateDecision, QualityGate, SonarIssue } from "../domain/sonar";
+import type { GateDecision, QualityGate, SonarIssue, VortexCheck } from "../domain/sonar";
 import type { SurveyedPin } from "./survey";
 
 export interface RepoFiles {
@@ -27,6 +27,8 @@ export interface Job {
 
 export interface EditTask extends Job {
   attempt: number;
+  /** ledger key of this edit pass: the same after a restart, different on each fix pass */
+  key: string;
   /** dead pins in Planner order, each with its replacement */
   edits: SurveyedPin[];
   /** test names the Verifier reported on the previous pass; empty on the first */
@@ -35,7 +37,13 @@ export interface EditTask extends Job {
   issues: string[];
 }
 
-export type EditResult = { changed: string[] };
+export type EditResult = {
+  changed: string[];
+  /** Tirion's own SonarQube check of the edit; null when it did not run */
+  vortex?: VortexCheck | null;
+  /** approval requests Tirion allowed unattended, as it printed them */
+  asks?: string[];
+};
 export type VerifyResult = { passed: boolean; failing: string[] };
 export type PullRequest = { pr: string };
 export type MergeResult = { merged: boolean; reason?: string };

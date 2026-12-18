@@ -1,50 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import type { LedgerEntry, StepName } from "../../src/domain/ledger";
-import { buildMorningReport, type NightRecord } from "../../src/domain/morningReport";
-import { cycles } from "../support/cycles";
+import { buildMorningReport } from "../../src/domain/morningReport";
+import { at, night, pin } from "../support/morning";
 
-const at = (repo: string) => ({
-  done: (step: StepName, content: unknown, attempt = 1): LedgerEntry => ({
-    key: `${repo}${step}${attempt}`,
-    repo,
-    target: 24,
-    step,
-    attempt,
-    phase: "done",
-    output: { content },
-  }),
-  started: (step: StepName, attempt = 1): LedgerEntry => ({
-    key: `${repo}${step}${attempt}`,
-    repo,
-    target: 24,
-    step,
-    attempt,
-    phase: "started",
-  }),
-});
-const pin = (file: string, line: number, raw: string, major: number, to: string | null) => ({
-  file,
-  line,
-  raw,
-  major,
-  kind: "dockerfile",
-  dead: true,
-  replacement: to,
-});
 const trail = (introduced: string[] = []) => ({
   fixed: ["F1"],
   introduced: introduced.map((key) => ({ key })),
   unchanged: ["U1"],
-});
-const night = (over: Partial<NightRecord>): NightRecord => ({
-  date: new Date("2026-12-18"),
-  target: 24,
-  repos: ["acme/api"],
-  entries: [],
-  reports: [],
-  stubs: [],
-  cycles,
-  ...over,
 });
 
 const api = at("acme/api");

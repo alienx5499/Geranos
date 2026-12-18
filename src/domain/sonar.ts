@@ -84,3 +84,12 @@ export const fixRequests = (d: GateDecision): string[] => [
   ...d.trail.introduced.map(issueText),
   ...d.failedConditions.map((c) => `quality gate: ${c}`),
 ];
+
+/** Tirion's own SonarQube check of its edits (`vortex.analysis` in its result), when it ran. */
+export interface VortexCheck {
+  /** `clean` passes; `findings`, `partial`, `stale`, `failed`, `cancelled`, `not_run` do not */
+  changeStatus: string | null;
+  scope: string | null;
+  findings: number | null;
+  coverageIncomplete: boolean;
+}
