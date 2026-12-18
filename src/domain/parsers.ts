@@ -67,17 +67,26 @@ const stripComment = (v: string) => v.replace(COMMENT_TAIL, "").trim();
 
 function workflow(file: string, src: string): Pin[] {
   const ls = lines(src);
+  // Each `- x` line is parsed once; a key reads its block list from these instead of rescanning it.
+  const itemPins = ls.map((l, j) => {
+    const item = capture(LIST_ITEM, l);
+    return item === undefined ? null : pinOf(file, "ci-matrix", j + 1, stripComment(item));
+  });
+  // listEnd[j]: first line at or after j that is not a `- x` entry
+  const listEnd: number[] = [];
+  for (let j = ls.length; j >= 0; j--) listEnd[j] = itemPins[j] ? (listEnd[j + 1] ?? j) : j;
+  const linesWithPins = itemPins.flatMap((p, j) => (p?.length ? [j] : []));
+  let next = 0;
   return ls.flatMap((l, i) => {
     const raw = capture(WORKFLOW_KEY, l);
     if (raw === undefined) return [];
     const value = stripComment(raw);
     if (value !== "") return pinOf(file, "ci-matrix", i + 1, value);
-    // block list under the key: take the consecutive `- x` entries
+    // block list under the key: the pins of the consecutive `- x` entries after it
+    while ((linesWithPins[next] ?? Infinity) <= i) next++;
     const items: Pin[] = [];
-    for (let j = i + 1; j < ls.length; j++) {
-      const item = capture(LIST_ITEM, ls[j] ?? "");
-      if (item === undefined) break;
-      items.push(...pinOf(file, "ci-matrix", j + 1, stripComment(item)));
+    for (let k = next; (linesWithPins[k] ?? Infinity) < (listEnd[i + 1] ?? i); k++) {
+      items.push(...(itemPins[linesWithPins[k] ?? -1] ?? []));
     }
     return items;
   });

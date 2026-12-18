@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { endoflifeCycles, toNodeCycles } from "../../src/adapters/endoflife";
@@ -54,10 +54,14 @@ describe("fsRepoFiles", () => {
     writeFileSync(join(dir, "a/package.json"), "{}");
     writeFileSync(join(dir, "a/node_modules/x/package.json"), "{}");
     writeFileSync(join(dir, ".git/config"), "");
+    mkdirSync(join(dir, "deep/node_modules/.bin"), { recursive: true });
+    writeFileSync(join(dir, "deep/node_modules/.bin/x"), "");
+    symlinkSync(".nvmrc", join(dir, "link"));
+    symlinkSync("a", join(dir, "linked-dir"));
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-  test("lists files, skipping node_modules and .git", async () =>
+  test("lists files, skipping node_modules, .git and symlinks", async () =>
     expect((await fsRepoFiles(dir).list()).sort()).toEqual([".nvmrc", "a/package.json"]));
   test("reads utf8", async () => expect(await fsRepoFiles(dir).read(".nvmrc")).toBe("20\n"));
   test("reading a missing file rejects", async () =>

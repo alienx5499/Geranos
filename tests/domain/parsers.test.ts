@@ -119,6 +119,26 @@ describe("GitHub Actions", () => {
       pin(wf, "ci-matrix", 3, "20", 20),
       pin(wf, "ci-matrix", 4, "22", 22),
     ]));
+  // Pins today's output: a `- node:` entry is read both as a list item of the key above and as a key.
+  test("keys inside a block list keep their current pins and order", () =>
+    expect(
+      parsePins(
+        wf,
+        "    node:\n      - node: 18\n      - 20\n      - node:\n      - 22\n    x: 1\n      - 16\n",
+      ),
+    ).toEqual([
+      pin(wf, "ci-matrix", 2, "node: 18", 18),
+      pin(wf, "ci-matrix", 3, "20", 20),
+      pin(wf, "ci-matrix", 5, "22", 22),
+      pin(wf, "ci-matrix", 2, "18", 18),
+      pin(wf, "ci-matrix", 5, "22", 22),
+    ]));
+  test("a long run of empty list keys parses in linear time", () => {
+    const src = Array.from({ length: 20_000 }, () => "      - node-version:").join("\n");
+    const started = performance.now();
+    expect(parsePins(wf, src)).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
   test("expressions and lts/* are not pins", () =>
     expect(
       parsePins(wf, "      node-version: ${{ matrix.node }}\n      node-version: lts/*\n"),
