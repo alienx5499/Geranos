@@ -19,12 +19,14 @@ import { type CrewRun, runCrew } from "./application/crew";
 import { decisionLines } from "./application/decisions";
 import { writeMorningReport } from "./application/morning";
 import type { JobReport, NightLog, NodeCycles } from "./application/ports";
+import { recheckPr, runShift, type ShiftClock } from "./application/recheck";
 import { withRetries } from "./application/retry";
 import { type AnalysisWait, SONAR_WAIT, warden } from "./application/warden";
 import { targetMajor } from "./domain/cycles";
 import { nightLogName } from "./domain/nightLog";
 import { crewLine } from "./domain/prText";
 import { secretValues, workerEnv } from "./domain/redact";
+import { RECHECK_MS } from "./domain/shift";
 import { projectKey } from "./domain/sonarSetup";
 
 export interface NightOptions {
@@ -44,6 +46,11 @@ export interface NightOptions {
   runAgent?: RunProcess;
   has?: (bin: string) => boolean;
   fetch?: typeof fetch;
+  /** stop picking new work this many hours after the start; no re-check rounds when unset */
+  hours?: number;
+  /** time between re-check rounds of the open PR */
+  recheckMs?: number;
+  clock?: ShiftClock;
 }
 
 export interface NightResult {
@@ -193,31 +200,45 @@ async function crewNight(
     kind: "night",
     text: `started on ${o.repo}, target Node ${target}, ${o.mode}${crew ? `; ${crew}` : ""}`,
   });
-  const crewRun = await runCrew(
-    {
-      filesFor: () => fsRepoFiles(root),
-      cycles: { fetch: async () => fetched },
-      today,
-      ledger,
-      hash: sha256,
-      worker: withSonarSetup(worker, { organization, worktreeFor }),
-      // third-party installs and tests run only in a container; the images ship no pnpm or yarn
-      verifier: fnmVerifier(worktreeFor, { run, has: () => false, runner: dockerNode() }),
-      warden: warden({
-        host,
-        sonar,
-        base: await baseBranch(run, root),
-        projectKeyFor: sonarConfig?.projectKeyFor ?? ((r) => projectKey(organization, r)),
-        wait,
-        crew,
-      }),
-      scribe: { record: async (r) => void reports.push(r) },
-      checkpointer: omega.checkpointer,
-      trace: omega.trace,
-      log,
-    },
-    { repos: [o.repo], target },
+  const roles = {
+    worker: withSonarSetup(worker, { organization, worktreeFor }),
+    // third-party installs and tests run only in a container; the images ship no pnpm or yarn
+    verifier: fnmVerifier(worktreeFor, { run, has: () => false, runner: dockerNode() }),
+    warden: warden({
+      host,
+      sonar,
+      base: await baseBranch(run, root),
+      projectKeyFor: sonarConfig?.projectKeyFor ?? ((r) => projectKey(organization, r)),
+      wait,
+      crew,
+    }),
+    scribe: { record: async (r: JobReport) => void reports.push(r) },
+  };
+  const job = { repo: o.repo, target };
+  let crewRun: CrewRun | undefined;
+  const first = async () => {
+    crewRun = await runCrew(
+      {
+        filesFor: () => fsRepoFiles(root),
+        cycles: { fetch: async () => fetched },
+        today,
+        ledger,
+        hash: sha256,
+        ...roles,
+        checkpointer: omega.checkpointer,
+        trace: omega.trace,
+        log,
+      },
+      { repos: [o.repo], target },
+    );
+  };
+  await runShift(
+    o.clock ?? SONAR_WAIT,
+    { hours: o.hours, everyMs: o.recheckMs ?? RECHECK_MS },
+    { first, round: () => recheckPr({ ...roles, ledger, hash: sha256, log }, job) },
+    log,
   );
+  if (!crewRun) throw new Error("night: the crew did not run");
   const ended = crewRun.jobs.map((j) => `${j.repo} ${j.status}`).join(", ");
   await log.record({ kind: "night", text: `finished: ${ended}` });
   const decisions = decisionLines((await ledger.load()).filter((e) => e.repo === o.repo));

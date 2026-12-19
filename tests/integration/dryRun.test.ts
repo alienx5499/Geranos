@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { RunProcess } from "../../src/adapters/process";
-import { runNight } from "../../src/night";
+import { type NightOptions, runNight } from "../../src/night";
 import { cycles, TODAY } from "../support/cycles";
 
 const dir = mkdtempSync(join(tmpdir(), "geranos-dry-"));
@@ -20,7 +20,7 @@ const green: RunProcess = async () => ({
 async function night(
   env: Record<string, string>,
   fetch?: typeof globalThis.fetch,
-  o: { run?: RunProcess; has?: (bin: string) => boolean } = {},
+  o: { run?: RunProcess; has?: (bin: string) => boolean; extra?: Partial<NightOptions> } = {},
 ) {
   const root = mkdtempSync(join(dir, "repo-"));
   writeFileSync(join(root, "Dockerfile"), "FROM node:20-alpine\n");
@@ -38,6 +38,7 @@ async function night(
     runAgent: o.run,
     has: o.has ?? (() => false),
     fetch,
+    ...o.extra,
   });
 }
 
@@ -174,6 +175,28 @@ describe("dry-run night", () => {
     expect(md).toContain(line);
     expect(md).toContain(`- Stopped because: ${why}`);
     expect(html).toContain("because: tirion: tirion exit 1");
+  });
+
+  test("with hours, the open PR's gate is re-read on the clock until the window closes", async () => {
+    let t = 0;
+    const clock = {
+      now: () => t,
+      sleep: async (ms: number) => {
+        t += ms;
+      },
+    };
+    const r = await night({}, undefined, { extra: { hours: 1, recheckMs: 20 * 60_000, clock } });
+    // two rounds at 20 and 40 min, then the slot is held to the full hour
+    expect(t).toBe(60 * 60_000);
+    const gates = readFileSync(join(r.omega.nightLog, "..", "..", "ledger.jsonl"), "utf8")
+      .trim()
+      .split("\n")
+      .map((l) => JSON.parse(l))
+      .filter((e) => e.step === "gate" && e.phase === "done");
+    expect(gates.map((e) => e.attempt)).toEqual([1, 2, 3]);
+    const log = readFileSync(r.omega.nightLog, "utf8");
+    expect(log).toContain("1 h window closed after 2 re-check rounds");
+    expect(r.morning).toHaveLength(3);
   });
 
   test("live mode refuses to start on stubs", async () => {

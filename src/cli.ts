@@ -5,6 +5,7 @@ import { endoflifeCycles } from "./adapters/endoflife";
 import { fsRepoFiles } from "./adapters/fsRepoFiles";
 import { hostMode } from "./adapters/github";
 import { survey } from "./application/survey";
+import { positive } from "./domain/shift";
 import { splashBanner, useColor } from "./domain/splash";
 import { runNight } from "./night";
 
@@ -12,6 +13,8 @@ const USAGE = `usage:
   bun run survey <path-to-checked-out-repo>
   bun run src/cli.ts --dry-run <path> [--repo owner/name] [--ledger file.jsonl] [--runs dir]
   bun run src/cli.ts --live <path> --repo owner/name [--ledger file.jsonl] [--runs dir]   (needs GERANOS_LIVE=1)
+    [--hours n] [--recheck-minutes m]: after the first pass, re-read the open PR's gate every m minutes
+    (default 30) and fix or merge it; no new round starts once n hours have passed since the start
   --no-banner: skip the crane splash
   --runs: where the morning report goes; default ./runs live, a temp dir on a dry run`;
 
@@ -23,7 +26,7 @@ const flag = (name: string) => {
   const i = args.indexOf(name);
   return i === -1 ? undefined : args[i + 1];
 };
-const valued = new Set(["--repo", "--ledger", "--runs"]);
+const valued = new Set(["--repo", "--ledger", "--runs", "--hours", "--recheck-minutes"]);
 const path = args.find((a, i) => !a.startsWith("--") && !valued.has(args[i - 1] ?? ""));
 if (!path) {
   console.error(USAGE);
@@ -39,6 +42,8 @@ if (!args.includes("--dry-run") && !args.includes("--live")) {
   );
   console.log(JSON.stringify(report, null, 2));
 } else {
+  const hours = positive("--hours", flag("--hours"));
+  const minutes = positive("--recheck-minutes", flag("--recheck-minutes"));
   const mode = hostMode(args, process.env);
   const tempRuns = !flag("--runs") && mode === "dry-run";
   const scratch =
@@ -56,6 +61,8 @@ if (!args.includes("--dry-run") && !args.includes("--live")) {
     env: process.env,
     ledgerPath,
     runsDir,
+    hours,
+    recheckMs: minutes === undefined ? undefined : minutes * 60_000,
   });
   console.log(`Geranos ${mode} night on ${root}`);
   console.log(`ledger: ${ledgerPath}`);
