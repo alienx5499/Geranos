@@ -1,5 +1,6 @@
 import type { Pin } from "./pin";
 import type { GateDecision } from "./sonar";
+import { craneFooter } from "./splash";
 import type { OtherFile } from "./workerNotes";
 
 export type PinEdit = Pick<Pin, "file" | "line" | "raw"> & { replacement: string | null };
@@ -82,5 +83,7 @@ export function prBody(
       : "Pending: the Warden posts the trail on this PR after each SonarQube analysis.",
     "",
     "Nothing merges until the SonarQube quality gate is OK.",
+    "",
+    craneFooter(),
   ].join("\n");
 }

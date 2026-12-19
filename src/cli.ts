@@ -5,12 +5,14 @@ import { endoflifeCycles } from "./adapters/endoflife";
 import { fsRepoFiles } from "./adapters/fsRepoFiles";
 import { hostMode } from "./adapters/github";
 import { survey } from "./application/survey";
+import { splashBanner, useColor } from "./domain/splash";
 import { runNight } from "./night";
 
 const USAGE = `usage:
   bun run survey <path-to-checked-out-repo>
   bun run src/cli.ts --dry-run <path> [--repo owner/name] [--ledger file.jsonl] [--runs dir]
   bun run src/cli.ts --live <path> --repo owner/name [--ledger file.jsonl] [--runs dir]   (needs GERANOS_LIVE=1)
+  --no-banner: skip the crane splash
   --runs: where the morning report goes; default ./runs live, a temp dir on a dry run`;
 
 const args = process.argv.slice(2);
@@ -43,6 +45,10 @@ if (!args.includes("--dry-run") && !args.includes("--live")) {
     !flag("--ledger") || tempRuns ? mkdtempSync(join(tmpdir(), "geranos-night-")) : "";
   const ledgerPath = flag("--ledger") ?? join(scratch, "ledger.jsonl");
   const runsDir = flag("--runs") ?? (tempRuns ? join(scratch, "runs") : resolve("runs"));
+  if (!args.includes("--no-banner"))
+    console.log(
+      `${splashBanner(useColor({ isTTY: Boolean(process.stdout.isTTY), env: process.env }))}\n`,
+    );
   const night = await runNight({
     root,
     repo: flag("--repo") ?? `local/${basename(root)}`,

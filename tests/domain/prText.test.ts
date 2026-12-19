@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { prBody, prTitle, trailSection } from "../../src/domain/prText";
 import { gateDecision, type SonarIssue } from "../../src/domain/sonar";
+import { craneFooter } from "../../src/domain/splash";
 
 const issue = (key: string): SonarIssue => ({
   key,
@@ -17,6 +18,10 @@ const edits = [
 ];
 
 describe("prText", () => {
+  test("body ends with the crane footer", () => {
+    expect(prBody({ target: 24, edits }, null).endsWith(craneFooter())).toBe(true);
+  });
+
   test("title names the target", () => expect(prTitle(24)).toBe("Move to Node 24"));
 
   test("body lists each pin edit, escapes pipes, and marks the trail pending", () => {
