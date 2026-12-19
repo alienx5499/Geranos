@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { EditTask, Worker } from "../application/ports";
 import { redact } from "../domain/redact";
 import { otherFiles } from "../domain/workerNotes";
-import { agentEnv, gitControlSnapshot, SAFE_GIT } from "./agentGuard";
+import { agentEnv, gitControlSnapshot, safeGit } from "./agentGuard";
 import { findAgentConfig, quarantineAgentConfig, restoreAgentConfig } from "./agentQuarantine";
 import { assertPassTrusted } from "./passTrust";
 import { type RunProcess, runProcess } from "./process";
@@ -15,8 +15,6 @@ const SPECIAL_PROMPT = /^[@/!-]/;
 const TIRION_TIMEOUT_S = 25 * 60;
 /** Geranos kills the process group only if Tirion overruns its own bound by this much. */
 const OUTER_GRACE_S = 5 * 60;
-// Package registries only: the same flag shuts every other host, so `git push` has no network.
-const GIT_TIMEOUT_MS = 60_000;
 
 export interface TirionCall {
   prompt: string;
@@ -164,13 +162,8 @@ export interface TirionOptions {
   build?: BuildModel;
 }
 
-async function headOf(run: RunProcess, cwd: string): Promise<string | null> {
-  const p = await run([...SAFE_GIT, "rev-parse", "-q", "--verify", "HEAD"], {
-    cwd,
-    timeoutMs: GIT_TIMEOUT_MS,
-  });
-  return p.end.kind === "exit" && p.end.code === 0 ? p.stdout.trim() : null;
-}
+const headOf = async (run: RunProcess, cwd: string) =>
+  (await safeGit(run, cwd, ["rev-parse", "-q", "--verify", "HEAD"]))?.trim() ?? null;
 
 /** Worker port: Tirion edits the worktree; git reports what changed. Holds no merge tool. */
 export const tirionWorker = (
@@ -242,12 +235,9 @@ export const tirionWorker = (
     // Tirion's workspace access lets it commit; only the Warden may, so a moved HEAD fails the pass.
     if ((await headOf(run, worktree)) !== head)
       throw new Error("tirion: the Worker made a git commit (HEAD moved); only the Warden commits");
-    const git = await run([...SAFE_GIT, "status", "--porcelain=v1", "-z", "-uall"], {
-      cwd: worktree,
-      timeoutMs: GIT_TIMEOUT_MS,
-    });
-    if (git.end.kind !== "exit" || git.end.code !== 0) throw new Error("tirion: git status failed");
-    const changed = changedFiles(git.stdout);
+    const status = await safeGit(run, worktree, ["status", "--porcelain=v1", "-z", "-uall"]);
+    if (status === null) throw new Error("tirion: git status failed");
+    const changed = changedFiles(status);
     const asks = permissionLines(stderr);
     const planned = [...task.edits.map((e) => e.file), ...task.setup];
     await assertPassTrusted(run, {

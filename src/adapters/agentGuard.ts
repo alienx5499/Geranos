@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { RunProcess } from "./process";
 
 /** The only parent variables the agent sees: no GitHub or SonarQube token reaches it. */
 const AGENT_ENV_KEYS = [
@@ -38,6 +39,19 @@ export function agentEnv(
  * a hook or config line the agent wrote never runs on the host.
  */
 export const SAFE_GIT = ["git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false"];
+
+/** Longest a host git read may take. */
+export const GIT_TIMEOUT_MS = 60_000;
+
+/** Host git through SAFE_GIT; its stdout on a clean exit, null on any failure or timeout. */
+export async function safeGit(
+  run: RunProcess,
+  cwd: string,
+  args: string[],
+): Promise<string | null> {
+  const p = await run([...SAFE_GIT, ...args], { cwd, timeoutMs: GIT_TIMEOUT_MS });
+  return p.end.kind === "exit" && p.end.code === 0 ? p.stdout : null;
+}
 
 /**
  * `[branch "x"]` keys only record upstreams and merge bases (Tirion's git tooling writes

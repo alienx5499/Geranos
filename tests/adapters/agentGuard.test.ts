@@ -2,7 +2,15 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { agentEnv, gitControlSnapshot, withoutBranchSections } from "../../src/adapters/agentGuard";
+import {
+  agentEnv,
+  GIT_TIMEOUT_MS,
+  gitControlSnapshot,
+  SAFE_GIT,
+  safeGit,
+  withoutBranchSections,
+} from "../../src/adapters/agentGuard";
+import type { ProcessResult, RunProcess } from "../../src/adapters/process";
 
 const dir = mkdtempSync(join(tmpdir(), "geranos-guard-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -76,4 +84,26 @@ describe("withoutBranchSections", () => {
     expect(withoutBranchSections('[core]\na=1\n[branch "m"]\nb=2\n[alias]\nc=!sh')).toBe(
       "[core]\na=1\n[alias]\nc=!sh",
     ));
+});
+
+describe("safeGit", () => {
+  const runs = (end: ProcessResult["end"]) => {
+    const seen: { argv: string[]; cwd: string; timeoutMs: number }[] = [];
+    const run: RunProcess = async (argv, o) => {
+      seen.push({ argv, cwd: o.cwd, timeoutMs: o.timeoutMs });
+      return { end, ms: 1, stdout: "abc\n", stderr: "" };
+    };
+    return { run, seen };
+  };
+  test("runs git with hooks and fsmonitor off and returns stdout on a clean exit", async () => {
+    const { run, seen } = runs({ kind: "exit", code: 0 });
+    expect(await safeGit(run, "/w", ["rev-parse", "HEAD"])).toBe("abc\n");
+    expect(seen).toEqual([
+      { argv: [...SAFE_GIT, "rev-parse", "HEAD"], cwd: "/w", timeoutMs: GIT_TIMEOUT_MS },
+    ]);
+  });
+  test("a failed or timed-out git gives null", async () => {
+    expect(await safeGit(runs({ kind: "exit", code: 128 }).run, "/w", ["show"])).toBeNull();
+    expect(await safeGit(runs({ kind: "timeout" }).run, "/w", ["show"])).toBeNull();
+  });
 });

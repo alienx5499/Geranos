@@ -7,10 +7,8 @@ import {
   WORKFLOW_FILE,
 } from "../domain/protectedPaths";
 import { scriptsChanged } from "../domain/supplyChain";
-import { SAFE_GIT } from "./agentGuard";
+import { safeGit } from "./agentGuard";
 import type { RunProcess } from "./process";
-
-const GIT_TIMEOUT_MS = 60_000;
 
 /** What one finished agent pass touched, as the checks below need it. */
 export interface PassFacts {
@@ -25,13 +23,8 @@ export interface PassFacts {
   pins?: readonly { file: string; line: number; raw: string; replacement: string | null }[];
 }
 
-async function committed(run: RunProcess, worktree: string, path: string): Promise<string> {
-  const p = await run([...SAFE_GIT, "show", `HEAD:${path}`], {
-    cwd: worktree,
-    timeoutMs: GIT_TIMEOUT_MS,
-  });
-  return p.end.kind === "exit" && p.end.code === 0 ? p.stdout : "";
-}
+const committed = async (run: RunProcess, worktree: string, path: string) =>
+  (await safeGit(run, worktree, ["show", `HEAD:${path}`])) ?? "";
 
 /**
  * Fails closed like the git-control check: a pass that touched CI, hooks, registry config, agent
