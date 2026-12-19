@@ -24,12 +24,12 @@ describe("prText", () => {
 
   test("title names the target", () => expect(prTitle(24)).toBe("Move to Node 24"));
 
-  test("body lists each pin edit, escapes pipes, and marks the trail pending", () => {
+  test("body lists each pin edit, escapes pipes, and has no trail before a gate", () => {
     const body = prBody({ target: 24, edits }, null);
     expect(body).toContain("| Dockerfile | 1 | `node:20-alpine` | `node:24-alpine` |");
     expect(body).toContain("| package.json | 5 | `^20 \\|\\| ^22` | `^24` |");
-    expect(body).toContain("## SonarQube issue trail");
-    expect(body).toContain("Pending");
+    expect(body).not.toContain("## SonarQube issue trail");
+    expect(body).not.toContain("Pending");
     expect(body).toContain("Nothing merges until the SonarQube quality gate is OK.");
   });
 

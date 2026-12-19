@@ -86,12 +86,7 @@ export function prBody(
     "",
     ...setupSection(change.setup ?? []),
     ...otherFilesSection(change.otherFiles ?? []),
-    "## SonarQube issue trail",
-    "",
-    decision
-      ? trailSection(decision)
-      : "Pending: the Warden posts the trail on this PR after each SonarQube analysis.",
-    "",
+    ...(decision ? ["## SonarQube issue trail", "", trailSection(decision), ""] : []),
     "Nothing merges until the SonarQube quality gate is OK.",
     "",
     craneFooter(),
