@@ -1,0 +1,62 @@
+import { describe, expect, test } from "bun:test";
+import { retryStreamDrops } from "../../src/adapters/workerRetry";
+import type { EditTask, Worker } from "../../src/application/ports";
+
+const task = { key: "k1" } as EditTask;
+const drop = new Error("tirion: provider stream failed: Claude Code stopped before it answered");
+
+function flaky(failures: Error[]): { worker: Worker; keys: string[] } {
+  const keys: string[] = [];
+  return {
+    keys,
+    worker: {
+      async edit(t) {
+        keys.push(t.key);
+        const e = failures.shift();
+        if (e) throw e;
+        return { changed: ["package.json"] };
+      },
+    },
+  };
+}
+
+const waits: number[] = [];
+const plan = (retries: number) => ({
+  retries,
+  waitMs: 60_000,
+  maxWaitMs: 180_000,
+  sleep: async (ms: number) => void waits.push(ms),
+});
+
+describe("retryStreamDrops", () => {
+  test("a dropped model stream is tried again under a fresh session key", async () => {
+    const { worker, keys } = flaky([drop, drop]);
+    expect(await retryStreamDrops(worker, plan(2)).edit(task)).toEqual({
+      changed: ["package.json"],
+    });
+    expect(keys).toEqual(["k1", "k1-retry1", "k1-retry2"]);
+  });
+
+  test("waits longer before each retry so a busy connection can recover", async () => {
+    waits.length = 0;
+    const { worker } = flaky([drop, drop, drop]);
+    await retryStreamDrops(worker, plan(3)).edit(task);
+    expect(waits).toEqual([60_000, 120_000, 180_000]);
+  });
+
+  test("gives up after the allowed retries with the last error", async () => {
+    const { worker, keys } = flaky([drop, drop, drop]);
+    expect(retryStreamDrops(worker, plan(2)).edit(task)).rejects.toThrow("provider stream failed");
+    await Bun.sleep(0);
+    expect(keys).toHaveLength(3);
+  });
+
+  test("any other failure is not retried", async () => {
+    const { worker, keys } = flaky([
+      new Error("tirion: the Worker made a git commit (HEAD moved)"),
+    ]);
+    expect(retryStreamDrops(worker, plan(2)).edit(task)).rejects.toThrow("HEAD moved");
+    await Bun.sleep(0);
+    expect(keys).toEqual(["k1"]);
+  });
+});

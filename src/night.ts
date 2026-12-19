@@ -14,6 +14,7 @@ import { sonarCloud, sonarConfigFromEnv, sonarStub } from "./adapters/sonarCloud
 import { withSonarSetup } from "./adapters/sonarSetupWriter";
 import { supervisedRun } from "./adapters/supervisedRun";
 import { buildModel, tirionStub, tirionWorker } from "./adapters/tirion";
+import { retryStreamDrops } from "./adapters/workerRetry";
 import { type CrewRun, runCrew } from "./application/crew";
 import { decisionLines } from "./application/decisions";
 import { writeMorningReport } from "./application/morning";
@@ -155,16 +156,30 @@ async function crewNight(
   const sonar = sonarConfig ? sonarCloud({ ...sonarConfig, fetch: o.fetch }) : sonarStub;
   const organization = sonarConfig?.organization ?? PLACEHOLDER_ORG;
   const build = buildModel(env);
+  // the claude_code connection sometimes drops mid-answer; ten fresh tries, 1 then 2 then 3 min apart, ride out a busy spell
+  const STREAM_DROP_RETRY = {
+    retries: 10,
+    waitMs: 60_000,
+    maxWaitMs: 180_000,
+    sleep: (ms: number) => Bun.sleep(ms),
+  };
   const worker = has("tirion")
-    ? tirionWorker(worktreeFor, {
-        build,
-        run,
-        runAgent:
-          o.runAgent ??
-          supervisedRun({ supervisor: omega.supervisor, trace: omega.trace, env: workerEnv(env) }),
-        resultDir: join(o.runsDir, "tirion"),
-        secrets: secretValues(env),
-      })
+    ? retryStreamDrops(
+        tirionWorker(worktreeFor, {
+          build,
+          run,
+          runAgent:
+            o.runAgent ??
+            supervisedRun({
+              supervisor: omega.supervisor,
+              trace: omega.trace,
+              env: workerEnv(env),
+            }),
+          resultDir: join(o.runsDir, "tirion"),
+          secrets: secretValues(env),
+        }),
+        STREAM_DROP_RETRY,
+      )
     : tirionStub;
   // the stand-in never analyses anything, so waiting for it would only stall the night
   const wait = sonarConfig ? SONAR_WAIT : NO_WAIT;
