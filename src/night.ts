@@ -13,7 +13,7 @@ import { sha256 } from "./adapters/sha256";
 import { sonarCloud, sonarConfigFromEnv, sonarStub } from "./adapters/sonarCloud";
 import { withSonarSetup } from "./adapters/sonarSetupWriter";
 import { supervisedRun } from "./adapters/supervisedRun";
-import { tirionStub, tirionWorker } from "./adapters/tirion";
+import { buildModel, tirionStub, tirionWorker } from "./adapters/tirion";
 import { type CrewRun, runCrew } from "./application/crew";
 import { decisionLines } from "./application/decisions";
 import { writeMorningReport } from "./application/morning";
@@ -154,8 +154,10 @@ async function crewNight(
   });
   const sonar = sonarConfig ? sonarCloud({ ...sonarConfig, fetch: o.fetch }) : sonarStub;
   const organization = sonarConfig?.organization ?? PLACEHOLDER_ORG;
+  const build = buildModel(env);
   const worker = has("tirion")
     ? tirionWorker(worktreeFor, {
+        build,
         run,
         runAgent:
           o.runAgent ??

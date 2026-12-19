@@ -138,6 +138,18 @@ export function changedFiles(porcelainZ: string): string[] {
   return paths;
 }
 
+/** Tirion's Build role: provider profile and base model. */
+export interface BuildModel {
+  profile: string;
+  model: string;
+}
+
+/** Geranos config wins over any TIRION_BUILD_* left in the parent env, so the run's model is the one it names. */
+export const buildModel = (env: Record<string, string | undefined>): BuildModel => ({
+  profile: env.GERANOS_BUILD_PROFILE || "claude_code",
+  model: env.GERANOS_BUILD_MODEL || "claude-sonnet-5-5",
+});
+
 export interface TirionOptions {
   bin?: string;
   /** Tirion's own `--timeout` */
@@ -149,6 +161,7 @@ export interface TirionOptions {
   resultDir: string;
   /** values to mask in anything kept from Tirion's output */
   secrets?: readonly string[];
+  build?: BuildModel;
 }
 
 async function headOf(run: RunProcess, cwd: string): Promise<string | null> {
@@ -169,6 +182,7 @@ export const tirionWorker = (
     runAgent = run,
     resultDir,
     secrets = [],
+    build = buildModel({}),
   }: TirionOptions,
 ): Worker => ({
   async edit(task) {
@@ -197,7 +211,11 @@ export const tirionWorker = (
       p = await runAgent(argv, {
         cwd: worktree,
         timeoutMs: (timeoutS + OUTER_GRACE_S) * 1000,
-        cleanEnv: agentEnv(),
+        cleanEnv: {
+          ...agentEnv(),
+          TIRION_BUILD_PROVIDER_PROFILE: build.profile,
+          TIRION_BUILD_BASE_MODEL: build.model,
+        },
       });
       // everything was quarantined, so any agent config here now is the agent's
       plantedConfig = await findAgentConfig(worktree);
