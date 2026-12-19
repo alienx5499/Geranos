@@ -7,11 +7,26 @@ const HOUR_MS = 3_600_000;
 export const RECHECK_MS = 30 * 60_000;
 
 /** The night picks no new work once its hours have passed: the next round must start before then. */
-export const roundFits = (o: { startMs: number; nowMs: number; hours: number; everyMs: number }) =>
-  o.nowMs + o.everyMs < endOfShift(o.startMs, o.hours);
+export const roundFits = (o: {
+  startMs: number;
+  nowMs: number;
+  hours: number;
+  everyMs: number;
+  untilMs?: number;
+}) => o.nowMs + o.everyMs < endOfShift(o.startMs, o.hours, o.untilMs);
 
-/** When a shift that started at `startMs` with `hours` to run is over. */
-export const endOfShift = (startMs: number, hours: number) => startMs + hours * HOUR_MS;
+/** When a shift that started at `startMs` with `hours` to run is over; the night's end time cuts it short. */
+export const endOfShift = (startMs: number, hours: number, untilMs = Infinity) =>
+  Math.min(startMs + hours * HOUR_MS, untilMs);
+
+/** The night's end time from `--until`, an ISO date and time with its zone; undefined when absent. */
+export function endTime(text: string | undefined): number | undefined {
+  if (text === undefined) return undefined;
+  const ms = Date.parse(text);
+  if (!/(Z|[+-]\d\d:\d\d)$/.test(text) || !Number.isFinite(ms))
+    throw new Error(`--until needs a date and time with a zone, got "${text}"`);
+  return ms;
+}
 
 /** A flag's value as a positive finite number; undefined when the flag is absent. */
 export function positive(flag: string, text: string | undefined): number | undefined {

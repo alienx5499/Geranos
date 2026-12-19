@@ -48,6 +48,8 @@ export interface NightOptions {
   fetch?: typeof fetch;
   /** stop picking new work this many hours after the start; no re-check rounds when unset */
   hours?: number;
+  /** the night's end time (epoch ms): no repo starts and no round runs past it */
+  untilMs?: number;
   /** time between re-check rounds of the open PR */
   recheckMs?: number;
   clock?: ShiftClock;
@@ -234,11 +236,12 @@ async function crewNight(
   };
   await runShift(
     o.clock ?? SONAR_WAIT,
-    { hours: o.hours, everyMs: o.recheckMs ?? RECHECK_MS },
+    { hours: o.hours, everyMs: o.recheckMs ?? RECHECK_MS, untilMs: o.untilMs },
     { first, round: () => recheckPr({ ...roles, ledger, hash: sha256, log }, job) },
     log,
   );
-  if (!crewRun) throw new Error("night: the crew did not run");
+  // no crew run means the night's end time had passed before this repo started
+  crewRun ??= { resume: { skipped: 0, rerun: 0 }, jobs: [] };
   const ended = crewRun.jobs.map((j) => `${j.repo} ${j.status}`).join(", ");
   await log.record({ kind: "night", text: `finished: ${ended}` });
   const decisions = decisionLines((await ledger.load()).filter((e) => e.repo === o.repo));

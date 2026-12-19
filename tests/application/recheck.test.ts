@@ -217,6 +217,33 @@ describe("runShift", () => {
     expect(c.slept).toEqual([]);
   });
 
+  test("past the night's end time no new repo starts, and the log says why", async () => {
+    const { c, clock: k } = clock();
+    c.t = 5 * M;
+    const lines: string[] = [];
+    const started: string[] = [];
+    await runShift(
+      k,
+      { hours: 2, everyMs: 30 * M, untilMs: 5 * M },
+      { first: async () => void started.push("first"), round: async () => {} },
+      { record: async (e: NightEvent) => void lines.push("text" in e ? e.text : "") },
+    );
+    expect([started, c.slept]).toEqual([[], []]);
+    expect(lines).toEqual(["the night's end time has passed: no new repo starts"]);
+  });
+
+  test("the night's end time stops rounds and the hold before the hours run out", async () => {
+    const { c, clock: k } = clock();
+    let rounds = 0;
+    await runShift(
+      k,
+      { hours: 2, everyMs: 30 * M, untilMs: 50 * M },
+      { first: async () => {}, round: async () => void rounds++ },
+      log,
+    );
+    expect([rounds, c.slept, c.t]).toEqual([1, [30 * M, 20 * M], 50 * M]);
+  });
+
   test("without hours the night does its first item only", async () => {
     const { c, clock: k } = clock();
     let rounds = 0;

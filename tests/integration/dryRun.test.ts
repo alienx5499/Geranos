@@ -182,6 +182,15 @@ describe("dry-run night", () => {
     expect(html).toContain("because: tirion: tirion exit 1");
   });
 
+  test("past the night's end time the repo is not started and the night ends cleanly", async () => {
+    const clock = { now: () => 10, sleep: async () => {} };
+    const r = await night({}, undefined, { extra: { hours: 1, untilMs: 10, clock } });
+    expect(r.run.jobs).toEqual([]);
+    expect(readFileSync(r.omega.nightLog, "utf8")).toContain(
+      "the night's end time has passed: no new repo starts",
+    );
+  });
+
   test("with hours, the open PR's gate is re-read on the clock until the window closes", async () => {
     let t = 0;
     const clock = {

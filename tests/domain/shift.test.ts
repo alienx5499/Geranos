@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { openPullRequest, positive, roundFits } from "../../src/domain/shift";
+import { endOfShift, endTime, openPullRequest, positive, roundFits } from "../../src/domain/shift";
 import { gateDecision } from "../../src/domain/sonar";
 import { at } from "../support/morning";
 
@@ -23,6 +23,25 @@ describe("positive", () => {
       expect(() => positive("--hours", bad)).toThrow(
         `--hours needs a positive number, got "${bad}"`,
       );
+  });
+});
+
+describe("the night's end time", () => {
+  const H = 3_600_000;
+  test("cuts the shift short when it comes before the hours run out", () => {
+    expect(endOfShift(0, 6, 2 * H)).toBe(2 * H);
+    expect(endOfShift(0, 6, 9 * H)).toBe(6 * H);
+    expect(endOfShift(0, 6)).toBe(6 * H);
+  });
+  test("no round starts that would begin past it", () =>
+    expect(roundFits({ startMs: 0, nowMs: H, hours: 6, everyMs: 30 * 60_000, untilMs: H })).toBe(
+      false,
+    ));
+  test("--until takes a date and time with its zone", () => {
+    expect(endTime("2026-12-20T06:00:00+05:30")).toBe(Date.parse("2026-12-20T00:30:00Z"));
+    expect(endTime(undefined)).toBeUndefined();
+    for (const bad of ["", "tomorrow", "2026-12-20T06:00"])
+      expect(() => endTime(bad)).toThrow(`--until needs a date and time with a zone, got "${bad}"`);
   });
 });
 

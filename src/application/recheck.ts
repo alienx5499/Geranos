@@ -108,27 +108,35 @@ export async function recheckPr(deps: RecheckDeps, job: Job): Promise<void> {
 
 /**
  * Runs the first item, then a round every `everyMs` while the next one would start inside `hours`.
- * The item in flight always finishes; without `hours` there are no rounds.
+ * The item in flight always finishes; without `hours` there are no rounds. Past `untilMs`, the night's
+ * end time, nothing new starts: not the first item, not a round.
  */
 export async function runShift(
   clock: ShiftClock,
-  plan: { hours?: number; everyMs: number },
+  plan: { hours?: number; everyMs: number; untilMs?: number },
   work: { first(): Promise<unknown>; round(): Promise<void> },
   log: NightLog,
 ): Promise<number> {
   const startMs = clock.now();
+  const { hours, everyMs, untilMs } = plan;
+  if (untilMs !== undefined && startMs >= untilMs) {
+    await log.record({
+      kind: "night",
+      text: "the night's end time has passed: no new repo starts",
+    });
+    return 0;
+  }
   await work.first();
-  const { hours, everyMs } = plan;
   if (hours === undefined) return 0;
   let rounds = 0;
-  while (roundFits({ startMs, nowMs: clock.now(), hours, everyMs })) {
+  while (roundFits({ startMs, nowMs: clock.now(), hours, everyMs, untilMs })) {
     await clock.sleep(everyMs);
     rounds++;
     await log.record({ kind: "night", text: `re-check round ${rounds}` });
     await work.round();
   }
   // the slot is the night's unit: a repo that settles early still holds it, so the night keeps its hours
-  const rest = endOfShift(startMs, hours) - clock.now();
+  const rest = endOfShift(startMs, hours, untilMs) - clock.now();
   if (rest > 0) {
     await log.record({
       kind: "night",
