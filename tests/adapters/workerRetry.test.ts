@@ -51,6 +51,18 @@ describe("retryStreamDrops", () => {
     expect(keys).toHaveLength(3);
   });
 
+  test("a failure whose cause says retryable is tried again; one that says not is not", async () => {
+    const down = (retryable: boolean) =>
+      new Error("tirion: tirion exit 75 (provider-unreachable)", { cause: { retryable } });
+    const yes = flaky([down(true)]);
+    await retryStreamDrops(yes.worker, plan(2)).edit(task);
+    expect(yes.keys).toEqual(["k1", "k1-retry1"]);
+    const no = flaky([down(false)]);
+    expect(retryStreamDrops(no.worker, plan(2)).edit(task)).rejects.toThrow("exit 75");
+    await Bun.sleep(0);
+    expect(no.keys).toEqual(["k1"]);
+  });
+
   test("any other failure is not retried", async () => {
     const { worker, keys } = flaky([
       new Error("tirion: the Worker made a git commit (HEAD moved)"),

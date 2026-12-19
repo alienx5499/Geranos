@@ -3,14 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ProcessResult, RunProcess } from "../../src/adapters/process";
-import {
-  changedFiles,
-  editPrompt,
-  type TirionCall,
-  tirionArgv,
-  tirionWorker,
-} from "../../src/adapters/tirion";
-import type { EditTask } from "../../src/application/ports";
+import { tirionArgv, tirionWorker } from "../../src/adapters/tirion";
 import { fixture } from "../support/cycles";
 
 const SAMPLE = fixture("tirion/result.constructed.json");
@@ -181,6 +174,11 @@ describe("tirionWorker", () => {
     );
     expect(err.cause).toMatchObject({ kind: "failed", exitCode: 1 });
     expect(f.calls).toHaveLength(2);
+  });
+  test("an unreachable provider keeps its retryable mark on the thrown error's cause", async () => {
+    const f = fake({ end: exit(75), ms: 1, stdout: "", stderr: "" });
+    const err = (await f.worker.edit(task).catch((e: Error) => e)) as Error;
+    expect(err.cause).toMatchObject({ kind: "failed", exitCode: 75, retryable: true });
   });
   test("asks are kept with secrets masked", async () => {
     const f = fake(ok(SAMPLE, "permission: allowed once WebFetch(https://x/?t=s3cretvalue!)\n"));

@@ -3,6 +3,11 @@ import type { Worker } from "../application/ports";
 /** Tirion's words when the model connection dropped mid-answer; the edit itself never ran to a verdict. */
 const STREAM_DROP = /provider stream failed/;
 
+/** A dropped stream, or a failure whose cause Tirion marked retryable (provider unreachable). */
+const retryable = (e: unknown) =>
+  STREAM_DROP.test(String((e as Error)?.message)) ||
+  (e as { cause?: { retryable?: unknown } })?.cause?.retryable === true;
+
 /** How many fresh tries a dropped stream gets, and the first wait; each later wait doubles. */
 export type StreamDropRetry = {
   retries: number;
@@ -15,7 +20,8 @@ export type StreamDropRetry = {
 /**
  * Tries an edit again when the model stream dropped, up to `retries` more times, waiting `waitMs`, then
  * twice that, and so on, so a busy connection has time to recover. Each try gets its own
- * session key, so Tirion starts a fresh session on the worktree as the last try left it. Any other failure
+ * session key, so Tirion starts a fresh session on the worktree as the last try left it. A failure whose
+ * cause is marked retryable is tried the same way. Any other failure
  * (a trust check, a timeout, a bad result) goes straight back to the crew.
  */
 export const retryStreamDrops = (
@@ -28,7 +34,7 @@ export const retryStreamDrops = (
       try {
         return await worker.edit({ ...task, key });
       } catch (e) {
-        if (attempt >= retries || !STREAM_DROP.test(String((e as Error).message))) throw e;
+        if (attempt >= retries || !retryable(e)) throw e;
         await sleep(Math.min(waitMs * 2 ** attempt, maxWaitMs));
       }
     }
