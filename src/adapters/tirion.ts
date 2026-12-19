@@ -3,7 +3,9 @@ import { join } from "node:path";
 import type { EditTask, Worker } from "../application/ports";
 import { redact } from "../domain/redact";
 import { otherFiles } from "../domain/workerNotes";
-import { SAFE_GIT } from "./agentGuard";
+import { agentEnv, gitControlSnapshot, SAFE_GIT } from "./agentGuard";
+import { findAgentConfig, quarantineAgentConfig, restoreAgentConfig } from "./agentQuarantine";
+import { assertPassTrusted } from "./passTrust";
 import { type RunProcess, runProcess } from "./process";
 import { failureText, interpretTirion, permissionLines } from "./tirionResult";
 
@@ -31,6 +33,15 @@ export interface TirionCall {
  * Workspace access lets edits, shell and local git run and makes anything outside the worktree an ask.
  * allow-and-record allows an ordinary ask once and prints it, so one SonarQube or MCP ask does not
  * end the job the way fail-on-ask did; with no --allow-network every network ask is refused.
+ */
+/*
+ * What Tirion 0.5.0 reads from a repo (`tirion help config|hooks|skills`, its embedded docs):
+ * instruction files (AGENTS.md, and CLAUDE.md where no AGENTS.md is), a checked-in
+ * tirion-settings.toml, `.tirion/` and `.agents/` skills and hooks, and `.mcp.json`/.claude/.cursor
+ * MCP servers through `tirion mcp import` only. Workspace MCP servers, hooks and permission rules
+ * stay off until trusted with `/trust` or TIRION_TRUST_WORKSPACE_* env. So Geranos moves all of
+ * these out of the worktree for the pass (agentQuarantine), drops TIRION_TRUST_* from the agent's
+ * env (agentEnv), and passes its own settings as flags here; nothing from the repo configures Tirion.
  */
 export function tirionArgv(c: TirionCall): string[] {
   if (SPECIAL_PROMPT.test(c.prompt)) throw new Error("tirion: prompt must start with plain text");
@@ -168,6 +179,10 @@ export const tirionWorker = (
     // a result left by a killed earlier run of this pass must not be read as this run's
     await rm(resultFile, { force: true });
     const head = await headOf(run, worktree);
+    const control = await gitControlSnapshot(worktree);
+    // a sibling of the worktree: outside it, and on the same volume so rename keeps every byte
+    const quarantine = `${worktree}.geranos-quarantine`;
+    await quarantineAgentConfig(worktree, quarantine);
     const argv = tirionArgv({
       prompt: editPrompt(task),
       worktree,
@@ -176,7 +191,19 @@ export const tirionWorker = (
       timeoutS,
       bin,
     });
-    const p = await runAgent(argv, { cwd: worktree, timeoutMs: (timeoutS + OUTER_GRACE_S) * 1000 });
+    let plantedConfig: string[];
+    let p: Awaited<ReturnType<RunProcess>>;
+    try {
+      p = await runAgent(argv, {
+        cwd: worktree,
+        timeoutMs: (timeoutS + OUTER_GRACE_S) * 1000,
+        cleanEnv: agentEnv(),
+      });
+      // everything was quarantined, so any agent config here now is the agent's
+      plantedConfig = await findAgentConfig(worktree);
+    } finally {
+      await restoreAgentConfig(worktree, quarantine);
+    }
     const stderr = redact(p.stderr, secrets);
     const outcome = interpretTirion(
       p.end,
@@ -187,6 +214,13 @@ export const tirionWorker = (
       throw new Error(`tirion: ${redact(failureText(outcome.error, stderr), secrets)}`, {
         cause: outcome.error,
       });
+    if (outcome.result.approvalBypass)
+      throw new Error("tirion: an approval was skipped (approval_bypass); the pass is not trusted");
+    // a hook or config line written by the agent would run on the host at the Warden's commit
+    if ((await gitControlSnapshot(worktree)) !== control)
+      throw new Error(
+        "tirion: the Worker changed .git/config or .git/hooks; the pass is not trusted",
+      );
     // Tirion's workspace access lets it commit; only the Warden may, so a moved HEAD fails the pass.
     if ((await headOf(run, worktree)) !== head)
       throw new Error("tirion: the Worker made a git commit (HEAD moved); only the Warden commits");
@@ -196,11 +230,19 @@ export const tirionWorker = (
     });
     if (git.end.kind !== "exit" || git.end.code !== 0) throw new Error("tirion: git status failed");
     const changed = changedFiles(git.stdout);
+    const asks = permissionLines(stderr);
     const planned = [...task.edits.map((e) => e.file), ...task.setup];
+    await assertPassTrusted(run, {
+      worktree,
+      changed,
+      plantedConfig,
+      asks,
+      pins: task.edits,
+    });
     return {
       changed,
       vortex: outcome.result.vortex,
-      asks: permissionLines(stderr),
+      asks,
       otherFiles: otherFiles(changed, planned, redact(outcome.result.finalText, secrets)),
     };
   },

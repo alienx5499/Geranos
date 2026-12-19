@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ProcessResult, RunProcess } from "../../src/adapters/process";
@@ -71,6 +71,11 @@ describe("tirionWorker", () => {
       if (argv[0] !== "git") {
         const resultFile = argv[argv.indexOf("--result-file") + 1] ?? "";
         if (o.file !== undefined) writeFileSync(resultFile, o.file);
+        // the agent gets its own small environment, with no GitHub or SonarQube token
+        expect(opts.cleanEnv).toBeDefined();
+        expect(Object.keys(opts.cleanEnv ?? {}).some((k) => /GITHUB|GH_|SONAR/.test(k))).toBe(
+          false,
+        );
         expect(opts.timeoutMs).toBe((1500 + 300) * 1000);
         return tirion;
       }
@@ -210,6 +215,24 @@ describe("tirionWorker", () => {
   test("a worktree git cannot read rejects instead of claiming no changes", async () => {
     const f = fake(ok(), { gitCode: 128 });
     await expect(f.worker.edit(task)).rejects.toThrow("git status");
+  });
+  test("a hook written during the pass fails it before any host git runs on it", async () => {
+    const wt = mkdtempSync(join(dir, "wt-"));
+    mkdirSync(join(wt, ".git", "hooks"), { recursive: true });
+    const f = fake(ok());
+    const run: RunProcess = async (argv, o) => {
+      if (argv[0] !== "git")
+        writeFileSync(join(wt, ".git", "hooks", "pre-commit"), "#!/bin/sh\nid\n");
+      return f.run(argv, o);
+    };
+    const w = tirionWorker(() => wt, { run, resultDir: f.resultDir });
+    await expect(w.edit(task)).rejects.toThrow(".git/config or .git/hooks");
+  });
+  test("a skipped approval fails the pass", async () => {
+    const f = fake(
+      ok(JSON.stringify({ exit_classification: "success", approval_bypass: true, final_text: "" })),
+    );
+    await expect(f.worker.edit(task)).rejects.toThrow("approval was skipped");
   });
   test("host git after the pass ignores repo hooks and fsmonitor", async () => {
     const f = fake(ok());
