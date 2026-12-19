@@ -72,7 +72,8 @@ export interface Warden {
   openPr(
     change: Job & { edits: SurveyedPin[]; setup: string[]; otherFiles?: OtherFile[] },
   ): Promise<PullRequest>;
-  gate(job: Job & PullRequest): Promise<GateDecision>;
+  /** `earlier`: the last gate on this PR, so issues it named and that are gone now count as fixed */
+  gate(job: Job & PullRequest & { earlier?: GateDecision | null }): Promise<GateDecision>;
   merge(job: Job & PullRequest): Promise<MergeResult>;
 }
 

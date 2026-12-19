@@ -197,6 +197,14 @@ describe("warden", () => {
     expect(f.bodies[0]).toContain(crew);
   });
 
+  test("keys an earlier gate named and the PR no longer lists show as fixed", async () => {
+    const f = fakes(["ERROR", "OK"], { pr: [issue("B")] });
+    const earlier = await fakes(["ERROR"]).w.gate({ ...job, pr: PR });
+    const d = await f.w.gate({ ...job, pr: PR, earlier });
+    expect(d.trail.fixed).toEqual(["C"]);
+    expect(f.log).toContain(`comment Quality gate: **ERROR** (${d.reason})`);
+  });
+
   test("merge only when the gate is OK at merge time", async () => {
     const ok = fakes(["OK"]);
     expect(await ok.w.merge({ ...job, pr: PR })).toEqual({ merged: true });

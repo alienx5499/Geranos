@@ -88,12 +88,21 @@ export const fixRequests = (d: GateDecision): string[] => [
 /**
  * Trail for one PR on the free plan, which analyses only main and PRs into main.
  * A PR analysis lists only issues on the PR's new code, so a main issue missing from it is not
- * proof of a fix: `fixed` stays empty, and fixes show on main after the merge.
+ * proof of a fix: only keys an earlier gate on this same PR named can count as fixed.
  */
-export const prTrail = (main: readonly SonarIssue[], pr: readonly SonarIssue[]): IssueTrail => ({
-  ...issueTrail(main, pr),
-  fixed: [],
-});
+export const prTrail = (
+  main: readonly SonarIssue[],
+  pr: readonly SonarIssue[],
+  /** keys an earlier gate on this PR named; the ones this view no longer lists were fixed by a pass */
+  earlier: readonly string[] = [],
+): IssueTrail => {
+  const now = new Set(pr.map((i) => i.key));
+  return { ...issueTrail(main, pr), fixed: [...new Set(earlier)].filter((k) => !now.has(k)) };
+};
+
+/** Every key a gate decision named as introduced or fixed, for the next gate on the same PR. */
+export const namedKeys = (d: GateDecision | null | undefined): string[] =>
+  d ? [...d.trail.fixed, ...d.trail.introduced.map((i) => i.key)] : [];
 
 /** The PR had no analysis of its head commit within the wait: nothing is known, so nothing passes. */
 export function notAnalysed(pr: string, waitedMs: number): GateDecision {

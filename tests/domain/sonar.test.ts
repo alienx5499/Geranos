@@ -124,6 +124,12 @@ describe("free-plan PR trail", () => {
       introduced: [issue("C")],
       unchanged: ["B"],
     }));
+  test("keys an earlier gate named that this PR view no longer lists count as fixed", () =>
+    expect(prTrail([issue("A")], [issue("C")], ["B", "C", "D"])).toEqual({
+      fixed: ["B", "D"],
+      introduced: [issue("C")],
+      unchanged: [],
+    }));
   test("not analysed: NONE, never passes, nothing to hand back, and says how long it waited", () =>
     expect(notAnalysed("12", 150_000)).toEqual({
       passed: false,

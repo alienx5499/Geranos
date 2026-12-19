@@ -1,6 +1,6 @@
 import { prLabels } from "../domain/prLabels";
 import { prBody, prTitle, trailSection } from "../domain/prText";
-import { gateDecision, notAnalysed, prTrail } from "../domain/sonar";
+import { gateDecision, namedKeys, notAnalysed, prTrail } from "../domain/sonar";
 import type { CodeHost, PullRequestAnalysis, Sonar, Warden } from "./ports";
 
 /** How long the gate waits for SonarQube to analyse the PR's head commit; injected so tests do not sleep. */
@@ -82,7 +82,9 @@ export function warden({ host, sonar, base, projectKeyFor, wait, crew }: WardenD
             sonar.issues(job.repo, { branch: base }),
             sonar.issues(job.repo, { pullRequest }),
             sonar.gate(job.repo, { pullRequest }),
-          ]).then(([main, pr, gate]) => gateDecision(gate, prTrail(main, pr)))
+          ]).then(([main, pr, gate]) =>
+            gateDecision(gate, prTrail(main, pr, namedKeys(job.earlier))),
+          )
         : notAnalysed(pullRequest, wait.now() - started);
       await host.comment({ pr: job.pr, body: trailSection(decision) });
       await host.setLabels({ pr: job.pr, labels: prLabels(job.target, decision.status) });

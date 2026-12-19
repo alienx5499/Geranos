@@ -95,7 +95,8 @@ export function roleCalls(
       const { edits, setup } = must(state.plan, "plan");
       return deps.warden.openPr({ ...job, edits, setup, otherFiles: state.edit?.otherFiles ?? [] });
     },
-    gate: () => deps.warden.gate({ ...job, ...must(state["open-pr"], "open-pr") }),
+    gate: () =>
+      deps.warden.gate({ ...job, ...must(state["open-pr"], "open-pr"), earlier: state.gate }),
     merge: () => deps.warden.merge({ ...job, ...must(state["open-pr"], "open-pr") }),
     report: async () => {
       const count = must(state.plan, "plan").count;
