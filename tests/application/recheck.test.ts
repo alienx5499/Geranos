@@ -48,6 +48,7 @@ function fakes(o: { gates: (typeof red)[]; verifyPassed?: boolean; editThrows?: 
   const events: NightEvent[] = [];
   const fixing: unknown[] = [];
   const earlier: unknown[] = [];
+  const staged: unknown[] = [];
   const warden: Warden = {
     gate: async (j) => {
       calls.push(`gate ${j.pr} ${j.sha}`);
@@ -61,6 +62,7 @@ function fakes(o: { gates: (typeof red)[]; verifyPassed?: boolean; editThrows?: 
     openPr: async (c) => {
       calls.push("open-pr");
       fixing.push(c.fixing);
+      staged.push(c.files);
       return { pr: "u/12", sha: "s2" };
     },
   };
@@ -85,7 +87,7 @@ function fakes(o: { gates: (typeof red)[]; verifyPassed?: boolean; editThrows?: 
     scribe: { record: async (r) => void reports.push(r) },
     log: { record: async (e) => void events.push(e) },
   };
-  return { deps, ledger, calls, edits, reports, events, fixing, earlier };
+  return { deps, ledger, calls, edits, reports, events, fixing, earlier, staged };
 }
 
 describe("recheckPr", () => {
@@ -105,6 +107,7 @@ describe("recheckPr", () => {
     expect(f.calls).toEqual(["gate u/12 s1", "edit", "verify", "open-pr"]);
     expect(f.edits[0]).toMatchObject({ attempt: 1, issues: [expect.stringContaining("N1")] });
     expect(f.fixing).toEqual([red]);
+    expect(f.staged).toEqual([[".github/workflows/ci.yml"]]);
     expect(f.reports).toEqual([]);
     const opened = f.ledger.entries.findLast((e) => e.step === "open-pr" && e.phase === "done");
     expect(opened).toMatchObject({ attempt: 4, output: { content: { pr: "u/12", sha: "s2" } } });

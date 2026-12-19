@@ -1,5 +1,6 @@
 import type { CodeHost } from "../application/ports";
 import { tailLines } from "../domain/testOutput";
+import { SAFE_GIT } from "./agentGuard";
 import { type RunProcess, runProcess } from "./process";
 
 /** Runs one command (in `cwd` when given) and returns its stdout. */
@@ -59,19 +60,28 @@ export function githubHost(o: GithubOptions): CodeHost {
       return { fork: `${o.forkOwner}/${repo.split("/").at(-1)}` };
     },
     async branch({ repo, branch }) {
-      await exec(["git", "checkout", "-B", branch], o.worktreeFor(repo));
+      await exec([...SAFE_GIT, "checkout", "-B", branch], o.worktreeFor(repo));
     },
-    async push({ repo, fork, branch, message }) {
+    async push({ repo, fork, branch, message, files }) {
       const cwd = o.worktreeFor(repo);
-      await exec(["git", "add", "-A"], cwd);
+      // only the edit's files: the test run may have left output in the worktree.
+      // Literal paths, so a file the agent named `*` cannot widen the set.
+      if (files.length)
+        await exec([...SAFE_GIT, "--literal-pathspecs", "add", "-A", "--", ...files], cwd);
       // a fix pass may change nothing; the push still has to happen so the gate re-reads the branch
-      await exec(["git", "commit", "--allow-empty", "-m", message], cwd);
+      await exec([...SAFE_GIT, "commit", "--allow-empty", "-m", message], cwd);
       await exec(
-        ["git", "push", "--force", `https://github.com/${fork}.git`, `HEAD:refs/heads/${branch}`],
+        [
+          ...SAFE_GIT,
+          "push",
+          "--force",
+          `https://github.com/${fork}.git`,
+          `HEAD:refs/heads/${branch}`,
+        ],
         cwd,
       );
       // a dry run committed nothing, so it has no commit to name
-      return { sha: (await exec(["git", "rev-parse", "HEAD"], cwd)).trim() || null };
+      return { sha: (await exec([...SAFE_GIT, "rev-parse", "HEAD"], cwd)).trim() || null };
     },
     async prepareAnalysis({ fork, projectKey }) {
       // Account steps stay with a person: live mode lists them as prerequisites and runs neither.

@@ -61,6 +61,7 @@ function fakes(
   const log: string[] = [];
   const reads: SonarRef[] = [];
   const bodies: string[] = [];
+  const staged: string[][] = [];
   const t = clock(o.maxWaitMs);
   const sonar: Sonar = {
     pullRequestAnalysis: async (_repo, n) => {
@@ -90,7 +91,10 @@ function fakes(
   const host: CodeHost = {
     fork: async (repo) => note(`fork ${repo}`, { fork: "night/api" }),
     branch: async (o) => note(`branch ${o.branch}`, undefined),
-    push: async (o) => note(`push ${o.fork} ${o.branch} ${o.message}`, { sha: "head1" }),
+    push: async (o) => {
+      staged.push(o.files);
+      return note(`push ${o.fork} ${o.branch} ${o.message}`, { sha: "head1" });
+    },
     prepareAnalysis: async (o) => note(`prepare ${o.fork} ${o.projectKey}`, undefined),
     openPr: async (o) => {
       bodies.push(o.body);
@@ -104,6 +108,7 @@ function fakes(
   };
   return {
     log,
+    staged,
     reads,
     slept: t.slept,
     bodies,
@@ -119,9 +124,15 @@ function fakes(
 }
 
 describe("warden", () => {
+  test("the push stages exactly the files the edit changed", async () => {
+    const f = fakes([]);
+    await f.w.openPr({ ...job, edits: [edit], setup: [], files: ["Dockerfile"] });
+    expect(f.staged).toEqual([["Dockerfile"]]);
+  });
+
   test("openPr forks, branches, pushes and opens a PR in the fork with the pin edits", async () => {
     const f = fakes([]);
-    expect(await f.w.openPr({ ...job, edits: [edit], setup: [] })).toEqual({
+    expect(await f.w.openPr({ ...job, edits: [edit], setup: [], files: [] })).toEqual({
       pr: PR,
       sha: "head1",
     });
@@ -136,7 +147,7 @@ describe("warden", () => {
 
   test("openPr with SonarQube setup files asks for the account steps first", async () => {
     const f = fakes([]);
-    await f.w.openPr({ ...job, edits: [edit], setup: ["sonar-project.properties"] });
+    await f.w.openPr({ ...job, edits: [edit], setup: ["sonar-project.properties"], files: [] });
     expect(f.log.slice(0, 2)).toEqual(["fork acme/api", "prepare night/api org_acme/api"]);
   });
 
@@ -193,14 +204,14 @@ describe("warden", () => {
   test("a fix pass commits under a subject that names the Sonar rule it answers", async () => {
     const f = fakes(["ERROR"]);
     const red = await f.w.gate({ ...job, pr: PR });
-    await f.w.openPr({ ...job, edits: [], setup: [], fixing: red });
+    await f.w.openPr({ ...job, edits: [], setup: [], files: [], fixing: red });
     expect(f.log).toContain("push night/api geranos/node-24 fix: m (r)");
   });
 
   test("the PR body names the crew", async () => {
     const crew = "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.";
     const f = fakes([], { crew });
-    await f.w.openPr({ ...job, edits: [edit], setup: [] });
+    await f.w.openPr({ ...job, edits: [edit], setup: [], files: [] });
     expect(f.bodies[0]).toContain(crew);
   });
 

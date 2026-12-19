@@ -74,6 +74,8 @@ export interface Warden {
     change: Job & {
       edits: SurveyedPin[];
       setup: string[];
+      /** the files the edit changed; only these are committed, never what the test run left behind */
+      files: string[];
       otherFiles?: OtherFile[];
       fixing?: GateDecision | null;
     },
@@ -127,7 +129,14 @@ export interface CodeHost {
   /** puts the repo's worktree on `branch`, keeping its edits */
   branch(o: { repo: string; branch: string }): Promise<void>;
   /** commits the worktree and pushes `branch` to the fork; returns the commit pushed when known */
-  push(o: { repo: string; fork: string; branch: string; message: string }): Promise<{
+  /** commits only `files`, the edit's change set, then pushes */
+  push(o: {
+    repo: string;
+    fork: string;
+    branch: string;
+    message: string;
+    files: string[];
+  }): Promise<{
     sha: string | null;
   }>;
   /** account steps a new SonarQube project needs (fork secret, project import); never automated live */

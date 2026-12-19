@@ -63,6 +63,7 @@ export function warden({ host, sonar, base, projectKeyFor, wait, crew }: WardenD
         fork,
         branch,
         message: commitSubject(change.target, change.fixing),
+        files: change.files,
       });
       const body = prBody({ ...change, crew }, null);
       const { pr } = await host.openPr({ fork, branch, base, title: prTitle(change.target), body });

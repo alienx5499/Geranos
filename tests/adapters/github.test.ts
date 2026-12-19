@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { SAFE_GIT } from "../../src/adapters/agentGuard";
 import { githubHost, hostMode, liveExec, recordingExec } from "../../src/adapters/github";
 import type { ProcessResult } from "../../src/adapters/process";
 
@@ -12,6 +13,18 @@ const dry = () => {
 };
 
 describe("dry-run host", () => {
+  test("a push stages only the edit's files, so test output never lands in the PR", async () => {
+    const { rec, host } = dry();
+    const push = (files: string[]) =>
+      host.push({ repo: "acme/api", fork: "night/api", branch: "b", message: "m", files });
+    await push([]);
+    expect(rec.calls.some((c) => c.argv.includes("add"))).toBe(false);
+    await push(["package.json"]);
+    expect(rec.calls.filter((c) => c.argv.includes("add")).map((c) => c.argv.slice(-3))).toEqual([
+      ["-A", "--", "package.json"],
+    ]);
+  });
+
   test("records every intended call in order and sends nothing", async () => {
     const { rec, host } = dry();
     const { fork } = await host.fork("acme/api");
@@ -21,6 +34,7 @@ describe("dry-run host", () => {
       fork,
       branch: "geranos/node-24",
       message: "chore: move to node 24",
+      files: ["Dockerfile", ".github/workflows/ci.yml"],
     });
     // nothing was committed, so there is no commit to name
     expect(pushed).toEqual({ sha: null });
@@ -39,23 +53,34 @@ describe("dry-run host", () => {
     expect(merge).toEqual({ merged: false, reason: "dry run: merge recorded, not sent" });
     expect(rec.calls).toEqual([
       { argv: ["gh", "repo", "fork", "acme/api", "--clone=false", "--default-branch-only"] },
-      { cwd: "/work/acme/api", argv: ["git", "checkout", "-B", "geranos/node-24"] },
-      { cwd: "/work/acme/api", argv: ["git", "add", "-A"] },
+      { cwd: "/work/acme/api", argv: [...SAFE_GIT, "checkout", "-B", "geranos/node-24"] },
       {
         cwd: "/work/acme/api",
-        argv: ["git", "commit", "--allow-empty", "-m", "chore: move to node 24"],
+        argv: [
+          ...SAFE_GIT,
+          "--literal-pathspecs",
+          "add",
+          "-A",
+          "--",
+          "Dockerfile",
+          ".github/workflows/ci.yml",
+        ],
+      },
+      {
+        cwd: "/work/acme/api",
+        argv: [...SAFE_GIT, "commit", "--allow-empty", "-m", "chore: move to node 24"],
       },
       {
         cwd: "/work/acme/api",
         argv: [
-          "git",
+          ...SAFE_GIT,
           "push",
           "--force",
           "https://github.com/night/api.git",
           "HEAD:refs/heads/geranos/node-24",
         ],
       },
-      { cwd: "/work/acme/api", argv: ["git", "rev-parse", "HEAD"] },
+      { cwd: "/work/acme/api", argv: [...SAFE_GIT, "rev-parse", "HEAD"] },
       { argv: ["gh", "secret", "set", "SONAR_TOKEN", "--repo", "night/api"] },
       { argv: ["sonarcloud", "import", "night_api"] },
       {
@@ -207,10 +232,16 @@ describe("live exec", () => {
     });
   });
   test("push names the commit it pushed", async () => {
-    const exec = liveExec(async (argv) => ok(argv[1] === "rev-parse" ? "abc123\n" : ""));
+    const exec = liveExec(async (argv) => ok(argv.includes("rev-parse") ? "abc123\n" : ""));
     const host = githubHost({ forkOwner: "night", worktreeFor: wt, exec, dryRun: false });
     expect(
-      await host.push({ repo: "acme/api", fork: "night/api", branch: "b", message: "m" }),
+      await host.push({
+        repo: "acme/api",
+        fork: "night/api",
+        branch: "b",
+        message: "m",
+        files: [],
+      }),
     ).toEqual({ sha: "abc123" });
   });
   test("account steps never run live: no secret is set, no project imported", async () => {

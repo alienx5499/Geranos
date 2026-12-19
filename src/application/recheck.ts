@@ -92,7 +92,14 @@ export async function recheckPr(deps: RecheckDeps, job: Job): Promise<void> {
     if (!verify.passed) return;
     const otherFiles = edit.otherFiles ?? [];
     await step("open-pr", () =>
-      deps.warden.openPr({ ...job, edits: [], setup: [], otherFiles, fixing: decision }),
+      deps.warden.openPr({
+        ...job,
+        edits: [],
+        setup: [],
+        files: edit.changed,
+        otherFiles,
+        fixing: decision,
+      }),
     );
   } catch {
     // already in the ledger and the night log; one PR's failure must not end the night

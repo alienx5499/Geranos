@@ -94,8 +94,8 @@ export function roleCalls(
     "open-pr": () => {
       const { edits, setup } = must(state.plan, "plan");
       // state.gate is set only once a gate has run, so here it is the red gate this pass answers
-      const otherFiles = state.edit?.otherFiles ?? [];
-      return deps.warden.openPr({ ...job, edits, setup, otherFiles, fixing: state.gate });
+      const { changed: files, otherFiles = [] } = must(state.edit, "edit");
+      return deps.warden.openPr({ ...job, edits, setup, files, otherFiles, fixing: state.gate });
     },
     gate: () =>
       deps.warden.gate({ ...job, ...must(state["open-pr"], "open-pr"), earlier: state.gate }),

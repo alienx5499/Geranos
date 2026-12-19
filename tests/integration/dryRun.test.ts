@@ -58,7 +58,12 @@ describe("dry-run night", () => {
       "acme/api gate#1 Warden: SonarQube has not analysed PR 1 yet (waited 0 min); fixed 0, introduced 0, unchanged 0; nothing to hand back",
       "acme/api report#1 Scribe: gate-blocked",
     ]);
-    expect(r.github.map((c) => c.argv.slice(0, 3).join(" "))).toEqual([
+    // host git runs as SAFE_GIT with literal pathspecs; name the command, not its guard flags
+    const gitless = (argv: string[]) =>
+      argv[0] === "git"
+        ? ["git", ...argv.slice(5).filter((a) => a !== "--literal-pathspecs")]
+        : argv;
+    expect(r.github.map((c) => gitless(c.argv).slice(0, 3).join(" "))).toEqual([
       "gh repo fork",
       "gh secret set",
       "sonarcloud import your-sonar-organization_api",
