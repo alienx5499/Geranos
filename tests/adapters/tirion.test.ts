@@ -17,34 +17,8 @@ const SAMPLE = fixture("tirion/result.constructed.json");
 const exit = (code: number): ProcessResult["end"] => ({ kind: "exit", code });
 const dir = mkdtempSync(join(tmpdir(), "geranos-tirion-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
-const call = (prompt: string): TirionCall => ({
-  prompt,
-  worktree: "/wt",
-  sessionId: "geranos-00e630cb4bec07f4",
-  resultFile: "/runs/tirion/geranos-00e630cb4bec07f4.json",
-  timeoutS: 1500,
-});
 
-const task: EditTask = {
-  repo: "o/r",
-  target: 24,
-  attempt: 2,
-  key: "00e630cb4bec07f4",
-  failing: ["src/a.test.ts > adds"],
-  issues: [],
-  setup: [],
-  edits: [
-    {
-      file: "Dockerfile",
-      kind: "dockerfile",
-      line: 1,
-      raw: "node:20-alpine",
-      major: 20,
-      dead: true,
-      replacement: "node:24-alpine",
-    },
-  ],
-};
+import { call, task } from "../support/tirionTask";
 
 describe("tirionArgv", () => {
   test("every flag checked against `tirion --help` 0.4.0", () =>
@@ -62,7 +36,6 @@ describe("tirionArgv", () => {
       "workspace",
       "--prompt-permission-mode",
       "allow-and-record",
-      "--allow-network=registry.npmjs.org,registry.yarnpkg.com",
       "--shell-sandbox",
       "required",
       "--deny-tool",
@@ -84,52 +57,6 @@ describe("tirionArgv", () => {
   });
 });
 
-describe("editPrompt", () => {
-  const p = editPrompt(task);
-  test("names every edit and the failing tests", () => {
-    expect(p).toContain("Node 24");
-    expect(p).toContain("Dockerfile line 1: node:20-alpine -> node:24-alpine");
-    expect(p).toContain("- src/a.test.ts > adds");
-  });
-  test("SonarQube issues from a failed gate are named for fixing", () => {
-    const q = editPrompt({
-      ...task,
-      issues: ["AX-1 typescript:S1854 at src/a.ts:3: Remove this."],
-    });
-    expect(q).toContain("SonarQube quality gate failed");
-    expect(q).toContain("- AX-1 typescript:S1854 at src/a.ts:3: Remove this.");
-    expect(p).not.toContain("quality gate failed");
-  });
-  test("first pass has no failing section", () =>
-    expect(editPrompt({ ...task, attempt: 1, failing: [] })).not.toContain("failed"));
-  test("files Geranos added for SonarQube are named and left alone", () => {
-    const q = editPrompt({ ...task, setup: ["sonar-project.properties"] });
-    expect(q).toContain("leave them as they are:\n- sonar-project.properties");
-    expect(p).not.toContain("leave them");
-  });
-  test("asks Tirion to use SonarQube tools when it has them, and forbids commits", () => {
-    expect(p).toContain("SonarQube (Vortex) tools");
-    expect(p).toContain("Do not commit, push");
-  });
-  test("pin moves first, tests only when needed, and every other file listed with a reason", () => {
-    expect(p).toContain("Make the pin moves first");
-    expect(p).toContain("Only add or change tests when a move needs a guard or the tests broke");
-    expect(p).not.toContain("Add or update tests for any code you change");
-    expect(p).toContain("Other files:\n- path: one-line reason");
-  });
-  test("is always safe to pass to --prompt", () => expect(() => tirionArgv(call(p))).not.toThrow());
-});
-
-describe("changedFiles", () => {
-  test("modified, untracked and renamed", () =>
-    expect(changedFiles(" M Dockerfile\n?? test/pins.test.ts\nR  a.ts -> b.ts\n")).toEqual([
-      "Dockerfile",
-      "test/pins.test.ts",
-      "b.ts",
-    ]));
-  test("clean tree", () => expect(changedFiles("")).toEqual([]));
-});
-
 describe("tirionWorker", () => {
   let n = 0;
   /** git answers HEAD with `heads` in turn and status with one modified file */
@@ -147,9 +74,9 @@ describe("tirionWorker", () => {
         expect(opts.timeoutMs).toBe((1500 + 300) * 1000);
         return tirion;
       }
-      if (argv[1] === "rev-parse")
+      if (argv.includes("rev-parse"))
         return { end: exit(0), ms: 1, stdout: `${heads.shift()}\n`, stderr: "" };
-      return { end: exit(o.gitCode ?? 0), ms: 1, stdout: " M Dockerfile\n", stderr: "" };
+      return { end: exit(o.gitCode ?? 0), ms: 1, stdout: " M Dockerfile\0", stderr: "" };
     };
     const resultDir = join(dir, `r${++n}`);
     return {
@@ -185,7 +112,8 @@ describe("tirionWorker", () => {
     expect(argv[argv.indexOf("--result-file") + 1]).toBe(
       join(f.resultDir, "geranos-00e630cb4bec07f4.json"),
     );
-    expect(f.calls.map((c) => c.slice(0, 2).join(" "))).toEqual([
+    const sub = (c: string[]) => c.find((a) => ["rev-parse", "status", "--prompt"].includes(a));
+    expect(f.calls.map((c) => `${c[0]} ${sub(c)}`)).toEqual([
       "git rev-parse",
       "tirion --prompt",
       "git rev-parse",
@@ -199,11 +127,11 @@ describe("tirionWorker", () => {
     });
     const f = fake(ok(text));
     const run: RunProcess = async (argv, o) =>
-      argv[1] === "status"
+      argv.includes("status")
         ? {
             end: exit(0),
             ms: 1,
-            stdout: " M Dockerfile\n?? sonar-project.properties\n?? package-lock.json\n?? x.js\n",
+            stdout: " M Dockerfile\0?? sonar-project.properties\0?? package-lock.json\0?? x.js\0",
             stderr: "",
           }
         : f.run(argv, o);
@@ -273,12 +201,26 @@ describe("tirionWorker", () => {
   test("a repo with no commits yet is not a moved HEAD", async () => {
     const f = fake(ok());
     const run: RunProcess = async (argv, o) =>
-      argv[1] === "rev-parse" ? { end: exit(128), ms: 1, stdout: "", stderr: "" } : f.run(argv, o);
+      argv.includes("rev-parse")
+        ? { end: exit(128), ms: 1, stdout: "", stderr: "" }
+        : f.run(argv, o);
     const w = tirionWorker(() => "/wt", { run, resultDir: f.resultDir });
     expect((await w.edit(task)).changed).toEqual(["Dockerfile"]);
   });
   test("a worktree git cannot read rejects instead of claiming no changes", async () => {
     const f = fake(ok(), { gitCode: 128 });
     await expect(f.worker.edit(task)).rejects.toThrow("git status");
+  });
+  test("host git after the pass ignores repo hooks and fsmonitor", async () => {
+    const f = fake(ok());
+    await f.worker.edit(task);
+    for (const c of f.calls.filter((c) => c[0] === "git"))
+      expect(c.slice(0, 5)).toEqual([
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "core.fsmonitor=false",
+      ]);
   });
 });
