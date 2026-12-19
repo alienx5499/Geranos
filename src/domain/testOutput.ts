@@ -57,3 +57,30 @@ export function failingTests(output: string): string[] {
 export function tailLines(text: string, n: number): string {
   return text.replace(TRAILING_NEWLINES, "").split(NEWLINE).slice(-n).join("\n");
 }
+
+const STALE_LOCKFILE = [
+  /ERR_PNPM_OUTDATED_LOCKFILE/,
+  /npm ci` can only install packages when your package\.json and package-lock\.json/,
+  /lockfile needs to be updated/i,
+  // yarn 2+ under --immutable
+  /YN0028: .*lockfile would have been modified/,
+];
+
+/** The frozen install refused because a moved pin changed package.json but not the lockfile. */
+export const staleLockfile = (output: string): boolean =>
+  STALE_LOCKFILE.some((re) => re.test(output));
+
+// "ERR" must be followed by ! _ or a space, so a warning that says "prone to errors" is not picked
+const ERROR_LINE = /\bERR[!_ ]|\b[Ee]rror\b|Error:|not found/;
+const MAX_ERROR_LINES = 6;
+const MAX_LINE = 200;
+
+/** The lines that say why a step failed, deduplicated, for the agent's next pass. */
+export function errorLines(output: string): string[] {
+  const seen = new Set<string>();
+  for (const raw of output.split("\n")) {
+    const line = raw.trim().slice(0, MAX_LINE);
+    if (line && ERROR_LINE.test(line)) seen.add(line);
+  }
+  return [...seen].slice(-MAX_ERROR_LINES);
+}

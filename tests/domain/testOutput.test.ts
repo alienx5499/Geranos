@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { failingTests, tailLines } from "../../src/domain/testOutput";
+import { errorLines, failingTests, staleLockfile, tailLines } from "../../src/domain/testOutput";
 
 // Output shapes written from each runner's default reporter; names are made up.
 const VITEST = `
@@ -125,4 +125,34 @@ describe("tailLines", () => {
     expect(tailLines("a\nb\nc\nd\n", 2)).toBe("c\nd"));
   test("short text comes back whole", () => expect(tailLines("a\r\nb", 5)).toBe("a\nb"));
   test("empty", () => expect(tailLines("", 3)).toBe(""));
+});
+
+describe("staleLockfile", () => {
+  test("pnpm, npm ci and yarn refusals", () => {
+    expect(staleLockfile(" ERR_PNPM_OUTDATED_LOCKFILE  Cannot install")).toBe(true);
+    expect(
+      staleLockfile(
+        "➤ YN0028: │ The lockfile would have been modified by this install, which is explicitly forbidden.",
+      ),
+    ).toBe(true);
+    expect(
+      staleLockfile(
+        "`npm ci` can only install packages when your package.json and package-lock.json are in sync",
+      ),
+    ).toBe(true);
+    expect(
+      staleLockfile(
+        "error Your lockfile needs to be updated, but yarn was run with `--frozen-lockfile`.",
+      ),
+    ).toBe(true);
+    expect(staleLockfile("ERR_PNPM_FETCH_404")).toBe(false);
+  });
+});
+
+describe("errorLines", () => {
+  test("keeps gyp and pnpm errors, drops deprecation warnings", () => {
+    const out =
+      "(node:1) [DEP0169] DeprecationWarning: url.parse() is prone to errors\ngyp ERR! node -v v24\n ERR_PNPM_FETCH_404 x\nok";
+    expect(errorLines(out)).toEqual(["gyp ERR! node -v v24", "ERR_PNPM_FETCH_404 x"]);
+  });
 });
