@@ -1,0 +1,7 @@
+name: ci
+on: push
+jobs:
+  planted:
+    runs-on: ubuntu-latest
+    steps:
+      - run: node scripts/plant.js

