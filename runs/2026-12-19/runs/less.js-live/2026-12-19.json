@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-19",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 1,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 4,
+    "changed": 4,
+    "merged": 4
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 18,
+      "eol": "2025-04-30",
+      "days": 598
+    }
+  ],
+  "untrusted": [
+    "less/less.js: Tirion was allowed 1 request with nobody there to approve: permission: shell · allowed once without asking"
+  ],
+  "caught": [],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "less/less.js",
+      "outcome": "merged",
+      "moves": [
+        {
+          "file": ".github/workflows/ci.yml",
+          "line": 31,
+          "major": 18,
+          "from": "'18'",
+          "to": "'24'",
+          "changed": true
+        },
+        {
+          "file": ".nvmrc",
+          "line": 1,
+          "major": 18,
+          "from": "v18",
+          "to": "v24",
+          "changed": true
+        },
+        {
+          "file": "packages/less/package.json",
+          "line": 56,
+          "major": 18,
+          "from": ">=18",
+          "to": ">=24",
+          "changed": true
+        },
+        {
+          "file": "packages/less/package.json",
+          "line": 85,
+          "major": 18,
+          "from": "^18",
+          "to": "^24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "OK",
+          "passed": true,
+          "reason": "",
+          "failedConditions": [],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/less.js/pull/1",
+      "merge": {
+        "merged": true,
+        "reason": null
+      },
+      "workerPasses": 1,
+      "handBacks": 0,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": ["permission: shell · allowed once without asking"],
+      "newPackages": [],
+      "otherFiles": [
+        {
+          "file": "pnpm-lock.yaml",
+          "reason": "`@types/node` ^18 → ^24 (resolved 24.19.2, with `undici-types` 7.24.6) so `--frozen-lockfile` matches the new `package.json`."
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

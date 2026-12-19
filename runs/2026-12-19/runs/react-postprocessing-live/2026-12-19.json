@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-19",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 1,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 1,
+    "changed": 1,
+    "merged": 1
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 18,
+      "eol": "2025-04-30",
+      "days": 598
+    }
+  ],
+  "untrusted": [],
+  "caught": [],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "pmndrs/react-postprocessing",
+      "outcome": "merged",
+      "moves": [
+        {
+          "file": ".node-version",
+          "line": 1,
+          "major": 18,
+          "from": "18.16.0",
+          "to": "24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "OK",
+          "passed": true,
+          "reason": "",
+          "failedConditions": [],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/react-postprocessing/pull/1",
+      "merge": {
+        "merged": true,
+        "reason": null
+      },
+      "workerPasses": 1,
+      "handBacks": 0,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [],
+      "otherFiles": [
+        {
+          "file": ".github/workflows/main.yml",
+          "reason": "no reason given"
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

@@ -1,0 +1,24 @@
+2026-12-19T08:36:39Z night: started on missive/emoji-mart, target Node 24, live; Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.
+2026-12-19T08:36:39Z missive/emoji-mart survey#1 Surveyor: started
+2026-12-19T08:36:39Z missive/emoji-mart survey#1 Surveyor: done, 1 dead pins, target Node 24
+2026-12-19T08:36:39Z missive/emoji-mart edit#1 Worker: started
+2026-12-19T08:36:57Z missive/emoji-mart edit#1 Worker: done, changed .node-version, .github/workflows/sonarqube.yml, sonar-project.properties
+2026-12-19T08:36:57Z missive/emoji-mart verify#1 Verifier: started
+2026-12-19T08:37:21Z missive/emoji-mart verify#1 Verifier: done, tests failed: install: npm error gyp ERR! node -v v24.24.0, install: npm error gyp ERR! node-gyp -v v12.4.0, install: npm error gyp ERR! $npm_package_name @parcel/watcher, install: npm error gyp ERR! $npm_package_version 2.0.7, install: npm error gyp ERR! not ok, install: npm error A complete log of this run can be found in: /home/node/.npm/_logs/2026-12-19T08_37_18_473Z-debug-0.log
+2026-12-19T08:37:21Z missive/emoji-mart edit#2 Worker: started
+2026-12-19T08:38:12Z missive/emoji-mart edit#2 Worker: done, changed .node-version, package.json, yarn.lock, .github/workflows/sonarqube.yml, sonar-project.properties
+2026-12-19T08:38:12Z missive/emoji-mart verify#2 Verifier: started
+2026-12-19T08:38:32Z missive/emoji-mart verify#2 Verifier: done, tests passed
+2026-12-19T08:38:32Z missive/emoji-mart open-pr#1 Warden: started
+2026-12-19T08:38:43Z missive/emoji-mart open-pr#1 Warden: done, PR https://github.com/alienx5499/emoji-mart/pull/2
+2026-12-19T08:38:43Z missive/emoji-mart gate#1 Warden: started
+2026-12-19T08:39:52Z missive/emoji-mart gate#1 Warden: done, gate OK; fixed 0, introduced 0, unchanged 0
+2026-12-19T08:39:52Z missive/emoji-mart merge#1 Warden: started
+2026-12-19T08:39:56Z missive/emoji-mart merge#1 Warden: done, merged
+2026-12-19T08:39:56Z missive/emoji-mart report#1 Scribe: started
+2026-12-19T08:39:56Z missive/emoji-mart report#1 Scribe: done, merged
+2026-12-19T08:54:56Z night: re-check round 1
+2026-12-19T09:09:56Z night: re-check round 2
+2026-12-19T09:09:56Z night: holding the slot 9 min until its hours end
+2026-12-19T09:18:39Z night: 0.7 h window closed after 2 re-check rounds
+2026-12-19T09:18:39Z night: finished: missive/emoji-mart succeeded

@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-19",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 0,
+    "blocked": 1,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 3,
+    "changed": 3,
+    "merged": 0
+  },
+  "gateBlocked": [
+    {
+      "repo": "broofa/mime",
+      "reason": "gate status ERROR: 1 failed conditions, 0 new issues"
+    }
+  ],
+  "deadFor": [
+    {
+      "major": 18,
+      "eol": "2025-04-30",
+      "days": 598
+    },
+    {
+      "major": 16,
+      "eol": "2023-09-11",
+      "days": 1195
+    }
+  ],
+  "untrusted": [],
+  "caught": [
+    "broofa/mime: gate pass 1 failed on: new_coverage is 0.0, limit 80",
+    "broofa/mime: gate pass 2 failed on: new_coverage is 0.0, limit 80",
+    "broofa/mime: gate pass 3 failed on: new_coverage is 0.0, limit 80",
+    "broofa/mime: gate pass 4 failed on: new_coverage is 0.0, limit 80",
+    "broofa/mime: gate pass 5 failed on: new_coverage is 0.0, limit 80"
+  ],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "broofa/mime",
+      "outcome": "gate-blocked",
+      "moves": [
+        {
+          "file": ".github/workflows/ci.yml",
+          "line": 11,
+          "major": 18,
+          "from": "[18.x, 20.x, 22.x, 24.x]",
+          "to": "[24.x]",
+          "changed": true
+        },
+        {
+          "file": ".nvmrc",
+          "line": 1,
+          "major": 18,
+          "from": "18",
+          "to": "24",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 9,
+          "major": 16,
+          "from": ">=16",
+          "to": ">=24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "failing": []
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "failing": []
+        },
+        {
+          "attempt": 3,
+          "passed": true,
+          "failing": []
+        },
+        {
+          "attempt": 4,
+          "passed": true,
+          "failing": []
+        },
+        {
+          "attempt": 5,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "ERROR",
+          "passed": false,
+          "reason": "gate status ERROR: 1 failed conditions, 0 new issues",
+          "failedConditions": ["new_coverage is 0.0, limit 80"],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        },
+        {
+          "attempt": 2,
+          "status": "ERROR",
+          "passed": false,
+          "reason": "gate status ERROR: 1 failed conditions, 0 new issues",
+          "failedConditions": ["new_coverage is 0.0, limit 80"],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        },
+        {
+          "attempt": 3,
+          "status": "ERROR",
+          "passed": false,
+          "reason": "gate status ERROR: 1 failed conditions, 0 new issues",
+          "failedConditions": ["new_coverage is 0.0, limit 80"],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        },
+        {
+          "attempt": 4,
+          "status": "ERROR",
+          "passed": false,
+          "reason": "gate status ERROR: 1 failed conditions, 0 new issues",
+          "failedConditions": ["new_coverage is 0.0, limit 80"],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        },
+        {
+          "attempt": 5,
+          "status": "ERROR",
+          "passed": false,
+          "reason": "gate status ERROR: 1 failed conditions, 0 new issues",
+          "failedConditions": ["new_coverage is 0.0, limit 80"],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/mime/pull/1",
+      "merge": null,
+      "workerPasses": 5,
+      "handBacks": 4,
+      "rerunAfterKill": 0,
+      "lastStep": "open-pr#5 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [],
+      "otherFiles": [
+        {
+          "file": "test/exports_test.sh",
+          "reason": "writes the lcov coverage report that SonarQube reads"
+        },
+        {
+          "file": "tsconfig.json",
+          "reason": "enables `sourceMap` so coverage maps back to the TypeScript sources"
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

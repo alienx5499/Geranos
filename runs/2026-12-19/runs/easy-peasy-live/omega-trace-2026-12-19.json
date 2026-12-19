@@ -1,0 +1,1021 @@
+[
+  {
+    "id": "evt_673bb426-8107-4398-b873-fbc42887772b",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.started",
+    "timestamp": "2026-12-19T13:30:48.278Z",
+    "data": { "workflowId": "geranos-crew", "entryNodeIds": ["start"] }
+  },
+  {
+    "id": "evt_948ca683-66c9-4a1d-a87c-e5f33c807bc2",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.started",
+    "timestamp": "2026-12-19T13:30:48.280Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "start",
+      "kind": "input",
+      "superstep": 0,
+      "maxAttempts": 1
+    }
+  },
+  {
+    "id": "evt_909f6ce1-6a83-4fe6-8c89-dd18f0093151",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.finished",
+    "timestamp": "2026-12-19T13:30:48.284Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "start",
+      "kind": "input",
+      "superstep": 0,
+      "attempt": 1
+    }
+  },
+  {
+    "id": "evt_fa2416e1-6f8b-49da-a3b2-0bf8e9af97ee",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.checkpointed",
+    "timestamp": "2026-12-19T13:30:48.287Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "checkpointId": "workflow_checkpoint_d975c340-73c7-4e3a-816c-8409dc2b9697",
+      "phase": "after_superstep",
+      "superstep": 0,
+      "completedNodeIds": ["start"],
+      "scheduledNodeIds": ["start"],
+      "matchedEdgeIds": ["start-survey"],
+      "nextNodeIds": ["survey"],
+      "loops": {
+        "verify-edit-loop": { "pass": 1, "maxPasses": 3, "status": "pending" },
+        "gate-edit-loop": { "pass": 1, "maxPasses": 3, "status": "pending" }
+      }
+    }
+  },
+  {
+    "id": "evt_d710d408-abef-4be8-a01d-c8431b20832f",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.started",
+    "timestamp": "2026-12-19T13:30:48.289Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "survey",
+      "kind": "tool",
+      "superstep": 1,
+      "maxAttempts": 1
+    }
+  },
+  {
+    "id": "evt_8e052db4-0db9-4466-a452-dbebd562070b",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.started",
+    "timestamp": "2026-12-19T13:30:48.291Z",
+    "data": {
+      "name": "survey",
+      "callId": "tool_call_d5d28bd6-dbcb-467c-ac69-814d15b5c1a6",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "survey"
+    }
+  },
+  {
+    "id": "evt_48b24f8f-6d24-4548-aba0-38e76986dbbb",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.finished",
+    "timestamp": "2026-12-19T13:30:48.296Z",
+    "data": {
+      "durationMs": 3,
+      "name": "survey",
+      "callId": "tool_call_d5d28bd6-dbcb-467c-ac69-814d15b5c1a6",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "survey",
+      "ok": true
+    }
+  },
+  {
+    "id": "evt_4e269435-0c00-4871-888e-42daa8e58f80",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.finished",
+    "timestamp": "2026-12-19T13:30:48.297Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "survey",
+      "kind": "tool",
+      "superstep": 1,
+      "attempt": 1,
+      "toolName": "survey",
+      "toolCallId": "tool_call_d5d28bd6-dbcb-467c-ac69-814d15b5c1a6",
+      "toolOk": true
+    }
+  },
+  {
+    "id": "evt_064c5ed9-d3ab-4e9c-82b4-a5dc3ad93f84",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.checkpointed",
+    "timestamp": "2026-12-19T13:30:48.298Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "checkpointId": "workflow_checkpoint_28f9c25c-0f69-4818-aef5-c816087d2e41",
+      "phase": "after_superstep",
+      "superstep": 1,
+      "completedNodeIds": ["start", "survey"],
+      "scheduledNodeIds": ["start", "survey"],
+      "matchedEdgeIds": ["start-survey", "survey-plan"],
+      "nextNodeIds": ["plan"],
+      "loops": {
+        "verify-edit-loop": { "pass": 1, "maxPasses": 3, "status": "pending" },
+        "gate-edit-loop": { "pass": 1, "maxPasses": 3, "status": "pending" }
+      }
+    }
+  },
+  {
+    "id": "evt_bfb1af43-f0d8-41b0-92b8-52080313be83",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.started",
+    "timestamp": "2026-12-19T13:30:48.299Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "plan",
+      "kind": "tool",
+      "superstep": 2,
+      "maxAttempts": 1
+    }
+  },
+  {
+    "id": "evt_7e3db04d-cdfa-4d77-acfe-5130acf41485",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.started",
+    "timestamp": "2026-12-19T13:30:48.301Z",
+    "data": {
+      "name": "plan",
+      "callId": "tool_call_506bbbd2-01cc-4edd-bfd2-3f9a3c5885c4",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "plan"
+    }
+  },
+  {
+    "id": "evt_463c0020-a0a1-4766-9a93-0ed9716da281",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.finished",
+    "timestamp": "2026-12-19T13:30:48.302Z",
+    "data": {
+      "durationMs": 0,
+      "name": "plan",
+      "callId": "tool_call_506bbbd2-01cc-4edd-bfd2-3f9a3c5885c4",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "plan",
+      "ok": true
+    }
+  },
+  {
+    "id": "evt_19f9c738-a753-4d92-9fe4-3e1b7b7a5d7c",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.finished",
+    "timestamp": "2026-12-19T13:30:48.302Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "plan",
+      "kind": "tool",
+      "superstep": 2,
+      "attempt": 1,
+      "toolName": "plan",
+      "toolCallId": "tool_call_506bbbd2-01cc-4edd-bfd2-3f9a3c5885c4",
+      "toolOk": true
+    }
+  },
+  {
+    "id": "evt_ab14896b-0fb9-4861-b079-699e476a5fe6",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.checkpointed",
+    "timestamp": "2026-12-19T13:30:48.303Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "checkpointId": "workflow_checkpoint_a3de0e92-d61f-4a58-9afe-ea5ad6087eac",
+      "phase": "after_superstep",
+      "superstep": 2,
+      "completedNodeIds": ["start", "survey", "plan"],
+      "scheduledNodeIds": ["start", "survey", "plan"],
+      "matchedEdgeIds": ["start-survey", "survey-plan", "plan-edit"],
+      "nextNodeIds": ["edit"],
+      "loops": {
+        "verify-edit-loop": { "pass": 1, "maxPasses": 3, "status": "pending" },
+        "gate-edit-loop": { "pass": 1, "maxPasses": 3, "status": "pending" }
+      }
+    }
+  },
+  {
+    "id": "evt_38c611f9-52be-490a-b128-00a99d5cdf5f",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.started",
+    "timestamp": "2026-12-19T13:30:48.304Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "edit",
+      "kind": "tool",
+      "superstep": 3,
+      "maxAttempts": 1,
+      "loopPasses": [
+        { "edgeId": "gate-edit-loop", "pass": 1, "maxPasses": 3 },
+        { "edgeId": "verify-edit-loop", "pass": 1, "maxPasses": 3 }
+      ]
+    }
+  },
+  {
+    "id": "evt_2ce27ef6-f927-4d24-bf64-2c451caababe",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.started",
+    "timestamp": "2026-12-19T13:30:48.305Z",
+    "data": {
+      "name": "edit",
+      "callId": "tool_call_d1318ce8-a51b-4db5-90e6-c0e78dcaf31e",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "edit"
+    }
+  },
+  {
+    "id": "evt_bb278323-3ff3-4421-9938-75b001d45417",
+    "traceId": "trace_869a9cc8-652e-4e86-99d8-7f01cc484ca4",
+    "runId": "subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8",
+    "kind": "agent.task.delegated",
+    "timestamp": "2026-12-19T13:30:48.322Z",
+    "data": {
+      "task": {
+        "id": "task_subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8",
+        "from": { "id": "system:subagent-parent", "kind": "system", "name": "Subagent parent" },
+        "to": { "id": "subagent:tirion", "kind": "subagent", "name": "tirion" },
+        "objective": "tirion, run by Geranos",
+        "status": "accepted",
+        "sandbox": { "mode": "local" },
+        "budget": { "maxDurationMs": 1800000 },
+        "expectedEvidence": ["stdoutPreview", "stderrPreview", "exitCode", "sandboxMode"],
+        "createdAt": "2026-12-19T13:30:48.321Z",
+        "updatedAt": "2026-12-19T13:30:48.321Z",
+        "metadata": {
+          "subagentRunId": "subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8",
+          "profileId": "tirion",
+          "runtime": "shell"
+        }
+      }
+    }
+  },
+  {
+    "id": "evt_dab9d30e-5f09-443a-aa75-596da2b7409f",
+    "traceId": "trace_869a9cc8-652e-4e86-99d8-7f01cc484ca4",
+    "runId": "subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8",
+    "kind": "subagent.started",
+    "timestamp": "2026-12-19T13:30:48.323Z",
+    "data": {
+      "subagentRunId": "subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8",
+      "profileId": "tirion",
+      "profileName": "tirion",
+      "runtime": "shell",
+      "program": "bash",
+      "argCount": 27,
+      "timeoutMs": 1800000,
+      "sandboxMode": "local",
+      "taskPreview": "tirion, run by Geranos",
+      "metadata": {
+        "subagentSupervisorId": "geranos-worker",
+        "subagentSessionId": "subagent_session_637b2af7-c04a-4127-a5c2-2c26e9ddb2c9",
+        "subagentDepth": 1,
+        "subagentRoot": ""
+      }
+    }
+  },
+  {
+    "id": "evt_fd6d1785-fdee-41ff-bf15-48115fcb4469",
+    "traceId": "trace_869a9cc8-652e-4e86-99d8-7f01cc484ca4",
+    "runId": "subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8",
+    "kind": "subagent.finished",
+    "timestamp": "2026-12-19T13:31:16.516Z",
+    "data": {
+      "id": "subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8",
+      "profileId": "tirion",
+      "runtime": "shell",
+      "status": "succeeded",
+      "program": "bash",
+      "argCount": 27,
+      "durationMs": 28194,
+      "exitCode": 0,
+      "timedOut": false,
+      "cancelled": false,
+      "timeoutMs": 1800000,
+      "summary": "Subagent tirion succeeded after 28194ms.",
+      "evidence": {
+        "program": "bash",
+        "argCount": 27,
+        "sandboxMode": "local",
+        "taskPreview": "tirion, run by Geranos",
+        "stdoutPreview": "{\"schema_version\":1,\"session_id\":\"sess_9b2607f183b248fc\",\"outcome\":{\"status\":\"completed\"},\"exit_code\":0,\"exit_classification\":\"success\",\"turn_ids\":[\"turn-1\"],\"final_text\":\"I made the four pin moves exactly as listed. I ran no install, build or test commands, as instructed. No SonarQube tools were available here, so I made no SonarQube check. The two SonarQube files are untouched.\\n\\nPins moved:\\n- `.nvmrc`: 18 → 24\\n- `examples/react-native-todo/.node-version`: 18 → 24\\n- `package.json` engines: `>=18` → `>=24`\\n- `examples/nextjs-todo/package.json` `@types/node`: `18.7.18` → `24`\\n\\nOther files:\\n- `.babelrc.js`: the Babel test target was `node: 18`, so I set it to `24`.\\n- `CONTRIBUTING.md`: the setup text said \\\"Node >= 18\\\", so I changed it to \\\"Node >= 24\\\".\\n\\n`.github/actions/setup-node/action.yml` still has `node-version: 22.x`. I left it because it isn't one of the listed pin lines and changes under `.github/` are restricted. It already has a `node-version` input, so nothing is missing there. CI will run Node 22 until someone changes that line, which now conflicts with the `>=24` engines field.\",\"stop_reason\":\"end_turn\",\"tools\":{\"calls\":10,\"successes\":10,\"errors\":0,\"denials\":0},\"permissions\":{\"mode\":\"[masked]\",\"auto_approved\":0,\"denied\":0},\"usage\":{\"pricing_status\":[{\"provider\":\"claude_code\",\"provider_profile\":\"claude_code\",\"model\":\"claude-sonnet-5-5\",\"pricing\":{\"origin\":\"models_dev_reference\",\"estimate_only\":true,\"accounting_unavailable\":false},\"reference_input_usd_micros_per_mtok\":2000000,\"reference_output_usd_micros_per_mtok\":10000000,\"usd_origin\":\"local_estimate\",\"service_tier\":\"default\",\"accounting_available\":true,\"pin_rate_config_path\":[\"base_model_facts\",\"claude_code:claude-sonnet-5-5\"]}],\"turn\":{\"input_tokens\":147167,\"output_tokens\":1669,\"reasoning_output_tokens\":181,\"cached_input_tokens\":131262,\"cache_write_input_tokens\":15889,\"cache_write_1h_input_tokens\":15889,\"estimated_usd_micros\":93402,\"subscription_covered_usd_micros\":93402,\"usd_origin\":\"local_estimate\",\"pricing\":[{\"origin\":\"models_dev_reference\",\"estimate_only\":true,\"accounting_unavailable\":false}],\"applied_pricing\":[{\"provider\":\"anthropic\",\"model\":\"claude-sonnet-5-5\",\"metadata\":{\"reference_source\":{\"store\":\"disk_cache\",\"url\":\"https://models.dev/api.json\",\"captured_at\":1797611706},\"provider_fetched_at\":1797611718,\"rates\":{\"input\":2000000,\"output\":10000000,\"cache_read\":100000,\"cache_write\":2500000,\"cache_write_1h\":4000000,\"context_overflow\":[]},\"field_sources\":{\"cache_read\":\"models_dev\",\"cache_write\":\"models_dev\",\"cache_write_1h\":\"models_dev\",\"context_overflow\":\"bundled\",\"input\":\"models_dev\",\"output\":\"models_dev\"},\"source_models\":{\"provider\":{\"provider\":\"claude_code\",\"model\":\"claude-sonnet-5-5\"},\"models_dev\":{\"provider\":\"anthropic\",\"model\":\"claude-sonnet-5-5\"},\"bundled\":{\"provider\":\"anthropic\",\"model\":\"claude-sonnet-5-5\"}},\"legacy_replacement\":false,\"adjustments\":[\"Anthropic reference cache multipliers\"],\"accounting_unavailable\":false,\"estimate_only\":true}}],\"priced_provider_calls\":7,\"provider_request_attempts\":7,\"provider_tool_items_raw\":8,\"provider_tool_calls_effective\":8,\"provider_requests\":[{\"process_scope_id\":\"41d20d1e58f1e0ffdc7d8174a2410ef4\",\"sequence\":1,\"logical_request_sequence\":1,\"attempt\":1,\"lane\":\"task\",\"requested_provider\":\"claude_code\",\"provider_profile\":\"claude_code\",\"requested_model\":\"claude-sonnet-5-5\",\"wire_protocol\":\"open_ai_chat_completions\",\"reasoning_effort\":\"high\",\"requested_service_tier\":\"standard\",\"served_model\":\"claude-sonnet-5-5\",\"dispatch_evidence\":\"transport_dispatch\",\"response_accepted\":true,\"settlement\":\"settled\",\"usage_authority\":\"provider_reported\",\"input_tokens\":21782,\"cached_input_tokens\":10830,\"cache_write_input_tokens\":10950,\"cache_write_1h_input_tokens\":10950,\"output_tokens\":318,\"reasoning_output_tokens\":0,\"estimated_input_tokens\":18732,\"gate_input_tokens\":11313,\"raw_context_window_tokens\":1000000,\"effective_input_window_tokens\":938000,\"context_limit_source\":\"provider live\",\"context_limit_confidence\":\"exact\",\"reques...",
+        "stderrPreview": "[masked]: session sess_9b2607f183b248fc\ntool: repo_map\ntool: callee_trace · scripts\ntool: read_slice\ntool: grep · node-version|setup-node|node:\\s*\\d|FROM node|nodejs|\"node\"|engines\ntool: apply_patch · .nvmrc\ntool: read_slice · .babelrc.js\ntool: grep · node\ntool: apply_patch · .babelrc.js\ntool: grep · [Nn]ode(\\.js)? ?(v|version)? ?(>=? ?)?(1[0-9]|2[0-9])\\b\ntool: apply_patch · CONTRIBUTING.md\n[masked]: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session\n[masked]: completed in 27s · 10 tool calls · 6 files · claude-sonnet-5-5 · 151,632 input and 1,673 output tokens · $0.10 · session sess_9b2607f183b248fc\n",
+        "stdoutBytes": 23213,
+        "stderrBytes": 645
+      }
+    }
+  },
+  {
+    "id": "evt_f1817533-f858-4358-ab70-43c1cb41d81b",
+    "traceId": "trace_869a9cc8-652e-4e86-99d8-7f01cc484ca4",
+    "runId": "subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8",
+    "kind": "agent.task.completed",
+    "timestamp": "2026-12-19T13:31:16.521Z",
+    "data": {
+      "task": {
+        "id": "task_subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8",
+        "from": { "id": "system:subagent-parent", "kind": "system", "name": "Subagent parent" },
+        "to": { "id": "subagent:tirion", "kind": "subagent", "name": "tirion" },
+        "objective": "tirion, run by Geranos",
+        "status": "succeeded",
+        "sandbox": { "mode": "local" },
+        "budget": { "maxDurationMs": 1800000 },
+        "expectedEvidence": ["stdoutPreview", "stderrPreview", "exitCode", "sandboxMode"],
+        "createdAt": "2026-12-19T13:30:48.321Z",
+        "updatedAt": "2026-12-19T13:31:16.515Z",
+        "metadata": {
+          "subagentRunId": "subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8",
+          "profileId": "tirion",
+          "runtime": "shell",
+          "subagentStatus": "succeeded",
+          "exitCode": 0,
+          "timedOut": false
+        }
+      }
+    }
+  },
+  {
+    "id": "evt_4e45fdb1-3667-4c86-86c0-450ca811affd",
+    "traceId": "trace_869a9cc8-652e-4e86-99d8-7f01cc484ca4",
+    "runId": "subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8",
+    "kind": "agent.commitment.updated",
+    "timestamp": "2026-12-19T13:31:16.522Z",
+    "data": {
+      "commitment": {
+        "id": "commitment_8841baf7-85ce-448d-aaff-ea90a8f393dc",
+        "taskId": "task_subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8",
+        "from": { "id": "subagent:tirion", "kind": "subagent", "name": "tirion" },
+        "to": { "id": "system:subagent-parent", "kind": "system", "name": "Subagent parent" },
+        "statement": "Subagent tirion succeeded after 28194ms.",
+        "status": "fulfilled",
+        "evidenceRefs": ["subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8"],
+        "createdAt": "2026-12-19T13:30:48.321Z",
+        "updatedAt": "2026-12-19T13:31:16.515Z",
+        "metadata": {
+          "subagentRunId": "subagent_09aeab9f-6f28-4938-b857-c4df4da3e9f8",
+          "profileId": "tirion",
+          "runtime": "shell"
+        }
+      }
+    }
+  },
+  {
+    "id": "evt_51f20464-bc9c-45eb-90cf-634e56d04b37",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.finished",
+    "timestamp": "2026-12-19T13:31:16.565Z",
+    "data": {
+      "durationMs": 28259,
+      "name": "edit",
+      "callId": "tool_call_d1318ce8-a51b-4db5-90e6-c0e78dcaf31e",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "edit",
+      "ok": true
+    }
+  },
+  {
+    "id": "evt_b7fcb55c-9dc0-49db-8900-8f38f69ba23e",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.finished",
+    "timestamp": "2026-12-19T13:31:16.566Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "edit",
+      "kind": "tool",
+      "superstep": 3,
+      "attempt": 1,
+      "toolName": "edit",
+      "toolCallId": "tool_call_d1318ce8-a51b-4db5-90e6-c0e78dcaf31e",
+      "toolOk": true,
+      "loopPasses": [
+        { "edgeId": "gate-edit-loop", "pass": 1, "maxPasses": 3 },
+        { "edgeId": "verify-edit-loop", "pass": 1, "maxPasses": 3 }
+      ]
+    }
+  },
+  {
+    "id": "evt_21779897-acd7-49a6-98ef-91dd3b2ea9d0",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.checkpointed",
+    "timestamp": "2026-12-19T13:31:16.567Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "checkpointId": "workflow_checkpoint_d9bfb8d8-6959-4c7e-a5df-5578687e6c11",
+      "phase": "after_superstep",
+      "superstep": 3,
+      "completedNodeIds": ["start", "survey", "plan", "edit"],
+      "scheduledNodeIds": ["start", "survey", "plan", "edit"],
+      "matchedEdgeIds": ["start-survey", "survey-plan", "plan-edit", "edit-verify"],
+      "nextNodeIds": ["verify"],
+      "loops": {
+        "verify-edit-loop": { "pass": 1, "maxPasses": 3, "status": "running" },
+        "gate-edit-loop": { "pass": 1, "maxPasses": 3, "status": "running" }
+      }
+    }
+  },
+  {
+    "id": "evt_706ff38c-471c-418d-96c4-f0d7f2a4ac13",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.started",
+    "timestamp": "2026-12-19T13:31:16.569Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "verify",
+      "kind": "tool",
+      "superstep": 4,
+      "maxAttempts": 1,
+      "loopPasses": [
+        { "edgeId": "gate-edit-loop", "pass": 1, "maxPasses": 3 },
+        { "edgeId": "verify-edit-loop", "pass": 1, "maxPasses": 3 }
+      ]
+    }
+  },
+  {
+    "id": "evt_f6dc9947-7f55-4e94-a005-9fdc244b534d",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.started",
+    "timestamp": "2026-12-19T13:31:16.570Z",
+    "data": {
+      "name": "verify",
+      "callId": "tool_call_3eafbc05-8cad-44c8-a861-52b2f62b8a37",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "verify"
+    }
+  },
+  {
+    "id": "evt_4a541ace-9145-4da7-b466-47c50eb6c60b",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.finished",
+    "timestamp": "2026-12-19T13:31:42.174Z",
+    "data": {
+      "durationMs": 25604,
+      "name": "verify",
+      "callId": "tool_call_3eafbc05-8cad-44c8-a861-52b2f62b8a37",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "verify",
+      "ok": true
+    }
+  },
+  {
+    "id": "evt_aa65401d-6db6-4e8a-9a97-83a5b2b07809",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.finished",
+    "timestamp": "2026-12-19T13:31:42.177Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "verify",
+      "kind": "tool",
+      "superstep": 4,
+      "attempt": 1,
+      "toolName": "verify",
+      "toolCallId": "tool_call_3eafbc05-8cad-44c8-a861-52b2f62b8a37",
+      "toolOk": true,
+      "loopPasses": [
+        { "edgeId": "gate-edit-loop", "pass": 1, "maxPasses": 3 },
+        { "edgeId": "verify-edit-loop", "pass": 1, "maxPasses": 3 }
+      ]
+    }
+  },
+  {
+    "id": "evt_f536f858-9991-4c62-9d03-0629c7deb032",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.checkpointed",
+    "timestamp": "2026-12-19T13:31:42.178Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "checkpointId": "workflow_checkpoint_2729ad08-2d10-462a-b13e-99514f0d2cbe",
+      "phase": "after_superstep",
+      "superstep": 4,
+      "completedNodeIds": ["start", "survey", "plan", "edit", "verify"],
+      "scheduledNodeIds": ["start", "survey", "plan", "edit", "verify"],
+      "matchedEdgeIds": [
+        "start-survey",
+        "survey-plan",
+        "plan-edit",
+        "edit-verify",
+        "verify-open-pr"
+      ],
+      "nextNodeIds": ["open-pr"],
+      "loops": {
+        "verify-edit-loop": {
+          "pass": 1,
+          "maxPasses": 3,
+          "status": "exited",
+          "exit": { "reason": "until_met", "pass": 1, "superstep": 4 }
+        },
+        "gate-edit-loop": { "pass": 1, "maxPasses": 3, "status": "running" }
+      }
+    }
+  },
+  {
+    "id": "evt_d7f1d118-4029-4e36-b65d-d04f4cfed429",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.started",
+    "timestamp": "2026-12-19T13:31:42.181Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "open-pr",
+      "kind": "tool",
+      "superstep": 5,
+      "maxAttempts": 3,
+      "loopPasses": [{ "edgeId": "gate-edit-loop", "pass": 1, "maxPasses": 3 }]
+    }
+  },
+  {
+    "id": "evt_5e819891-f03c-45b2-a791-3cc4a7d82405",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.started",
+    "timestamp": "2026-12-19T13:31:42.182Z",
+    "data": {
+      "name": "open-pr",
+      "callId": "tool_call_9d702aaf-906c-467e-b107-1c4b86fb7f46",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "open-pr"
+    }
+  },
+  {
+    "id": "evt_338240ba-ad67-42cb-80e6-e6f33492e09f",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.finished",
+    "timestamp": "2026-12-19T13:31:52.030Z",
+    "data": {
+      "durationMs": 9847,
+      "name": "open-pr",
+      "callId": "tool_call_9d702aaf-906c-467e-b107-1c4b86fb7f46",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "open-pr",
+      "ok": true
+    }
+  },
+  {
+    "id": "evt_b9c84c8e-619f-484e-8a0b-5a5a4cf357ab",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.finished",
+    "timestamp": "2026-12-19T13:31:52.034Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "open-pr",
+      "kind": "tool",
+      "superstep": 5,
+      "attempt": 1,
+      "toolName": "open-pr",
+      "toolCallId": "tool_call_9d702aaf-906c-467e-b107-1c4b86fb7f46",
+      "toolOk": true,
+      "loopPasses": [{ "edgeId": "gate-edit-loop", "pass": 1, "maxPasses": 3 }]
+    }
+  },
+  {
+    "id": "evt_d5f2e871-747b-4ff8-8bdc-6d65589d1837",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.checkpointed",
+    "timestamp": "2026-12-19T13:31:52.036Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "checkpointId": "workflow_checkpoint_e1d1d016-5402-4801-b721-032eb74811a4",
+      "phase": "after_superstep",
+      "superstep": 5,
+      "completedNodeIds": ["start", "survey", "plan", "edit", "verify", "open-pr"],
+      "scheduledNodeIds": ["start", "survey", "plan", "edit", "verify", "open-pr"],
+      "matchedEdgeIds": [
+        "start-survey",
+        "survey-plan",
+        "plan-edit",
+        "edit-verify",
+        "verify-open-pr",
+        "open-pr-gate"
+      ],
+      "nextNodeIds": ["gate"],
+      "loops": {
+        "verify-edit-loop": {
+          "pass": 1,
+          "maxPasses": 3,
+          "status": "exited",
+          "exit": { "reason": "until_met", "pass": 1, "superstep": 4 }
+        },
+        "gate-edit-loop": { "pass": 1, "maxPasses": 3, "status": "running" }
+      }
+    }
+  },
+  {
+    "id": "evt_194aa94e-fcc5-4cdc-be2c-6833e4a8023e",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.started",
+    "timestamp": "2026-12-19T13:31:52.041Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "gate",
+      "kind": "tool",
+      "superstep": 6,
+      "maxAttempts": 3,
+      "loopPasses": [{ "edgeId": "gate-edit-loop", "pass": 1, "maxPasses": 3 }]
+    }
+  },
+  {
+    "id": "evt_92584c53-a4b6-4984-ab36-521a63f3b554",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.started",
+    "timestamp": "2026-12-19T13:31:52.045Z",
+    "data": {
+      "name": "gate",
+      "callId": "tool_call_e4ab1d9c-7219-4354-8746-bc7e4c1a17cc",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "gate"
+    }
+  },
+  {
+    "id": "evt_733002fa-bada-4011-a3fd-848547de22c5",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.finished",
+    "timestamp": "2026-12-19T13:33:31.880Z",
+    "data": {
+      "durationMs": 99828,
+      "name": "gate",
+      "callId": "tool_call_e4ab1d9c-7219-4354-8746-bc7e4c1a17cc",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "gate",
+      "ok": true
+    }
+  },
+  {
+    "id": "evt_968e8fd6-d9a1-483e-8e7f-9af1ee495492",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.finished",
+    "timestamp": "2026-12-19T13:33:31.885Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "gate",
+      "kind": "tool",
+      "superstep": 6,
+      "attempt": 1,
+      "toolName": "gate",
+      "toolCallId": "tool_call_e4ab1d9c-7219-4354-8746-bc7e4c1a17cc",
+      "toolOk": true,
+      "loopPasses": [{ "edgeId": "gate-edit-loop", "pass": 1, "maxPasses": 3 }]
+    }
+  },
+  {
+    "id": "evt_35d6ab97-993f-409e-b128-d9cb6114111e",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.checkpointed",
+    "timestamp": "2026-12-19T13:33:31.887Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "checkpointId": "workflow_checkpoint_b3adb62b-e92e-495b-8964-35edcefff788",
+      "phase": "after_superstep",
+      "superstep": 6,
+      "completedNodeIds": ["start", "survey", "plan", "edit", "verify", "open-pr", "gate"],
+      "scheduledNodeIds": ["start", "survey", "plan", "edit", "verify", "open-pr", "gate"],
+      "matchedEdgeIds": [
+        "start-survey",
+        "survey-plan",
+        "plan-edit",
+        "edit-verify",
+        "verify-open-pr",
+        "open-pr-gate",
+        "gate-merge"
+      ],
+      "nextNodeIds": ["merge"],
+      "loops": {
+        "verify-edit-loop": {
+          "pass": 1,
+          "maxPasses": 3,
+          "status": "exited",
+          "exit": { "reason": "until_met", "pass": 1, "superstep": 4 }
+        },
+        "gate-edit-loop": {
+          "pass": 1,
+          "maxPasses": 3,
+          "status": "exited",
+          "exit": { "reason": "until_met", "pass": 1, "superstep": 6 }
+        }
+      }
+    }
+  },
+  {
+    "id": "evt_4cb530ac-cd44-4491-be11-dc8d2ba6a4a5",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.started",
+    "timestamp": "2026-12-19T13:33:31.891Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "merge",
+      "kind": "tool",
+      "superstep": 7,
+      "maxAttempts": 1
+    }
+  },
+  {
+    "id": "evt_b5b7c7fd-b14d-4281-bbda-f22204d14abf",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.started",
+    "timestamp": "2026-12-19T13:33:31.893Z",
+    "data": {
+      "name": "merge",
+      "callId": "tool_call_ff22921f-376f-40ec-99d2-b0d1c87a7a10",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "merge"
+    }
+  },
+  {
+    "id": "evt_433e3bc3-5b8c-49ef-a8df-fbeeef7e63ea",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.finished",
+    "timestamp": "2026-12-19T13:33:35.901Z",
+    "data": {
+      "durationMs": 4006,
+      "name": "merge",
+      "callId": "tool_call_ff22921f-376f-40ec-99d2-b0d1c87a7a10",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "merge",
+      "ok": true
+    }
+  },
+  {
+    "id": "evt_72e5ee30-213b-4cbb-95fd-6ad33d23f368",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.finished",
+    "timestamp": "2026-12-19T13:33:35.905Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "merge",
+      "kind": "tool",
+      "superstep": 7,
+      "attempt": 1,
+      "toolName": "merge",
+      "toolCallId": "tool_call_ff22921f-376f-40ec-99d2-b0d1c87a7a10",
+      "toolOk": true
+    }
+  },
+  {
+    "id": "evt_62a09c1e-fba9-4528-b486-476e97ecc665",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.checkpointed",
+    "timestamp": "2026-12-19T13:33:35.907Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "checkpointId": "workflow_checkpoint_4a2cf997-84ba-42bc-aa94-7745042df7d4",
+      "phase": "after_superstep",
+      "superstep": 7,
+      "completedNodeIds": ["start", "survey", "plan", "edit", "verify", "open-pr", "gate", "merge"],
+      "scheduledNodeIds": ["start", "survey", "plan", "edit", "verify", "open-pr", "gate", "merge"],
+      "matchedEdgeIds": [
+        "start-survey",
+        "survey-plan",
+        "plan-edit",
+        "edit-verify",
+        "verify-open-pr",
+        "open-pr-gate",
+        "gate-merge",
+        "merge-report"
+      ],
+      "nextNodeIds": ["report"],
+      "loops": {
+        "verify-edit-loop": {
+          "pass": 1,
+          "maxPasses": 3,
+          "status": "exited",
+          "exit": { "reason": "until_met", "pass": 1, "superstep": 4 }
+        },
+        "gate-edit-loop": {
+          "pass": 1,
+          "maxPasses": 3,
+          "status": "exited",
+          "exit": { "reason": "until_met", "pass": 1, "superstep": 6 }
+        }
+      }
+    }
+  },
+  {
+    "id": "evt_e3a14032-da95-436b-b52b-aa88aceb3039",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.started",
+    "timestamp": "2026-12-19T13:33:35.911Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "report",
+      "kind": "tool",
+      "superstep": 8,
+      "maxAttempts": 1
+    }
+  },
+  {
+    "id": "evt_cee51319-2a7d-47d5-98a8-7ba336f4776c",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.started",
+    "timestamp": "2026-12-19T13:33:35.913Z",
+    "data": {
+      "name": "report",
+      "callId": "tool_call_8c4b46e0-395f-4946-a274-71fd17ad0965",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "report"
+    }
+  },
+  {
+    "id": "evt_c31a50d1-edcb-43a4-99e1-144f9cacaebd",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "tool.finished",
+    "timestamp": "2026-12-19T13:33:35.915Z",
+    "data": {
+      "durationMs": 0,
+      "name": "report",
+      "callId": "tool_call_8c4b46e0-395f-4946-a274-71fd17ad0965",
+      "workflowRunId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+      "nodeId": "report",
+      "ok": true
+    }
+  },
+  {
+    "id": "evt_bcdbac05-3b78-4311-8131-4c1a2fc4b351",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.step.finished",
+    "timestamp": "2026-12-19T13:33:35.916Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "nodeId": "report",
+      "kind": "tool",
+      "superstep": 8,
+      "attempt": 1,
+      "toolName": "report",
+      "toolCallId": "tool_call_8c4b46e0-395f-4946-a274-71fd17ad0965",
+      "toolOk": true
+    }
+  },
+  {
+    "id": "evt_de682028-f75b-4c69-9310-730596fa8e84",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.checkpointed",
+    "timestamp": "2026-12-19T13:33:35.918Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "checkpointId": "workflow_checkpoint_da52fcb3-e63b-4034-adaf-84746099e3a7",
+      "phase": "after_superstep",
+      "superstep": 8,
+      "completedNodeIds": [
+        "start",
+        "survey",
+        "plan",
+        "edit",
+        "verify",
+        "open-pr",
+        "gate",
+        "merge",
+        "report"
+      ],
+      "scheduledNodeIds": [
+        "start",
+        "survey",
+        "plan",
+        "edit",
+        "verify",
+        "open-pr",
+        "gate",
+        "merge",
+        "report"
+      ],
+      "matchedEdgeIds": [
+        "start-survey",
+        "survey-plan",
+        "plan-edit",
+        "edit-verify",
+        "verify-open-pr",
+        "open-pr-gate",
+        "gate-merge",
+        "merge-report"
+      ],
+      "nextNodeIds": [],
+      "loops": {
+        "verify-edit-loop": {
+          "pass": 1,
+          "maxPasses": 3,
+          "status": "exited",
+          "exit": { "reason": "until_met", "pass": 1, "superstep": 4 }
+        },
+        "gate-edit-loop": {
+          "pass": 1,
+          "maxPasses": 3,
+          "status": "exited",
+          "exit": { "reason": "until_met", "pass": 1, "superstep": 6 }
+        }
+      }
+    }
+  },
+  {
+    "id": "evt_e31873ee-a5c8-47d4-a42b-1e5af8609be7",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.checkpointed",
+    "timestamp": "2026-12-19T13:33:35.920Z",
+    "data": {
+      "workflowId": "geranos-crew",
+      "checkpointId": "workflow_checkpoint_adccee44-77d6-47f1-b77e-e8045ec3f6c5",
+      "phase": "finished",
+      "superstep": 8,
+      "completedNodeIds": [
+        "start",
+        "survey",
+        "plan",
+        "edit",
+        "verify",
+        "open-pr",
+        "gate",
+        "merge",
+        "report"
+      ],
+      "scheduledNodeIds": [
+        "start",
+        "survey",
+        "plan",
+        "edit",
+        "verify",
+        "open-pr",
+        "gate",
+        "merge",
+        "report"
+      ],
+      "matchedEdgeIds": [
+        "start-survey",
+        "survey-plan",
+        "plan-edit",
+        "edit-verify",
+        "verify-open-pr",
+        "open-pr-gate",
+        "gate-merge",
+        "merge-report"
+      ],
+      "nextNodeIds": [],
+      "loops": {
+        "verify-edit-loop": {
+          "pass": 1,
+          "maxPasses": 3,
+          "status": "exited",
+          "exit": { "reason": "until_met", "pass": 1, "superstep": 4 }
+        },
+        "gate-edit-loop": {
+          "pass": 1,
+          "maxPasses": 3,
+          "status": "exited",
+          "exit": { "reason": "until_met", "pass": 1, "superstep": 6 }
+        }
+      }
+    }
+  },
+  {
+    "id": "evt_84199b19-4c2f-4c37-8dc7-fb532b3f43fb",
+    "traceId": "trace_ea85adc9-a89c-4aa8-a061-82351384848b",
+    "runId": "workflow_run_b891f130-9b74-443c-a8a9-98b5870d84a8",
+    "kind": "workflow.finished",
+    "timestamp": "2026-12-19T13:33:35.925Z",
+    "data": { "workflowId": "geranos-crew", "status": "succeeded", "steps": 9 }
+  }
+]
