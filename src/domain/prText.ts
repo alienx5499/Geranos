@@ -19,6 +19,18 @@ const PROVIDERS: Readonly<Record<string, string>> = { claude_code: "Claude" };
 export const crewLine = (b: { profile: string; model: string }) =>
   `Built by Tirion with ${PROVIDERS[b.profile] ?? b.profile} (${b.model}), run by Omega.`;
 
+const ruleId = (rule: string) => rule.split(":").at(-1) ?? rule;
+
+/** The first push moves the pins; a fix pass says what it fixes and cites each Sonar rule once. */
+export function commitSubject(target: number, fixing?: GateDecision | null): string {
+  if (!fixing) return `chore: move to node ${target}`;
+  const [first] = fixing.trail.introduced;
+  if (!first) return "fix: clear the failed quality gate conditions";
+  const rules = [...new Set(fixing.trail.introduced.map((i) => ruleId(i.rule)))];
+  const what = first.message.replace(/\.$/, "");
+  return `fix: ${what.charAt(0).toLowerCase()}${what.slice(1)} (${rules.join(", ")})`;
+}
+
 /** Gate verdict plus the issues fixed, introduced and unchanged, cited by SonarQube issue key. */
 export function trailSection(d: GateDecision): string {
   const { fixed, introduced, unchanged } = d.trail;

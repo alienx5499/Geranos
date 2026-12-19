@@ -107,6 +107,15 @@ describe("runCrew", () => {
     expect(c.reports[0]).toMatchObject({ outcome: "merged", attempts: 2 });
   });
 
+  test("the fix-pass push carries the red gate it answers; the first push carries none", async () => {
+    const c = crew({ files: { [A]: DEAD_DOCKERFILE }, gateFails: { [A]: 1 } });
+    await runCrew(c.deps, night([A]));
+    expect(c.opened.map((o) => o.fixing?.trail.introduced.map((i) => i.key))).toEqual([
+      undefined,
+      ["AX-1"],
+    ]);
+  });
+
   test("gate hand-backs stop after 2 fix passes and nothing merges", async () => {
     const c = crew({ files: { [A]: DEAD_DOCKERFILE }, gateFails: { [A]: 9 } });
     await runCrew(c.deps, night([A]));

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { crewLine, prBody, prTitle, trailSection } from "../../src/domain/prText";
+import { commitSubject, crewLine, prBody, prTitle, trailSection } from "../../src/domain/prText";
 import { gateDecision, type SonarIssue } from "../../src/domain/sonar";
 import { craneFooter } from "../../src/domain/splash";
 
@@ -114,6 +114,38 @@ describe("other files in the PR body", () => {
   test("no section when the Worker kept to the plan", () => {
     expect(prBody({ target: 24, edits: [], otherFiles: [] }, null)).not.toContain("Other files");
   });
+});
+
+describe("commit subjects", () => {
+  const red = (introduced: SonarIssue[], conditions = 0) =>
+    gateDecision(
+      {
+        status: "ERROR",
+        conditions: Array.from({ length: conditions }, () => ({
+          metric: "new_bugs",
+          status: "ERROR",
+          actual: "1",
+          threshold: "0",
+        })),
+      },
+      { fixed: [], introduced, unchanged: [] },
+    );
+  const pinIssue = (key: string, rule = "githubactions:S7637"): SonarIssue => ({
+    ...issue(key),
+    rule,
+    message: "Use full commit SHA hash for this dependency.",
+  });
+
+  test("the first push moves the pins", () =>
+    expect(commitSubject(24)).toBe("chore: move to node 24"));
+
+  test("a fix pass names what it fixes and every Sonar rule, once each", () =>
+    expect(
+      commitSubject(24, red([pinIssue("A"), pinIssue("B"), pinIssue("C", "typescript:S1854")])),
+    ).toBe("fix: use full commit SHA hash for this dependency (S7637, S1854)"));
+
+  test("a fix pass for failed conditions only says so", () =>
+    expect(commitSubject(24, red([], 1))).toBe("fix: clear the failed quality gate conditions"));
 });
 
 describe("crew line", () => {

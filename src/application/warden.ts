@@ -1,5 +1,5 @@
 import { prLabels } from "../domain/prLabels";
-import { prBody, prTitle, trailSection } from "../domain/prText";
+import { commitSubject, prBody, prTitle, trailSection } from "../domain/prText";
 import { gateDecision, namedKeys, notAnalysed, prTrail } from "../domain/sonar";
 import type { CodeHost, PullRequestAnalysis, Sonar, Warden } from "./ports";
 
@@ -62,7 +62,7 @@ export function warden({ host, sonar, base, projectKeyFor, wait, crew }: WardenD
         repo: change.repo,
         fork,
         branch,
-        message: `chore: move to node ${change.target}`,
+        message: commitSubject(change.target, change.fixing),
       });
       const body = prBody({ ...change, crew }, null);
       const { pr } = await host.openPr({ fork, branch, base, title: prTitle(change.target), body });

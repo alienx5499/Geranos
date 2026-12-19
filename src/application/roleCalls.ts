@@ -93,7 +93,9 @@ export function roleCalls(
     verify: () => deps.verifier.verify(job),
     "open-pr": () => {
       const { edits, setup } = must(state.plan, "plan");
-      return deps.warden.openPr({ ...job, edits, setup, otherFiles: state.edit?.otherFiles ?? [] });
+      // state.gate is set only once a gate has run, so here it is the red gate this pass answers
+      const otherFiles = state.edit?.otherFiles ?? [];
+      return deps.warden.openPr({ ...job, edits, setup, otherFiles, fixing: state.gate });
     },
     gate: () =>
       deps.warden.gate({ ...job, ...must(state["open-pr"], "open-pr"), earlier: state.gate }),

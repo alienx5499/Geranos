@@ -190,6 +190,13 @@ describe("warden", () => {
     expect(f.slept).toEqual([]);
   });
 
+  test("a fix pass commits under a subject that names the Sonar rule it answers", async () => {
+    const f = fakes(["ERROR"]);
+    const red = await f.w.gate({ ...job, pr: PR });
+    await f.w.openPr({ ...job, edits: [], setup: [], fixing: red });
+    expect(f.log).toContain("push night/api geranos/node-24 fix: m (r)");
+  });
+
   test("the PR body names the crew", async () => {
     const crew = "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.";
     const f = fakes([], { crew });

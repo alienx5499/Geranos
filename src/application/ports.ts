@@ -69,8 +69,14 @@ export interface Verifier {
 
 /** Opens the PR, reads the quality gate and is the only role that merges. */
 export interface Warden {
+  /** `fixing`: the failed gate this push answers, on a fix pass */
   openPr(
-    change: Job & { edits: SurveyedPin[]; setup: string[]; otherFiles?: OtherFile[] },
+    change: Job & {
+      edits: SurveyedPin[];
+      setup: string[];
+      otherFiles?: OtherFile[];
+      fixing?: GateDecision | null;
+    },
   ): Promise<PullRequest>;
   /** `earlier`: the last gate on this PR, so issues it named and that are gone now count as fixed */
   gate(job: Job & PullRequest & { earlier?: GateDecision | null }): Promise<GateDecision>;
