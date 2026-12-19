@@ -70,6 +70,10 @@ export function untrustedLines(r: RepoReport): string[] {
     say(
       `Tirion was allowed ${plural(r.asks.length, "request")} with nobody there to approve: ${r.asks.join("; ")}`,
     );
+  if (r.newPackages.length)
+    say(
+      `the install added ${plural(r.newPackages.length, "package")} the old lockfile did not have; review them: ${r.newPackages.join(", ")}`,
+    );
   if (r.merge && !r.merge.merged) say(`not merged: ${r.merge.reason ?? "no reason recorded"}`);
   return lines;
 }

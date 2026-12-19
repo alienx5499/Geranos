@@ -120,4 +120,22 @@ describe("report flags", () => {
       "Other files the Worker changed",
     );
   });
+  test("packages the install added that the old lockfile lacked are flagged for review, not failed", () => {
+    const r = buildMorningReport(
+      night({
+        entries: [
+          api.done("verify", { passed: false, failing: ["x"], newPackages: ["evil-pkg"] }),
+          api.done("verify", { passed: true, failing: [], newPackages: ["evil-pkg", "@s/new"] }, 2),
+        ],
+      }),
+    );
+    expect(r.repos[0]?.newPackages).toEqual(["@s/new", "evil-pkg"]);
+    expect(r.untrusted).toContain(
+      "acme/api: the install added 2 packages the old lockfile did not have; review them: @s/new, evil-pkg",
+    );
+    const none = buildMorningReport(
+      night({ entries: [api.done("verify", { passed: true, failing: [] })] }),
+    );
+    expect(none.repos[0]?.newPackages).toEqual([]);
+  });
 });

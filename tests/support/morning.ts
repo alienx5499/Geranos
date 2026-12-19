@@ -113,6 +113,7 @@ export const REPORT: MorningReport = {
       failure: null,
       vortex: [],
       asks: [],
+      newPackages: [],
       otherFiles: [],
     },
     {
@@ -151,6 +152,7 @@ export const REPORT: MorningReport = {
       failure: null,
       vortex: [],
       asks: [],
+      newPackages: [],
       otherFiles: [],
     },
   ],

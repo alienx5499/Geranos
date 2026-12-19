@@ -30,6 +30,7 @@ const empty: MorningReport = {
       failure: null,
       vortex: [],
       asks: [],
+      newPackages: [],
       otherFiles: [],
     },
   ],

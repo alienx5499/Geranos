@@ -75,6 +75,8 @@ export interface RepoReport {
   asks: string[];
   /** files the Worker changed outside the plan, as its last pass saw the worktree */
   otherFiles: OtherFile[];
+  /** packages a verify install added that the lockfile before it lacked, over every pass */
+  newPackages: string[];
 }
 
 export interface MorningReport {
@@ -186,6 +188,7 @@ function repoReport(repo: string, entries: readonly LedgerEntry[], given?: JobOu
       c.vortex ? [{ attempt, check: c.vortex as VortexCheck }] : [],
     ),
     asks: edits.flatMap(({ c }) => texts(c.asks)),
+    newPackages: [...new Set(of("verify").flatMap(({ c }) => texts(c.newPackages)))].sort(),
     otherFiles: (edits.at(-1)?.c.otherFiles as OtherFile[] | undefined) ?? [],
   };
 }
