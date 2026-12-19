@@ -35,7 +35,15 @@ describe("sonarSetup", () => {
     expect(workflow).toContain("branches: [main]");
     expect(workflow).toContain("pull_request:");
     expect(workflow).toContain("fetch-depth: 0");
-    expect(workflow).toContain("uses: SonarSource/sonarqube-scan-action@v8.5.1");
+    // SonarQube rule S7637: third-party actions pinned to a full commit SHA
+    expect(workflow).toContain(
+      "uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1",
+    );
+    expect(workflow).toContain(
+      "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
+    );
+    for (const line of (workflow ?? "").split("\n").filter((l) => l.includes("uses:")))
+      expect(line).toMatch(/@[0-9a-f]{40} /);
     expect(workflow).toContain("SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}");
     expect(properties).toBe(
       "sonar.organization=night\nsonar.projectKey=night_api\n# the scan job fails when the quality gate fails, so the PR check turns red\nsonar.qualitygate.wait=true\n",
