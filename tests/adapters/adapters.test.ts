@@ -7,6 +7,16 @@ import { fsRepoFiles } from "../../src/adapters/fsRepoFiles";
 import { fixture } from "../support/cycles";
 
 describe("endoflife adapter", () => {
+  test("the request carries a timeout, so a hung server cannot hold the night", async () => {
+    let signal: AbortSignal | null | undefined;
+    const f = (async (_: string, init?: RequestInit) => {
+      signal = init?.signal;
+      return new Response("[]");
+    }) as unknown as typeof fetch;
+    await endoflifeCycles(f).fetch();
+    expect(signal).toBeInstanceOf(AbortSignal);
+  });
+
   test("maps the saved response", () => {
     const c = toNodeCycles(JSON.parse(fixture("nodejs-cycles.json")));
     expect(c.find((x) => x.cycle === 20)).toEqual({

@@ -84,6 +84,16 @@ describe("parseGate", () => {
 });
 
 describe("sonarCloud", () => {
+  test("every request carries a timeout, so a hung server cannot hold the night", async () => {
+    const signals: (AbortSignal | null | undefined)[] = [];
+    const f = (async (_: string, init?: RequestInit) => {
+      signals.push(init?.signal);
+      return json({ projectStatus: { status: "OK", conditions: [] } });
+    }) as unknown as typeof fetch;
+    await client(f).gate("acme/api", { branch: "main" });
+    expect(signals).toEqual([expect.any(AbortSignal)]);
+  });
+
   test("issues: bearer token, project, branch, unresolved, and every page", async () => {
     const pages = [await fixture("issues-page1.json"), await fixture("issues-page2.json")];
     const { f, calls } = fakeFetch((url) => json(pages[Number(url.searchParams.get("p")) - 1]));

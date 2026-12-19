@@ -1,6 +1,7 @@
 import type { PullRequestAnalysis, Sonar, SonarRef } from "../application/ports";
 import type { GateCondition, GateStatus, QualityGate, SonarIssue } from "../domain/sonar";
 import { projectKey } from "../domain/sonarSetup";
+import { FETCH_TIMEOUT_MS } from "./http";
 
 export type SonarError =
   | { kind: "unauthorized"; status: number }
@@ -99,7 +100,10 @@ export function sonarCloud(config: SonarConfig): Sonar {
     const url = `${baseUrl}${path}?${new URLSearchParams(params)}`;
     let res: Response;
     try {
-      res = await get(url, { headers: { Authorization: `Bearer ${config.token}` } });
+      res = await get(url, {
+        headers: { Authorization: `Bearer ${config.token}` },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
     } catch (e) {
       return fail({ kind: "network", message: e instanceof Error ? e.message : String(e) });
     }
