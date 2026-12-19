@@ -41,7 +41,7 @@ describe("renderMarkdown", () => {
   test("names the build model when the night had one", () => {
     const crew = "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.";
     expect(renderMarkdown({ ...REPORT, crew }).split("\n")[4]).toBe(`_${crew}_`);
-    expect(renderHtml({ ...REPORT, crew })).toContain(`<p class="dateline">${crew}</p>`);
+    expect(renderHtml({ ...REPORT, crew })).toContain(`<p>${crew}</p></div></article>`);
     expect(renderMarkdown(REPORT)).not.toContain("Built by");
   });
 
@@ -86,14 +86,44 @@ describe("renderMarkdown", () => {
 });
 
 describe("renderHtml", () => {
-  test("fixed report", () => expect(renderHtml(REPORT)).toMatchSnapshot());
+  // the embedded font and pictures are left out of the snapshot; the next tests cover them
+  test("fixed report", () =>
+    expect(renderHtml(REPORT).replace(/base64,[A-Za-z0-9+/=]+/g, "base64,")).toMatchSnapshot());
 
   test("one offline file: inline style, no script, no external fetches", () => {
     const html = renderHtml(REPORT);
     expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
     expect(html).toContain("<style>");
-    expect(html).not.toMatch(/<script|<link|<img|@import|url\(|https?:\/\/(?!github\.com\/me)/);
+    expect(html).not.toMatch(/<script|<link|@import|https?:\/\/(?!github\.com\/me)/);
     expect(html).toContain("Upgrade desk, night edition");
+  });
+
+  test("the font and every picture travel inside the page as data", () => {
+    const html = renderHtml(REPORT);
+    const sources = [...html.matchAll(/(?:src="|url\()([^")]{0,12})/g)].map((m) => m[1]);
+    expect(sources).toEqual([
+      "data:font/wo",
+      "data:font/wo",
+      "data:font/wo",
+      "data:image/w",
+      "data:image/w",
+      "data:image/w",
+    ]);
+  });
+
+  test("a newspaper front page: tape, nameplate, dateline, lead story, numbers, obituaries", () => {
+    const html = renderHtml(REPORT);
+    for (const text of [
+      '<span class="ok">acme/api merged</span>',
+      '<h1 class="plate">The Geranos Times</h1>',
+      '<span class="day">Friday, December 18, 2026</span>',
+      "<h2>1 merged, 1 stopped before merge</h2>",
+      '<p class="byline">By the Warden<b>Gate desk</b></p>',
+      "<dt>dead pins removed (merged)</dt><dd>2</dd>",
+      "<li>Node 20 has been dead 232 days (end of life 2026-04-30).</li>",
+      "<li>acme/web: no quality gate result yet (status NONE)</li>",
+    ])
+      expect(html).toContain(text);
   });
 
   test("gate stamps: green for a passed gate, red for a blocked one", () => {

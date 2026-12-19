@@ -63,47 +63,105 @@ Dead pins: 3 planned, 3 changed by the Worker, 2 in merged PRs.
 exports[`renderHtml fixed report 1`] = `
 "<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Upgrade desk, night edition: 2026-12-18</title>
+<title>The Geranos Times. Upgrade desk, night edition: 2026-12-18</title>
 <style>
-:root{--ink:#1b1a17;--paper:#f6f1e7;--rule:#1b1a17;--muted:#5d584e;--ok:#1f6b3a;--bad:#a3201c}
+@font-face{font-family:Nameplate;src:url(data:font/woff2;base64,) format("woff2");font-display:block}
+@font-face{font-family:Display;src:url(data:font/woff2;base64,) format("woff2");font-weight:500 800;font-display:block}
+@font-face{font-family:Press;src:url(data:font/woff2;base64,) format("woff2");font-display:block}
+:root{--ink:#111;--soft:#3d3d3d;--faint:#6a6a6a;--sheet:#fff;--desk:#ececea;--hair:#bcb8ad;--ok:#1f7a4a;--bad:#a8321f;--head:Display,Georgia,"Times New Roman",serif;--text:Press,Georgia,"Times New Roman",serif;--ital:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
-main{max-width:1080px;margin:0 auto;padding:32px 24px 48px}
-.mast{text-align:center;border-bottom:4px double var(--rule);padding-bottom:12px}
-.kicker,.dateline,.label,th{font:600 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
-.mast h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:6px 0}
-.dateline{color:var(--muted);border-top:1px solid var(--rule);padding-top:8px;margin:10px 0 0}
-.lead{text-align:center;padding:18px 0;border-bottom:1px solid var(--rule)}
-.lead h2{font-size:clamp(24px,3.4vw,36px);margin:0;text-wrap:balance}
-.lead p{margin:6px 0 0;color:var(--muted)}
-.numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border-bottom:1px solid var(--rule)}
-.numbers div{padding:14px 10px;text-align:center;border-right:1px solid #cfc7b6}
-.numbers div:last-child{border-right:0}
-.numbers b{display:block;font-size:34px;line-height:1.1}
-.pins{text-align:center;margin:10px 0 0;color:var(--muted)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin:22px 0;border-bottom:1px solid var(--rule);padding-bottom:18px}
-.cols h3,.repos>h3{font-size:20px;border-bottom:1px solid var(--rule);margin:0 0 8px;padding-bottom:4px}
-.cols ul{margin:0;padding-left:18px}.cols li{margin:0 0 6px}
-.cols .empty{color:var(--muted);font-style:italic;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
-.card{position:relative;border:1px solid var(--rule);background:#fffdf8;padding:16px 16px 10px}
-.card h4{font-size:20px;margin:0 110px 2px 0;word-break:break-word}
-.card .outcome{margin:0 0 10px;color:var(--muted);font-style:italic}
-.stamp{position:absolute;top:14px;right:12px;transform:rotate(-6deg);border:2px solid;padding:2px 8px;font:700 13px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase}
-.stamp.ok{color:var(--ok)}.stamp.bad{color:var(--bad)}.stamp.none{color:var(--muted)}
-table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 10px}
-th,td{text-align:left;border-bottom:1px solid #d8d0bf;padding:4px 6px;vertical-align:top}
-code{font:13px ui-monospace,Menlo,monospace;word-break:break-all}
-dl{margin:0;font-size:15px}dt{margin-top:6px}dd{margin:0;word-break:break-word}
-footer{margin-top:28px;border-top:4px double var(--rule);padding-top:10px;color:var(--muted);font-size:14px;text-align:center}
+body{margin:0;background:var(--desk);color:var(--ink);font:14.5px/1.5 var(--text)}
+.ticker{background:var(--ink);color:#f4f2ec;overflow:hidden;white-space:nowrap;font:600 12px/1 var(--head);letter-spacing:.08em;text-transform:uppercase}
+.tape{display:inline-flex;padding:9px 0;animation:tape 60s linear infinite}
+.tape span{padding:0 22px}
+.tape .ok::before{content:"\\25B2  ";color:#4fd08a}
+.tape .bad::before{content:"\\25BC  ";color:#ff7a66}
+.tape .none::before{content:"\\25C6  ";color:#9a978e}
+@keyframes tape{to{transform:translateX(-50%)}}
+.sheet{max-width:1240px;margin:0 auto 28px;background:var(--sheet);padding:12px 22px 0;border:2px solid var(--ink);border-top:0}
+.ears{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:16px;font-size:13px;border-top:1px solid var(--ink);padding-top:6px}
+.ears p{margin:0}
+.ears .motto{font-style:italic;font-family:var(--ital)}
+.ears .mid,.dateline,.sections,.tag,.label,th{font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.ears .mid{font-size:11px;font-weight:700}
+.ears .right{text-align:right}
+.plate{font:400 clamp(24px,8.4vw,112px)/1.05 Nameplate,var(--head);text-align:center;margin:6px 0 8px;white-space:nowrap}
+.dateline{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);padding:7px 0;font-size:11px;font-weight:600}
+.dateline .day{font-size:13px;font-weight:700}
+.dateline .right{text-align:right}
+.sections{display:flex;flex-wrap:wrap;border-bottom:4px solid var(--ink);font-size:10.5px;font-weight:700}
+.sections a{color:inherit;text-decoration:none;padding:8px 14px;border-right:1px solid var(--ink)}
+.sections a:first-child{border-left:1px solid var(--ink)}
+.sections a:hover{background:var(--ink);color:var(--sheet)}
+.front{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr) minmax(0,1fr);padding:16px 0 18px}
+.side{padding-right:20px;display:flex;flex-direction:column;justify-content:space-between}
+.side.last{padding:0 0 0 20px}
+.mid{padding:0 22px;border-left:1px solid var(--ink);border-right:1px solid var(--ink);display:flex;flex-direction:column}
+.mid .box{margin:auto 0 0}
+.tag{display:inline-block;background:var(--ink);color:var(--sheet);font-size:10px;font-weight:700;padding:4px 7px 3px}
+h2,h3,h4{font-family:var(--head);font-weight:800;text-transform:uppercase;overflow-wrap:anywhere;margin:0}
+.lead h2{font-size:clamp(28px,3.5vw,46px);line-height:1;letter-spacing:-.015em;margin:10px 0 12px;text-wrap:balance}
+.deck{font-style:italic;font-family:var(--ital);font-size:17px;line-height:1.35;color:var(--soft);margin:0 0 12px}
+.byline{font-style:italic;font-family:var(--ital);font-size:13px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:5px 0;margin:0 0 14px}
+.byline b{font:700 12px var(--head);text-transform:uppercase;letter-spacing:.05em;border-left:1px solid var(--ink);margin-left:8px;padding-left:8px}
+figure{margin:0 0 14px;border:1px solid var(--ink);padding:5px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-style:italic;font-family:var(--ital);font-size:12.5px;line-height:1.35;color:var(--faint);padding:6px 2px 1px}
+.body{columns:2;column-gap:26px;column-rule:1px solid var(--hair);text-align:justify;hyphens:auto}
+.body p{margin:0 0 10px;overflow-wrap:anywhere}
+.body p:first-child::first-letter{font:800 4.3em/.8 var(--head);float:left;padding:.06em .08em 0 0}
+.story{border-bottom:1px solid var(--ink);padding-bottom:14px;margin-bottom:14px}
+.story:last-child{border-bottom:0}
+.story h2{font-size:19px;line-height:1.08;margin:9px 0 8px}
+.story .byline{font-size:12px;margin-bottom:10px}
+.story ul{list-style:none;margin:0;padding:0}
+.story li{border-top:1px solid var(--hair);padding:6px 0;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.story li:first-child{border-top:0;padding-top:0}
+.empty{font-style:italic;font-family:var(--ital);color:var(--faint);margin:0;font-size:14.5px}
+.box{border:1px solid var(--ink);margin-bottom:14px}
+.box h3{background:var(--ink);color:var(--sheet);font:700 11px/1 var(--head);letter-spacing:.12em;padding:8px 10px}
+.box dl{margin:0;display:grid;grid-template-columns:repeat(6,1fr)}
+.box div{display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:center;gap:5px;text-align:center;padding:10px 6px 9px;border-left:1px dotted var(--faint)}
+.box div:first-child{border-left:0}
+.box dt{font-size:12px;line-height:1.25}
+.box dd{margin:0;font:800 30px/1 var(--head)}
+.box p{margin:0;padding:8px 10px;border-top:1px solid var(--ink);font-size:12.5px;font-style:italic;font-family:var(--ital);color:var(--soft)}
+.band{background:var(--ink);color:var(--sheet);margin:0 -22px;padding:9px 0 8px;text-align:center}
+.band h3{font:700 12px/1 var(--head);letter-spacing:.34em}
+.band h3::before,.band h3::after{content:"\\2726";margin:0 .9em;letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));column-gap:28px;padding-bottom:6px}
+.card{position:relative;border-bottom:1px solid var(--ink);padding:16px 0 12px;min-width:0}
+.card h4{font-size:23px;line-height:1.05;margin:0 120px 2px 0}
+.outcome{margin:0 0 10px;color:var(--soft);font-style:italic;font-family:var(--ital)}
+.stamp{position:absolute;top:16px;right:2px;transform:rotate(-5deg);border:2px solid;padding:2px 8px;font:700 12px/1.4 var(--head);letter-spacing:.06em;text-transform:uppercase}
+.stamp.ok{color:var(--ok)}.stamp.bad{color:var(--bad)}.stamp.none{color:var(--faint)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:0 0 10px;border-top:2px solid var(--ink)}
+th{font-size:10px;font-weight:700}
+th,td{text-align:left;border-bottom:1px solid var(--hair);padding:5px 6px 4px 0;vertical-align:top}
+code{font:600 13px var(--head);overflow-wrap:anywhere}
+.facts{margin:0;font-size:14.5px;columns:330px;column-gap:28px;column-rule:1px solid var(--hair)}
+.facts div{break-inside:avoid;padding-bottom:8px}
+.facts dt{font-size:10px;font-weight:700}
+.facts dd{margin:0;overflow-wrap:anywhere}
+footer{margin:0 -22px;border-top:2px solid var(--ink);padding:10px 22px 12px;color:var(--faint);font-size:12.5px;font-style:italic;font-family:var(--ital);text-align:center}
+@media(prefers-reduced-motion:reduce){.tape{animation:none}}
+@media print{body{background:#fff}.ticker{display:none}.sheet{border:0;max-width:none}}
 </style></head>
-<body><main>
-<header class="mast"><p class="kicker">Geranos</p><h1>Upgrade desk, night edition</h1><p class="dateline">2026-12-18 · target Node 24</p></header>
-<section class="lead"><h2>Node 20 has been dead 232 days (end of life 2026-04-30).</h2><p>Node 16 has been dead 1194 days (end of life 2023-09-11).</p></section>
-<section class="numbers"><div><b>2</b><span class="label">repos</span></div><div><b>1</b><span class="label">merged</span></div><div><b>1</b><span class="label">blocked</span></div><div><b>0</b><span class="label">nothing to do</span></div><div><b>0</b><span class="label">unfinished</span></div><div><b>2</b><span class="label">dead pins removed (merged)</span></div></section>
-<p class="pins">Dead pins: 3 planned, 3 changed by the Worker, 2 in merged PRs.</p>
-<div class="cols"><section><h3>Blocked by the gate</h3><ul><li>acme/web: no quality gate result yet (status NONE)</li></ul></section><section><h3>Caught red-handed</h3><ul><li>acme/api: the Verifier caught 1 failing test on pass 1: auth &gt; logs in</li><li>acme/api: the gate caught 1 new issue on pass 1: AX-1</li></ul></section><section><h3>Things I would not trust</h3><ul><li>Stand-in: Worker: tirion is not on PATH</li><li>acme/web: gate pass 1 had no result (status NONE), so code quality after the change is unknown</li></ul></section></div>
-<section class="repos"><h3>Repos</h3><div class="grid"><article class="card"><span class="stamp ok">Gate OK</span><h4>acme/api</h4><p class="outcome">merged</p><table><thead><tr><th>Pin</th><th>From</th><th>To</th><th>Changed</th></tr></thead><tbody><tr><td>Dockerfile:1</td><td><code>node:20-alpine</code></td><td><code>node:24-alpine</code></td><td>yes</td></tr><tr><td>.nvmrc:1</td><td><code>v16.18.0</code></td><td><code>v24</code></td><td>yes</td></tr></tbody></table><dl><dt class="label">Tests on Node 24</dt><dd>pass 1 failed (auth &gt; logs in); pass 2 passed</dd><dt class="label">Quality gate</dt><dd>pass 1 ERROR (gate status ERROR: 0 failed conditions, 1 new issues): fixed 0, introduced 1 [AX-1], unchanged 1; pass 2 OK: fixed 1, introduced 0, unchanged 1</dd><dt class="label">PR</dt><dd>https://github.com/me/api/pull/7</dd><dt class="label">Merge</dt><dd>merged</dd><dt class="label">Worker passes handed back</dt><dd>2</dd><dt class="label">Steps re-run after a kill</dt><dd>1</dd></dl></article><article class="card"><span class="stamp bad">Gate NONE</span><h4>acme/web</h4><p class="outcome">blocked by the quality gate</p><table><thead><tr><th>Pin</th><th>From</th><th>To</th><th>Changed</th></tr></thead><tbody><tr><td>package.json:5</td><td><code>^20 || ^22</code></td><td><code>^24</code></td><td>yes</td></tr></tbody></table><dl><dt class="label">Tests on Node 24</dt><dd>pass 1 passed</dd><dt class="label">Quality gate</dt><dd>pass 1 NONE (no quality gate result yet (status NONE)): fixed 0, introduced 0, unchanged 0</dd><dt class="label">PR</dt><dd>dry-run://me/web/pull/1</dd><dt class="label">Merge</dt><dd>never ran</dd><dt class="label">Worker passes handed back</dt><dd>0</dd><dt class="label">Steps re-run after a kill</dt><dd>0</dd></dl></article></div></section>
+<body><div class="ticker"><div class="tape"><div><span class="ok">acme/api merged</span><span class="bad">acme/web blocked by the quality gate</span><span class="bad">Node 20 dead 232 days</span><span class="bad">Node 16 dead 1194 days</span><span class="none">Target Node 24</span></div><div aria-hidden="true"><span class="ok">acme/api merged</span><span class="bad">acme/web blocked by the quality gate</span><span class="bad">Node 20 dead 232 days</span><span class="bad">Node 16 dead 1194 days</span><span class="none">Target Node 24</span></div></div></div><main class="sheet">
+<header>
+<div class="ears"><p class="motto">&ldquo;Every line from the night&rsquo;s ledger&rdquo;</p><p class="mid">Night edition</p><p class="right">Target Node 24 &middot; 2 repos on the list</p></div>
+<h1 class="plate">The Geranos Times</h1>
+<div class="dateline"><span>Vol. 2026 · No. 352</span><span class="day">Friday, December 18, 2026</span><span class="right">Upgrade desk, night edition</span></div>
+<nav class="sections"><a href="#top">Top story</a><a href="#gate">The gate</a><a href="#caught">Caught</a><a href="#numbers">Numbers</a><a href="#obituaries">Obituaries</a><a href="#trust">Not trusted</a><a href="#repos">Repo pages</a></nav>
+</header>
+<div class="front">
+<div class="side"><section class="story" id="gate"><span class="tag">The gate</span><h2>Blocked by the gate</h2><p class="byline">By the Warden<b>Gate desk</b></p><figure><img alt="A stone gate house and its barrier on the quay" src="data:image/webp;base64,"><figcaption>The gate house. Illustration.</figcaption></figure><ul><li>acme/web: no quality gate result yet (status NONE)</li></ul></section><section class="story" id="obituaries"><span class="tag">Obituaries</span><h2>Dead Node lines</h2><p class="byline">By the Surveyor<b>Survey desk</b></p><ul><li>Node 20 has been dead 232 days (end of life 2026-04-30).</li><li>Node 16 has been dead 1194 days (end of life 2023-09-11).</li></ul></section><section class="story" id="trust"><span class="tag">Caution</span><h2>Things I would not trust</h2><p class="byline">By the Scribe<b>Upgrade desk</b></p><ul><li>Stand-in: Worker: tirion is not on PATH</li><li>acme/web: gate pass 1 had no result (status NONE), so code quality after the change is unknown</li></ul></section></div>
+<div class="mid"><article class="lead" id="top"><span class="tag">Night report</span><h2>1 merged, 1 stopped before merge</h2><p class="deck">Node 20 has been dead 232 days (end of life 2026-04-30). Dead pins: 3 planned, 3 changed by the Worker, 2 in merged PRs.</p><p class="byline">By the Scribe<b>Upgrade desk</b></p>
+<figure><img alt="A harbour crane lowers a container past a raised barrier at sunrise" src="data:image/webp;base64,"><figcaption>The barrier is up. An illustration, not a photograph of the run.</figcaption></figure>
+<div class="body"><p>The night crew took 2 repos to Node 24 on 2026-12-18. 1 merged, 1 stopped before merge, 0 had no dead pins and 0 did not finish.</p><p>acme/api: merged. 2 test runs on Node 24, 2 gate reads, 2 Worker passes handed back.</p><p>acme/web: blocked by the quality gate. 1 test run on Node 24, 1 gate read, 0 Worker passes handed back.</p></div></article><section class="box" id="numbers"><h3>The night in numbers</h3><dl><div><dt>repos</dt><dd>2</dd></div><div><dt>merged</dt><dd>1</dd></div><div><dt>blocked</dt><dd>1</dd></div><div><dt>nothing to do</dt><dd>0</dd></div><div><dt>unfinished</dt><dd>0</dd></div><div><dt>dead pins removed (merged)</dt><dd>2</dd></div></dl><p>Dead pins: 3 planned, 3 changed by the Worker, 2 in merged PRs.</p></section></div>
+<div class="side last"><section class="story" id="caught"><span class="tag">Blotter</span><h2>Caught red-handed</h2><p class="byline">By the Warden<b>Gate desk</b></p><figure><img alt="A warden shines a lantern into an open container" src="data:image/webp;base64,"><figcaption>The Warden&#39;s round. Illustration.</figcaption></figure><ul><li>acme/api: the Verifier caught 1 failing test on pass 1: auth &gt; logs in</li><li>acme/api: the gate caught 1 new issue on pass 1: AX-1</li></ul></section></div>
+</div>
+<section id="repos"><div class="band"><h3>Repo pages</h3></div><div class="grid"><article class="card"><span class="stamp ok">Gate OK</span><h4>acme/api</h4><p class="outcome">merged</p><table><thead><tr><th>Pin</th><th>From</th><th>To</th><th>Changed</th></tr></thead><tbody><tr><td><code>Dockerfile:1</code></td><td><code>node:20-alpine</code></td><td><code>node:24-alpine</code></td><td>yes</td></tr><tr><td><code>.nvmrc:1</code></td><td><code>v16.18.0</code></td><td><code>v24</code></td><td>yes</td></tr></tbody></table><dl class="facts"><div><dt class="label">Tests on Node 24</dt><dd>pass 1 failed (auth &gt; logs in); pass 2 passed</dd></div><div><dt class="label">Quality gate</dt><dd>pass 1 ERROR (gate status ERROR: 0 failed conditions, 1 new issues): fixed 0, introduced 1 [AX-1], unchanged 1; pass 2 OK: fixed 1, introduced 0, unchanged 1</dd></div><div><dt class="label">PR</dt><dd>https://github.com/me/api/pull/7</dd></div><div><dt class="label">Merge</dt><dd>merged</dd></div><div><dt class="label">Worker passes handed back</dt><dd>2</dd></div><div><dt class="label">Steps re-run after a kill</dt><dd>1</dd></div></dl></article><article class="card"><span class="stamp bad">Gate NONE</span><h4>acme/web</h4><p class="outcome">blocked by the quality gate</p><table><thead><tr><th>Pin</th><th>From</th><th>To</th><th>Changed</th></tr></thead><tbody><tr><td><code>package.json:5</code></td><td><code>^20 || ^22</code></td><td><code>^24</code></td><td>yes</td></tr></tbody></table><dl class="facts"><div><dt class="label">Tests on Node 24</dt><dd>pass 1 passed</dd></div><div><dt class="label">Quality gate</dt><dd>pass 1 NONE (no quality gate result yet (status NONE)): fixed 0, introduced 0, unchanged 0</dd></div><div><dt class="label">PR</dt><dd>dry-run://me/web/pull/1</dd></div><div><dt class="label">Merge</dt><dd>never ran</dd></div><div><dt class="label">Worker passes handed back</dt><dd>0</dd></div><div><dt class="label">Steps re-run after a kill</dt><dd>0</dd></div></dl></article></div></section>
 <footer>Every line on this page comes from the night's ledger, the Scribe's reports, the stand-in notices and the endoflife.date cycle data. Where a field is missing, the page says so.</footer>
 </main></body></html>
 "
