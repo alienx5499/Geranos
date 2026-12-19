@@ -97,7 +97,7 @@ export function renderHtml(r: MorningReport): string {
 <title>Upgrade desk, night edition: ${esc(r.date)}</title>
 <style>${STYLE}</style></head>
 <body><main>
-<header class="mast"><p class="kicker">Geranos</p><h1>Upgrade desk, night edition</h1><p class="dateline">${esc(r.date)} · target Node ${r.target}</p></header>
+<header class="mast"><p class="kicker">Geranos</p><h1>Upgrade desk, night edition</h1><p class="dateline">${esc(r.date)} · target Node ${r.target}</p>${r.crew ? `<p class="dateline">${esc(r.crew)}</p>` : ""}</header>
 <section class="lead"><h2>${esc(lead ?? "")}</h2>${more.map((m) => `<p>${esc(m)}</p>`).join("")}</section>
 <section class="numbers">${numbers}</section>
 <p class="pins">${esc(pinsSummary(r))}</p>

@@ -23,6 +23,7 @@ import { withRetries } from "./application/retry";
 import { type AnalysisWait, SONAR_WAIT, warden } from "./application/warden";
 import { targetMajor } from "./domain/cycles";
 import { nightLogName } from "./domain/nightLog";
+import { crewLine } from "./domain/prText";
 import { secretValues, workerEnv } from "./domain/redact";
 import { projectKey } from "./domain/sonarSetup";
 
@@ -163,6 +164,7 @@ async function crewNight(
     maxWaitMs: 180_000,
     sleep: (ms: number) => Bun.sleep(ms),
   };
+  const crew = has("tirion") ? crewLine(build) : undefined;
   const worker = has("tirion")
     ? retryStreamDrops(
         tirionWorker(worktreeFor, {
@@ -189,7 +191,7 @@ async function crewNight(
   const target = targetMajor(fetched, today);
   await log.record({
     kind: "night",
-    text: `started on ${o.repo}, target Node ${target}, ${o.mode}`,
+    text: `started on ${o.repo}, target Node ${target}, ${o.mode}${crew ? `; ${crew}` : ""}`,
   });
   const crewRun = await runCrew(
     {
@@ -207,6 +209,7 @@ async function crewNight(
         base: await baseBranch(run, root),
         projectKeyFor: sonarConfig?.projectKeyFor ?? ((r) => projectKey(organization, r)),
         wait,
+        crew,
       }),
       scribe: { record: async (r) => void reports.push(r) },
       checkpointer: omega.checkpointer,
@@ -220,7 +223,7 @@ async function crewNight(
   const decisions = decisionLines((await ledger.load()).filter((e) => e.repo === o.repo));
   const morning = await writeMorningReport(
     { ledger, desk: runFiles(o.runsDir) },
-    { date: today, target, repos: [o.repo], reports, stubs, cycles: fetched },
+    { date: today, target, repos: [o.repo], reports, stubs, cycles: fetched, crew },
   );
   return {
     run: crewRun,

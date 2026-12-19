@@ -210,4 +210,7 @@ describe("buildMorningReport", () => {
     );
     expect(r.deadFor).toEqual([{ major: 3, eol: null, days: null }]);
   });
+
+  test("carries the crew line through to the report", () =>
+    expect(buildMorningReport(night({ crew: "Built by Tirion" })).crew).toBe("Built by Tirion"));
 });

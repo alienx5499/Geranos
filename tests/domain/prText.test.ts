@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { prBody, prTitle, trailSection } from "../../src/domain/prText";
+import { crewLine, prBody, prTitle, trailSection } from "../../src/domain/prText";
 import { gateDecision, type SonarIssue } from "../../src/domain/sonar";
 import { craneFooter } from "../../src/domain/splash";
 
@@ -31,6 +31,12 @@ describe("prText", () => {
     expect(body).toContain("## SonarQube issue trail");
     expect(body).toContain("Pending");
     expect(body).toContain("Nothing merges until the SonarQube quality gate is OK.");
+  });
+
+  test("body names the crew when given", () => {
+    const crew = "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.";
+    expect(prBody({ target: 24, edits, crew }, null).split("\n")[2]).toBe(crew);
+    expect(prBody({ target: 24, edits }, null)).not.toContain("Built by");
   });
 
   test("trail table cites issue keys by change", () => {
@@ -107,5 +113,16 @@ describe("other files in the PR body", () => {
   });
   test("no section when the Worker kept to the plan", () => {
     expect(prBody({ target: 24, edits: [], otherFiles: [] }, null)).not.toContain("Other files");
+  });
+});
+
+describe("crew line", () => {
+  test("names Tirion, the provider and model, and Omega", () => {
+    expect(crewLine({ profile: "claude_code", model: "claude-sonnet-5-5" })).toBe(
+      "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.",
+    );
+    expect(crewLine({ profile: "ollama", model: "qwen3.8" })).toBe(
+      "Built by Tirion with ollama (qwen3.8), run by Omega.",
+    );
   });
 });

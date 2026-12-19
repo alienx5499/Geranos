@@ -12,6 +12,13 @@ const keys = (list: readonly string[]) =>
 
 export const prTitle = (target: number) => `Move to Node ${target}`;
 
+// Tirion profile names a reader would not know; anything else is printed as is.
+const PROVIDERS: Readonly<Record<string, string>> = { claude_code: "Claude" };
+
+/** The PR body's and report's line on who did the work. */
+export const crewLine = (b: { profile: string; model: string }) =>
+  `Built by Tirion with ${PROVIDERS[b.profile] ?? b.profile} (${b.model}), run by Omega.`;
+
 /** Gate verdict plus the issues fixed, introduced and unchanged, cited by SonarQube issue key. */
 export function trailSection(d: GateDecision): string {
   const { fixed, introduced, unchanged } = d.trail;
@@ -58,6 +65,8 @@ export function prBody(
     edits: readonly PinEdit[];
     setup?: readonly string[];
     otherFiles?: readonly OtherFile[];
+    /** who built and ran the change, e.g. "Built by Tirion with Claude (...), run by Omega." */
+    crew?: string;
   },
   decision: GateDecision | null,
 ): string {
@@ -68,6 +77,7 @@ export function prBody(
   return [
     `Geranos moves this repo off end-of-life Node to Node ${change.target}. The repo's own tests passed on Node ${change.target} before this PR was opened.`,
     "",
+    ...(change.crew ? [change.crew, ""] : []),
     "## Pin edits",
     "",
     "| File | Line | From | To |",

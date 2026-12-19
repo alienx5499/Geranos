@@ -38,6 +38,12 @@ const empty: MorningReport = {
 
 describe("renderMarkdown", () => {
   test("fixed report", () => expect(renderMarkdown(REPORT)).toMatchSnapshot());
+  test("names the build model when the night had one", () => {
+    const crew = "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.";
+    expect(renderMarkdown({ ...REPORT, crew }).split("\n")[4]).toBe(`_${crew}_`);
+    expect(renderHtml({ ...REPORT, crew })).toContain(`<p class="dateline">${crew}</p>`);
+    expect(renderMarkdown(REPORT)).not.toContain("Built by");
+  });
 
   test("pin table escapes pipes and the dead-days line leads", () => {
     const md = renderMarkdown(REPORT);

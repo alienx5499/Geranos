@@ -53,12 +53,14 @@ function fakes(
     /** what each analysis read returns, in turn; the last one repeats */
     analyses?: (PullRequestAnalysis | null)[];
     maxWaitMs?: number;
+    crew?: string;
   } = {},
 ) {
   const { main = [issue("A"), issue("B")], pr = [issue("B"), issue("C")] } = o;
   const analyses = [...(o.analyses ?? [analysis(null)])];
   const log: string[] = [];
   const reads: SonarRef[] = [];
+  const bodies: string[] = [];
   const t = clock(o.maxWaitMs);
   const sonar: Sonar = {
     pullRequestAnalysis: async (_repo, n) => {
@@ -90,10 +92,12 @@ function fakes(
     branch: async (o) => note(`branch ${o.branch}`, undefined),
     push: async (o) => note(`push ${o.fork} ${o.branch} ${o.message}`, { sha: "head1" }),
     prepareAnalysis: async (o) => note(`prepare ${o.fork} ${o.projectKey}`, undefined),
-    openPr: async (o) =>
-      note(`open ${o.fork} ${o.base}<-${o.branch} ${o.title}`, {
+    openPr: async (o) => {
+      bodies.push(o.body);
+      return note(`open ${o.fork} ${o.base}<-${o.branch} ${o.title}`, {
         pr: "https://github.com/night/api/pull/12",
-      }),
+      });
+    },
     merge: async (o) => note(`merge ${o.pr}`, { merged: true }),
     comment: async (o) => note(`comment ${o.body.split("\n")[0]}`, undefined),
   };
@@ -101,7 +105,15 @@ function fakes(
     log,
     reads,
     slept: t.slept,
-    w: warden({ host, sonar, base: "main", projectKeyFor: (r) => `org_${r}`, wait: t.wait }),
+    bodies,
+    w: warden({
+      host,
+      sonar,
+      base: "main",
+      projectKeyFor: (r) => `org_${r}`,
+      wait: t.wait,
+      crew: o.crew,
+    }),
   };
 }
 
@@ -167,6 +179,13 @@ describe("warden", () => {
     const f = fakes([], { analyses: [null], maxWaitMs: 0 });
     expect((await f.w.gate({ ...job, pr: PR })).status).toBe("NONE");
     expect(f.slept).toEqual([]);
+  });
+
+  test("the PR body names the crew", async () => {
+    const crew = "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.";
+    const f = fakes([], { crew });
+    await f.w.openPr({ ...job, edits: [edit], setup: [] });
+    expect(f.bodies[0]).toContain(crew);
   });
 
   test("merge only when the gate is OK at merge time", async () => {

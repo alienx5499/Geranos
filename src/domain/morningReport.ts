@@ -17,6 +17,8 @@ export interface NightRecord {
   /** roles that ran as stand-ins, and why */
   stubs: readonly string[];
   cycles: readonly NodeCycle[];
+  /** who built and ran the night, naming the build model; none with a stand-in Worker */
+  crew?: string;
 }
 
 export interface PinMove {
@@ -98,6 +100,7 @@ export interface MorningReport {
   caught: string[];
   stubs: string[];
   repos: RepoReport[];
+  crew?: string;
 }
 
 type SurveyPin = Pin & { dead?: boolean; replacement?: string | null };
@@ -243,5 +246,6 @@ export function buildMorningReport(night: NightRecord): MorningReport {
     caught: repos.flatMap(caughtLines),
     stubs: [...night.stubs],
     repos,
+    ...(night.crew ? { crew: night.crew } : {}),
   };
 }

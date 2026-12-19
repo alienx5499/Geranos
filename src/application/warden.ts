@@ -25,6 +25,8 @@ export interface WardenDeps {
   base: string;
   projectKeyFor(repo: string): string;
   wait: AnalysisWait;
+  /** the crew line for the PR body; none when the Worker is a stand-in */
+  crew?: string;
 }
 
 export const branchFor = (target: number) => `geranos/node-${target}`;
@@ -47,7 +49,7 @@ async function analysed(
 }
 
 /** The only role that merges, and only on an OK quality gate. */
-export function warden({ host, sonar, base, projectKeyFor, wait }: WardenDeps): Warden {
+export function warden({ host, sonar, base, projectKeyFor, wait, crew }: WardenDeps): Warden {
   return {
     async openPr(change) {
       const branch = branchFor(change.target);
@@ -61,7 +63,7 @@ export function warden({ host, sonar, base, projectKeyFor, wait }: WardenDeps): 
         branch,
         message: `chore: move to node ${change.target}`,
       });
-      const body = prBody(change, null);
+      const body = prBody({ ...change, crew }, null);
       const { pr } = await host.openPr({ fork, branch, base, title: prTitle(change.target), body });
       return { pr, sha };
     },

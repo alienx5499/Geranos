@@ -44,6 +44,7 @@ export function renderMarkdown(r: MorningReport): string {
     "",
     `_${r.date}, target Node ${r.target}_`,
     "",
+    ...(r.crew ? [`_${r.crew}_`, ""] : []),
     `**${lead}**`,
     ...more.flatMap((m) => ["", m]),
     "",
