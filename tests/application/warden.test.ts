@@ -100,6 +100,7 @@ function fakes(
     },
     merge: async (o) => note(`merge ${o.pr}`, { merged: true }),
     comment: async (o) => note(`comment ${o.body.split("\n")[0]}`, undefined),
+    setLabels: async (o) => note(`labels ${o.labels.map((l) => l.name).join(",")}`, undefined),
   };
   return {
     log,
@@ -129,6 +130,7 @@ describe("warden", () => {
       "branch geranos/node-24",
       "push night/api geranos/node-24 chore: move to node 24",
       "open night/api main<-geranos/node-24 Move to Node 24",
+      "labels geranos,node-24",
     ]);
   });
 
@@ -149,7 +151,11 @@ describe("warden", () => {
       failedConditions: ["new_bugs is 1, limit 0"],
     });
     expect(f.reads).toEqual([{ branch: "main" }, { pullRequest: "12" }, { pullRequest: "12" }]);
-    expect(f.log).toEqual(["analysis? 12", `comment Quality gate: **ERROR** (${d.reason})`]);
+    expect(f.log).toEqual([
+      "analysis? 12",
+      `comment Quality gate: **ERROR** (${d.reason})`,
+      "labels geranos,node-24,sonar-gate-failed",
+    ]);
     expect(f.slept).toEqual([]);
   });
 
@@ -172,7 +178,10 @@ describe("warden", () => {
     });
     expect(f.slept).toEqual([30_000, 30_000, 30_000]);
     expect(f.reads).toEqual([]);
-    expect(f.log.at(-1)).toBe(`comment Quality gate: **NONE** (${d.reason})`);
+    expect(f.log.slice(-2)).toEqual([
+      `comment Quality gate: **NONE** (${d.reason})`,
+      "labels geranos,node-24,sonar-not-analysed",
+    ]);
   });
 
   test("no wait at all reads once and gives up", async () => {

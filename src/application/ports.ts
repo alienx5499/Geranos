@@ -2,6 +2,7 @@ import type { NodeCycle } from "../domain/cycles";
 import type { JobOutcome, LedgerEntry } from "../domain/ledger";
 import type { MorningReport } from "../domain/morningReport";
 import type { NightEvent } from "../domain/nightLog";
+import type { Label } from "../domain/prLabels";
 import type { GateDecision, QualityGate, SonarIssue, VortexCheck } from "../domain/sonar";
 import type { OtherFile } from "../domain/workerNotes";
 import type { SurveyedPin } from "./survey";
@@ -134,4 +135,6 @@ export interface CodeHost {
   }): Promise<PullRequest>;
   merge(o: PullRequest): Promise<MergeResult>;
   comment(o: PullRequest & { body: string }): Promise<void>;
+  /** creates the labels in the PR's fork if missing, then replaces the PR's labels with exactly these */
+  setLabels(o: PullRequest & { labels: readonly Label[] }): Promise<void>;
 }

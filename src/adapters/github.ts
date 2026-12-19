@@ -9,6 +9,13 @@ export type HostCall = { cwd?: string; argv: string[] };
 const FIVE_MINUTES = 5 * 60 * 1000;
 const DRY_RUN_PR = "dry-run://";
 
+/** Fork and number from a PR address, live (`https://github.com/o/r/pull/12`) or dry run. */
+function prAddress(pr: string): { fork: string; number: string } {
+  const m = /([^/]+\/[^/]+)\/pull\/(\d+)\/?$/.exec(pr);
+  if (!m?.[1] || !m[2]) throw new Error(`github: not a PR address: ${pr}`);
+  return { fork: m[1], number: m[2] };
+}
+
 /** gh and git for real; throws on a missing binary, a timeout or a non-zero exit. */
 export const liveExec =
   (run: RunProcess = runProcess): Exec =>
@@ -117,6 +124,32 @@ export function githubHost(o: GithubOptions): CodeHost {
     },
     async comment({ pr, body }) {
       await exec(["gh", "pr", "comment", pr, "--body", body]);
+    },
+    async setLabels({ pr, labels }) {
+      const { fork, number } = prAddress(pr);
+      for (const l of labels)
+        await exec([
+          "gh",
+          "label",
+          "create",
+          l.name,
+          "--repo",
+          fork,
+          "--color",
+          l.color,
+          "--description",
+          l.description,
+          "--force",
+        ]);
+      // PUT replaces the set, so an old gate verdict never sits next to a new one
+      await exec([
+        "gh",
+        "api",
+        "-X",
+        "PUT",
+        `repos/${fork}/issues/${number}/labels`,
+        ...labels.flatMap((l) => ["-f", `labels[]=${l.name}`]),
+      ]);
     },
   };
 }

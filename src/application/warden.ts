@@ -1,3 +1,4 @@
+import { prLabels } from "../domain/prLabels";
 import { prBody, prTitle, trailSection } from "../domain/prText";
 import { gateDecision, notAnalysed, prTrail } from "../domain/sonar";
 import type { CodeHost, PullRequestAnalysis, Sonar, Warden } from "./ports";
@@ -65,6 +66,7 @@ export function warden({ host, sonar, base, projectKeyFor, wait, crew }: WardenD
       });
       const body = prBody({ ...change, crew }, null);
       const { pr } = await host.openPr({ fork, branch, base, title: prTitle(change.target), body });
+      await host.setLabels({ pr, labels: prLabels(change.target) });
       return { pr, sha };
     },
     async gate(job) {
@@ -83,6 +85,7 @@ export function warden({ host, sonar, base, projectKeyFor, wait, crew }: WardenD
           ]).then(([main, pr, gate]) => gateDecision(gate, prTrail(main, pr)))
         : notAnalysed(pullRequest, wait.now() - started);
       await host.comment({ pr: job.pr, body: trailSection(decision) });
+      await host.setLabels({ pr: job.pr, labels: prLabels(job.target, decision.status) });
       return decision;
     },
     async merge(job) {

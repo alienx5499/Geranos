@@ -103,6 +103,74 @@ describe("dry-run host", () => {
   });
 });
 
+describe("labels", () => {
+  test("creates each label in the fork, then sets the PR's full label set", async () => {
+    const { rec, host } = dry();
+    await host.setLabels({
+      pr: "https://github.com/night/api/pull/12",
+      labels: [
+        { name: "geranos", color: "3b4868", description: "crew" },
+        { name: "node-24", color: "eee7d6", description: "line" },
+      ],
+    });
+    expect(rec.calls).toEqual([
+      {
+        argv: [
+          "gh",
+          "label",
+          "create",
+          "geranos",
+          "--repo",
+          "night/api",
+          "--color",
+          "3b4868",
+          "--description",
+          "crew",
+          "--force",
+        ],
+      },
+      {
+        argv: [
+          "gh",
+          "label",
+          "create",
+          "node-24",
+          "--repo",
+          "night/api",
+          "--color",
+          "eee7d6",
+          "--description",
+          "line",
+          "--force",
+        ],
+      },
+      {
+        argv: [
+          "gh",
+          "api",
+          "-X",
+          "PUT",
+          "repos/night/api/issues/12/labels",
+          "-f",
+          "labels[]=geranos",
+          "-f",
+          "labels[]=node-24",
+        ],
+      },
+    ]);
+  });
+  test("works on a dry-run PR address too", async () => {
+    const { rec, host } = dry();
+    await host.setLabels({
+      pr: "dry-run://night/api/pull/1",
+      labels: [{ name: "geranos", color: "3b4868", description: "crew" }],
+    });
+    expect(rec.calls.at(-1)).toEqual({
+      argv: ["gh", "api", "-X", "PUT", "repos/night/api/issues/1/labels", "-f", "labels[]=geranos"],
+    });
+  });
+});
+
 describe("live exec", () => {
   const ok = (stdout: string): ProcessResult => ({
     end: { kind: "exit", code: 0 },
