@@ -17,10 +17,14 @@ describe("detectPackageManager", () => {
     [["package-lock.json"], "npm", true],
     [["npm-shrinkwrap.json"], "npm", true],
   ] as const)("%p -> %p", (files, pm, locked) =>
-    expect(detectPackageManager(names(...files))).toEqual({ pm, locked }),
+    expect(detectPackageManager(names(...files))).toEqual({ pm, locked, lockfile: files[0] }),
   );
   test("no lockfile: npm without a lock", () =>
-    expect(detectPackageManager(names("package.json"))).toEqual({ pm: "npm", locked: false }));
+    expect(detectPackageManager(names("package.json"))).toEqual({
+      pm: "npm",
+      locked: false,
+      lockfile: null,
+    }));
   test("two lockfiles: the first in bun, pnpm, yarn, npm order wins", () => {
     expect(detectPackageManager(names("package-lock.json", "pnpm-lock.yaml")).pm).toBe("pnpm");
     expect(detectPackageManager(names("yarn.lock", "bun.lock")).pm).toBe("bun");
@@ -89,4 +93,27 @@ describe("verdictOf", () => {
     }));
   test("all steps green but the test step never ran is not a pass", () =>
     expect(verdictOf(run([ok("node"), ok("install")])).passed).toBe(false));
+});
+
+describe("verdictOf without test names", () => {
+  test("a broken install hands its error lines to the next pass", () => {
+    const install = {
+      ...ok("install"),
+      end: { kind: "exit", code: 1 } as const,
+      stdoutTail:
+        " WARN  GET x error (ERR_INVALID_THIS).\nDone\n WARN  GET x error (ERR_INVALID_THIS).",
+    };
+    const v = verdictOf(run([ok("node"), install]));
+    expect(v.failing).toEqual(["install: WARN  GET x error (ERR_INVALID_THIS)."]);
+  });
+  test("named failing tests win over error lines", () => {
+    const test = {
+      ...ok("test"),
+      end: { kind: "exit", code: 1 } as const,
+      stdoutTail: "Error: boom",
+    };
+    expect(
+      verdictOf({ ...run([ok("node"), ok("install"), test]), failing: ["a > b"] }).failing,
+    ).toEqual(["a > b"]);
+  });
 });

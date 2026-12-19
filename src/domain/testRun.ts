@@ -1,3 +1,5 @@
+import { errorLines } from "./testOutput";
+
 export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
 
 /** Lockfile to package manager, in precedence order for repos that carry more than one. */
@@ -14,9 +16,12 @@ const LOCKFILES: readonly (readonly [string, PackageManager])[] = [
 export function detectPackageManager(names: ReadonlySet<string>): {
   pm: PackageManager;
   locked: boolean;
+  lockfile: string | null;
 } {
   const hit = LOCKFILES.find(([file]) => names.has(file));
-  return hit ? { pm: hit[1], locked: true } : { pm: "npm", locked: false };
+  return hit
+    ? { pm: hit[1], locked: true, lockfile: hit[0] }
+    : { pm: "npm", locked: false, lockfile: null };
 }
 
 export type StepEnd =
@@ -69,9 +74,14 @@ function reasonOf(s: StepRun): VerifyReason {
 
 /** Pass means the repo's own test script exited 0 on the target Node; nothing else counts. */
 export function verdictOf(run: TestRun): Verdict {
-  const fail = (reason: VerifyReason): Verdict => ({ passed: false, reason, failing: run.failing });
-  if (!run.hasTestScript) return fail("no-test-script");
   const red = run.steps.find((s) => !isGreen(s));
+  // no test names (install broke, or the runner died): pass the step's error lines on instead
+  const failing =
+    run.failing.length || !red
+      ? run.failing
+      : errorLines(`${red.stdoutTail}\n${red.stderrTail}`).map((l) => `${red.step}: ${l}`);
+  const fail = (reason: VerifyReason): Verdict => ({ passed: false, reason, failing });
+  if (!run.hasTestScript) return fail("no-test-script");
   if (red) return fail(reasonOf(red));
   return run.steps.some((s) => s.step === "test")
     ? { passed: true, reason: "passed", failing: [] }
