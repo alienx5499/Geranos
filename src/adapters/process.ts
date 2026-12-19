@@ -12,6 +12,8 @@ export interface ProcessOptions {
   timeoutMs: number;
   /** added to the parent's environment */
   env?: Record<string, string>;
+  /** replaces the parent's environment instead of adding to it */
+  cleanEnv?: Record<string, string>;
 }
 
 export type RunProcess = (argv: string[], options: ProcessOptions) => Promise<ProcessResult>;
@@ -25,7 +27,7 @@ function killGroup(pid: number) {
 }
 
 /** Runs argv to completion; never throws for a missing binary, a timeout or a non-zero exit. */
-export const runProcess: RunProcess = async (argv, { cwd, timeoutMs, env }) => {
+export const runProcess: RunProcess = async (argv, { cwd, timeoutMs, env, cleanEnv }) => {
   const bin = argv[0] ?? "";
   if (Bun.which(bin, { cwd }) === null) {
     return { end: { kind: "missing-binary", bin }, ms: 0, stdout: "", stderr: "" };
@@ -34,7 +36,7 @@ export const runProcess: RunProcess = async (argv, { cwd, timeoutMs, env }) => {
   // Own process group, so a timeout also kills the test runner's workers, not just the shell above them.
   const proc = Bun.spawn(argv, {
     cwd,
-    env: { ...process.env, ...env },
+    env: cleanEnv ?? { ...process.env, ...env },
     stdin: "ignore",
     stdout: "pipe",
     stderr: "pipe",

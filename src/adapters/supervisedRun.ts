@@ -29,7 +29,7 @@ export interface SupervisedOptions {
 /** RunProcess through Omega's subagent supervisor, under a watcher that dies with Geranos. */
 export const supervisedRun =
   ({ supervisor, trace, parentPid = process.pid, env = {} }: SupervisedOptions): RunProcess =>
-  async (argv, { cwd, timeoutMs, env: extra }) => {
+  async (argv, { cwd, timeoutMs, env: extra, cleanEnv }) => {
     const bin = argv[0] ?? "";
     if (Bun.which(bin, { cwd }) === null) {
       return { end: { kind: "missing-binary", bin }, ms: 0, stdout: "", stderr: "" };
@@ -42,7 +42,8 @@ export const supervisedRun =
         name: basename(bin),
         command: "/bin/bash",
         args: ["-c", WATCHDOG, "geranos-worker", String(parentPid), ...argv],
-        env: { ...env, ...extra },
+        // a clean env is the caller's whole allowlist (the agent's), like runProcess
+        env: cleanEnv ?? { ...env, ...extra },
         timeoutMs,
       }),
       sandbox: new LocalSandbox({ mode: "local", root: cwd, inheritEnv: false }),

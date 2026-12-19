@@ -52,6 +52,15 @@ describe("supervisedRun", () => {
     expect(p.stdout).toBe("[][1][e]\n");
   });
 
+  test("a clean env replaces the base env whole, so nothing beyond it reaches the command", async () => {
+    const run = supervisedRun({ supervisor, env: { TIRION_TRUST_MCP: "1", NPM_TOKEN: "t" } });
+    const p = await run(["/bin/sh", "-c", 'echo "[$TIRION_TRUST_MCP][$NPM_TOKEN][$ONLY]"'], {
+      ...opts(),
+      cleanEnv: { ONLY: "o" },
+    });
+    expect(p.stdout).toBe("[][][o]\n");
+  });
+
   test("a missing binary and a timeout are told apart", async () => {
     const run = supervisedRun({ supervisor });
     expect((await run(["no-such-geranos-bin"], opts())).end).toEqual({
