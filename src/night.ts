@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { dockerNode } from "./adapters/dockerNode";
 import { endoflifeCycles } from "./adapters/endoflife";
 import { fileLedger } from "./adapters/fileLedger";
 import { fnmVerifier } from "./adapters/fnmVerifier";
@@ -171,7 +172,8 @@ async function crewNight(
       ledger,
       hash: sha256,
       worker: withSonarSetup(worker, { organization, worktreeFor }),
-      verifier: fnmVerifier(worktreeFor, { run, has }),
+      // third-party installs and tests run only in a container; the images ship no pnpm or yarn
+      verifier: fnmVerifier(worktreeFor, { run, has: () => false, runner: dockerNode() }),
       warden: warden({
         host,
         sonar,

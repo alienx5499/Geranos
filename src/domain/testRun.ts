@@ -47,6 +47,8 @@ export interface TestRun {
   steps: StepRun[];
   /** names the runner printed as failing, if it printed any */
   failing: string[];
+  /** packages the install added that the lockfile before it lacked */
+  newPackages?: string[];
 }
 
 export type VerifyReason =

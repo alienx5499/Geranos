@@ -50,7 +50,8 @@ export type EditResult = {
   /** files changed outside the planned pin moves and setup files, with the Worker's reason */
   otherFiles?: OtherFile[];
 };
-export type VerifyResult = { passed: boolean; failing: string[] };
+/** `newPackages`: names the install added that the lockfile before it lacked, for the report. */
+export type VerifyResult = { passed: boolean; failing: string[]; newPackages?: string[] };
 /** `sha`: the head commit pushed, when known; the gate waits for SonarQube to analyse that one. */
 export type PullRequest = { pr: string; sha?: string | null };
 export type MergeResult = { merged: boolean; reason?: string };

@@ -1,7 +1,18 @@
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Verifier } from "../application/ports";
-import { failingTests, tailLines } from "../domain/testOutput";
+import {
+  type Installer,
+  ignoreScripts,
+  installerOf,
+  REBUILD_ALLOWLIST,
+  rebuildCommand,
+  registryEnv,
+  relockGate,
+} from "../domain/installPolicy";
+import { addedPackages, foreignHosts, isParsedLockfile, lockPackages } from "../domain/supplyChain";
+import { failingTests, staleLockfile, tailLines } from "../domain/testOutput";
 import {
   detectPackageManager,
   type PackageManager,
@@ -9,6 +20,7 @@ import {
   type TestRun,
   verdictOf,
 } from "../domain/testRun";
+import { containerName, fnmNode, type NodeRunner, type StepEnv } from "./dockerNode";
 import { type RunProcess, runProcess } from "./process";
 
 const TAIL_LINES = 40;
@@ -18,11 +30,17 @@ const RUN_ENV = { CI: "1", NO_COLOR: "1", FORCE_COLOR: "0" };
 
 export interface VerifierOptions {
   fnm?: string;
+  /** where Node runs; default fnm on the host */
+  runner?: NodeRunner;
+  /** names the container of each step */
+  repo?: string;
   /** per step */
   timeoutMs?: number;
   run?: RunProcess;
   /** is this binary on PATH */
   has?: (bin: string) => boolean;
+  /** the clock the relock age gate counts back from */
+  now?: () => Date;
 }
 
 const onPath = (bin: string) => Bun.which(bin) !== null;
@@ -31,46 +49,111 @@ const onPath = (bin: string) => Bun.which(bin) !== null;
 export const toolArgv = (pm: PackageManager, has: (bin: string) => boolean): string[] =>
   (pm === "pnpm" || pm === "yarn") && !has(pm) ? ["corepack", pm] : [pm];
 
+/** Every install runs with dependency scripts off; the allowlisted rebuild runs the few that need them. */
 export function installArgv(
-  pm: PackageManager,
+  i: Installer,
   locked: boolean,
   has: (bin: string) => boolean,
+  relock = false,
 ): string[] {
-  const tool = toolArgv(pm, has);
-  if (pm === "npm") return [...tool, locked ? "ci" : "install"];
-  return [...tool, "install", "--frozen-lockfile"];
+  const tool = toolArgv(i.pm, has);
+  if (i.pm === "npm") return [...tool, locked ? "ci" : "install", ...ignoreScripts(i)];
+  const lock = i.berry
+    ? ["--immutable", "--no-immutable"]
+    : ["--frozen-lockfile", "--no-frozen-lockfile"];
+  return [...tool, "install", lock[relock ? 1 : 0] ?? "", ...ignoreScripts(i)];
 }
 
-async function readTestScript(dir: string): Promise<boolean> {
+async function readPackage(
+  dir: string,
+): Promise<{ hasTestScript: boolean; packageManager?: string }> {
   try {
     const pkg = JSON.parse(await readFile(join(dir, "package.json"), "utf8"));
-    return typeof pkg?.scripts?.test === "string";
+    const packageManager = typeof pkg?.packageManager === "string" ? pkg.packageManager : undefined;
+    return { hasTestScript: typeof pkg?.scripts?.test === "string", packageManager };
   } catch {
-    return false;
+    return { hasTestScript: false };
   }
 }
 
-/** Installs and runs the repo's own `test` script on Node `major` through fnm. Facts only, no verdict. */
+const readText = (path: string) => readFile(path, "utf8").catch(() => "");
+
+/** Fails closed: a lockfile that fetches from anywhere but the npm or yarn registry is not trusted. */
+function assertRegistryOnly(file: string, text: string) {
+  const hosts = foreignHosts(text);
+  if (hosts.length)
+    throw new Error(
+      `verify: ${file} fetches from ${hosts.join(", ")}; only the npm and yarn registries are trusted`,
+    );
+}
+
+/** Installs and runs the repo's own `test` script on Node `major` through the runner. Facts only, no verdict. */
 export async function runRepoTests(
   dir: string,
   major: number,
   options: VerifierOptions = {},
 ): Promise<TestRun> {
   const { fnm = "fnm", timeoutMs = TEN_MINUTES, run = runProcess, has = onPath } = options;
-  const [names, hasTestScript] = await Promise.all([readdir(dir), readTestScript(dir)]);
-  const { pm, locked } = detectPackageManager(new Set(names));
+  const { runner = fnmNode(fnm), repo = "repo", now = () => new Date() } = options;
+  const [names, pkg] = await Promise.all([readdir(dir), readPackage(dir)]);
+  const { pm, locked, lockfile } = detectPackageManager(new Set(names));
+  const { hasTestScript } = pkg;
   const result: TestRun = { packageManager: pm, hasTestScript, steps: [], failing: [] };
   if (!hasTestScript) return result;
+  const before = lockfile ? await readText(join(dir, lockfile)) : "";
+  // the agent pass may have edited the lockfile; nothing installs from it unchecked
+  if (lockfile) assertRegistryOnly(lockfile, before);
 
-  const using = [fnm, "exec", `--using=${major}`, "--"];
-  const plan: [StepRun["step"], string[]][] = [
-    ["node", [fnm, "install", String(major)]],
-    ["install", [...using, ...installArgv(pm, locked, has)]],
-    ["test", [...using, ...toolArgv(pm, has), "run", "test"]],
+  const installer = installerOf(pm, new Set(names), pkg.packageManager);
+  const gate = relockGate(installer, pkg.packageManager, now());
+  const fetching = (env: string[] = []): StepEnv => ({
+    network: "bridge",
+    env: [...registryEnv(installer), ...env],
+  });
+  const stamp = Date.now();
+  // no StepEnv means no network: the test step runs offline
+  const on = (step: string, cmd: string[], env?: StepEnv) =>
+    runner.argv(major, cmd, dir, containerName(repo, step, stamp), env);
+  const install = [...installArgv(installer, locked, has), ...(locked ? [] : gate.args)];
+  const plan: [StepRun["step"], string[], string][] = [
+    ["node", runner.prepare(major), ""],
+    [
+      "install",
+      on("install", install, fetching(locked ? [] : gate.env)),
+      containerName(repo, "install", stamp),
+    ],
+    ["test", on("test", [...toolArgv(pm, has), "run", "test"]), containerName(repo, "test", stamp)],
   ];
+  // A moved pin can change package.json; the agent has no network, so the lockfile is refreshed here.
+  const relock: [StepRun["step"], string[], string] = [
+    "install",
+    on("relock", [...installArgv(installer, false, has, true), ...gate.args], fetching(gate.env)),
+    containerName(repo, "relock", stamp),
+  ];
+  /** Checks the lockfile the install left, records new packages, and returns the allowlisted rebuild. */
+  const afterInstall = async (): Promise<string[] | null> => {
+    const { lockfile: file } = detectPackageManager(new Set(await readdir(dir)));
+    const text = file ? await readText(join(dir, file)) : "";
+    if (file) assertRegistryOnly(file, text);
+    const parsed = file && isParsedLockfile(file) ? file : null;
+    if (parsed) result.newPackages = addedPackages(parsed, before, text);
+    const installed = new Set([
+      ...(parsed ? lockPackages(parsed, text) : []),
+      // bun.lock is not parsed; a top-level install still shows
+      ...REBUILD_ALLOWLIST.filter((n) => existsSync(join(dir, "node_modules", n))),
+    ]);
+    const cmd = rebuildCommand(installer, installed);
+    if (!cmd) return null;
+    return [...(cmd.tool === "npm" ? ["npm"] : toolArgv(pm, has)), ...cmd.args];
+  };
+  let installChecked = false;
   // Sequential on purpose: each step needs the one before it.
-  for (const [step, argv] of plan) {
+  for (let i = 0; i < plan.length; i++) {
+    const [step, argv, name] = plan[i] as [StepRun["step"], string[], string];
     const p = await run(argv, { cwd: dir, timeoutMs, env: RUN_ENV });
+    const cleanup = name ? runner.cleanup(name) : [];
+    if (p.end.kind !== "exit" && cleanup.length)
+      await run(cleanup, { cwd: dir, timeoutMs, env: RUN_ENV });
     result.steps.push({
       step,
       argv,
@@ -80,7 +163,29 @@ export async function runRepoTests(
       stderrTail: tailLines(p.stderr, TAIL_LINES),
     });
     if (step === "test") result.failing = failingTests(`${p.stdout}\n${p.stderr}`);
-    if (p.end.kind !== "exit" || p.end.code !== 0) break;
+    const failed = p.end.kind !== "exit" || p.end.code !== 0;
+    if (
+      failed &&
+      step === "install" &&
+      argv !== relock[1] &&
+      staleLockfile(`${p.stdout}\n${p.stderr}`)
+    ) {
+      // the relock step replaces this one in the record; its argv shows the lockfile was refreshed
+      result.steps.pop();
+      plan.splice(i + 1, 0, relock);
+      continue;
+    }
+    if (failed) break;
+    if (step === "install" && !installChecked) {
+      installChecked = true;
+      const rebuild = await afterInstall();
+      if (rebuild)
+        plan.splice(i + 1, 0, [
+          "install",
+          on("rebuild", rebuild, fetching()),
+          containerName(repo, "rebuild", stamp),
+        ]);
+    }
   }
   return result;
 }
@@ -91,9 +196,15 @@ export const fnmVerifier = (
   options: VerifierOptions = {},
 ): Verifier => ({
   async verify(job) {
-    const { passed, failing } = verdictOf(
-      await runRepoTests(worktreeFor(job.repo), job.target, options),
-    );
-    return { passed, failing };
+    const run = await runRepoTests(worktreeFor(job.repo), job.target, {
+      repo: job.repo,
+      ...options,
+    });
+    const { passed, failing } = verdictOf(run);
+    return {
+      passed,
+      failing,
+      ...(run.newPackages?.length ? { newPackages: run.newPackages } : {}),
+    };
   },
 });
