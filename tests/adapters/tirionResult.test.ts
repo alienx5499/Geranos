@@ -191,5 +191,15 @@ describe("permissionLines", () => {
         "tool: shell\n  permission: allowed once MCP(mcp__s__x)\nerror: permission denied\n",
       ),
     ).toEqual(["permission: allowed once MCP(mcp__s__x)"]));
+  test("a denied ask did nothing, so it is not kept", () =>
+    expect(
+      permissionLines(
+        "permission: shell · denied once: approval required; network egress needs `--allow-network=<host>`\n",
+      ),
+    ).toEqual([]));
+  test("an allowed ask that only mentions denied is kept", () =>
+    expect(permissionLines('permission: allowed once Shell("echo denied")\n')).toEqual([
+      'permission: allowed once Shell("echo denied")',
+    ]));
   test("none", () => expect(permissionLines("")).toEqual([]));
 });

@@ -59,6 +59,8 @@ const EXIT_MEANINGS: ReadonlyMap<number, ExitMeaning> = new Map([
 ]);
 const NEWLINE = /\r?\n/;
 const PERMISSION_LINE = /^\s*permission:/;
+// Tirion's own form only ("permission: shell · denied once"), so an allowed ask naming "denied" stays
+const DENIED = /^\s*permission: [\w-]+ · denied /;
 const STDERR_LINES = 8;
 
 const str = (v: unknown) => (typeof v === "string" ? v : null);
@@ -174,5 +176,6 @@ export function failureText(e: TirionError, stderr: string): string {
 export const permissionLines = (stderr: string): string[] =>
   stderr
     .split(NEWLINE)
-    .filter((l) => PERMISSION_LINE.test(l))
+    // a denied ask did nothing; only what was let through can have reached outside the worktree
+    .filter((l) => PERMISSION_LINE.test(l) && !DENIED.test(l))
     .map((l) => l.trim());
