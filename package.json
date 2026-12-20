@@ -11,8 +11,10 @@
     "survey": "bun run src/cli.ts",
     "night": "bun run src/cli.ts",
     "test": "bun test",
+    "site": "bun run scripts/build-site.ts",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
+    "format": "biome format --write .",
     "fix": "biome check --write .",
     "check": "biome check . && tsc --noEmit && bun test"
   },
