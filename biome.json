@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!tests/fixtures", "!bun.lock", "!runs", "!site"]
+    "includes": ["**", "!tests/fixtures", "!bun.lock", "!runs", "!site", "!docs/tirion-sessions"]
   },
   "formatter": {
     "enabled": true,
