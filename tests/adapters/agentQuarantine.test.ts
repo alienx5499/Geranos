@@ -1,5 +1,15 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import {
@@ -84,5 +94,31 @@ describe("quarantine and restore", () => {
     expect(await quarantineAgentConfig(wt, q)).toEqual(["CLAUDE.md"]);
     await restoreAgentConfig(wt, q);
     expect(readFileSync(join(wt, "CLAUDE.md"), "utf8")).toBe("original");
+  });
+  test("a folder the agent swapped for a symlink fails the restore and nothing outside is touched", async () => {
+    const wt = tree({ "pkg/AGENTS.md": "original" });
+    const outside = tree({ "AGENTS.md": "keep", ".claude/keep.txt": "keep" });
+    const q = join(root, `q${n}`);
+    await quarantineAgentConfig(wt, q);
+    rmSync(join(wt, "pkg"), { recursive: true });
+    symlinkSync(outside, join(wt, "pkg"));
+    await expect(restoreAgentConfig(wt, q)).rejects.toThrow(
+      "quarantine: pkg/AGENTS.md would be restored through a symlink; refusing",
+    );
+    expect(readFileSync(join(outside, "AGENTS.md"), "utf8")).toBe("keep");
+    expect(readFileSync(join(outside, ".claude/keep.txt"), "utf8")).toBe("keep");
+    expect(readdirSync(outside).sort()).toEqual([".claude", "AGENTS.md"]);
+    expect(readFileSync(join(q, "pkg/AGENTS.md"), "utf8")).toBe("original");
+  });
+  test("config the agent swapped for a symlink is replaced, and the link's target is left alone", async () => {
+    const wt = tree({ "CLAUDE.md": "original" });
+    const outside = tree({ "target.md": "keep" });
+    const q = join(root, `q${n}`);
+    await quarantineAgentConfig(wt, q);
+    symlinkSync(join(outside, "target.md"), join(wt, "CLAUDE.md"));
+    await restoreAgentConfig(wt, q);
+    expect(lstatSync(join(wt, "CLAUDE.md")).isSymbolicLink()).toBe(false);
+    expect(readFileSync(join(wt, "CLAUDE.md"), "utf8")).toBe("original");
+    expect(readFileSync(join(outside, "target.md"), "utf8")).toBe("keep");
   });
 });

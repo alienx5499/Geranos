@@ -22,9 +22,22 @@ async function move(from: string, to: string) {
   await rename(from, to);
 }
 
+// The agent may swap a folder for a symlink; a restore through it would delete and write outside the worktree.
+async function assertRealFolders(worktree: string, path: string) {
+  const folders = path.split("/").slice(0, -1);
+  for (let i = 1; i <= folders.length; i++) {
+    const st = await lstat(join(worktree, ...folders.slice(0, i))).catch(() => null);
+    if (!st) return;
+    if (!st.isDirectory())
+      throw new Error(`quarantine: ${path} would be restored through a symlink; refusing`);
+  }
+}
+
 /** Puts quarantined config back where it was, over any copy the agent wrote, then drops `qdir`. */
 export async function restoreAgentConfig(worktree: string, qdir: string): Promise<void> {
-  for (const path of await findAgentConfig(qdir)) {
+  const paths = await findAgentConfig(qdir);
+  for (const path of paths) await assertRealFolders(worktree, path);
+  for (const path of paths) {
     const dest = join(worktree, path);
     if (await lstat(dest).catch(() => null)) await rm(dest, { recursive: true, force: true });
     await move(join(qdir, path), dest);
