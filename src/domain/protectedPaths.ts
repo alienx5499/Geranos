@@ -1,3 +1,4 @@
+import { WORKFLOW_FILE } from "./parsers";
 import { SONAR_WORKFLOW } from "./sonarSetup";
 
 /** Agent and IDE config a repo can plant (the AI Hulud worm writes these) at the repo root. */
@@ -52,8 +53,7 @@ export function untrustedPaths(
   );
 }
 
-/** A CI workflow file; only these may be cleared, and only by `onlyPinLinesChanged`. */
-export const WORKFLOW_FILE = /^\.github\/workflows\/[^/]+\.ya?ml$/;
+export { WORKFLOW_FILE };
 
 /**
  * True when the only lines that differ are pin lines, each now holding exactly its replacement in place of

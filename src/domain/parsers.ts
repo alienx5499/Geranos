@@ -3,11 +3,12 @@ import { extractMajors } from "./version";
 
 const base = (file: string) => file.split("/").at(-1) ?? file;
 const VERSION_FILES = new Set([".nvmrc", ".node-version", ".tool-versions", "package.json"]);
-const WORKFLOW = /^\.github\/workflows\/[^/]+\.ya?ml$/;
+/** A CI workflow file; only these may be cleared, and only by `onlyPinLinesChanged`. */
+export const WORKFLOW_FILE = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 
 export function isPinFile(file: string): boolean {
   const name = base(file);
-  return DOCKERFILE_NAME.test(name) || VERSION_FILES.has(name) || WORKFLOW.test(file);
+  return DOCKERFILE_NAME.test(name) || VERSION_FILES.has(name) || WORKFLOW_FILE.test(file);
 }
 
 function pinOf(file: string, kind: PinKind, line: number, raw: string): Pin[] {
@@ -99,5 +100,5 @@ export function parsePins(file: string, src: string): Pin[] {
   if (name === ".node-version") return versionFile(file, "node-version", src);
   if (name === ".tool-versions") return toolVersions(file, src);
   if (name === "package.json") return packageJson(file, src);
-  return WORKFLOW.test(file) ? workflow(file, src) : [];
+  return WORKFLOW_FILE.test(file) ? workflow(file, src) : [];
 }
