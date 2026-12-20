@@ -41,6 +41,13 @@ describe("supervisedRun", () => {
     expect(JSON.stringify(trace.events)).not.toContain(dir);
   });
 
+  test("a short command comes back as soon as it ends, not on the parent watch's next tick", async () => {
+    const run = supervisedRun({ supervisor });
+    const p = await run(["/bin/sh", "-c", "sleep 0.05; echo done"], opts());
+    expect(p.stdout).toBe("done\n");
+    expect(p.ms).toBeLessThan(600);
+  });
+
   test("the command sees only the env it is given, not Geranos's secrets", async () => {
     process.env.GERANOS_TEST_SECRET = "s3cret";
     const run = supervisedRun({ supervisor, env: { TIRION_X: "1" } });

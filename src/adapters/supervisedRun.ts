@@ -11,9 +11,10 @@ import type { RunProcess } from "./process";
  * Runs `"$@"` and watches the pid in `$1`. If that process dies, even by SIGKILL, the watcher kills its own
  * process group, which holds the command and everything it started. macOS has no parent-death signal, and the
  * supervisor's sandbox starts each command in a group of its own, so nothing else would stop it.
+ * The watch runs beside the command with no output streams, so the run ends the moment the command does.
  */
 export const WATCHDOG =
-  'p=$1; shift; "$@" & c=$!; while kill -0 "$p" 2>/dev/null; do kill -0 "$c" 2>/dev/null || { wait "$c"; exit $?; }; sleep 1; done; kill -KILL 0';
+  'p=$1; shift; "$@" & c=$!; { while kill -0 "$p" 2>/dev/null; do sleep 1; done; kill -KILL 0; } </dev/null >/dev/null 2>&1 & w=$!; wait "$c"; s=$?; kill "$w" 2>/dev/null; exit $s';
 
 export interface SupervisedOptions {
   /** Omega's supervisor: one durable session per run, swept on the next start if the process died */
