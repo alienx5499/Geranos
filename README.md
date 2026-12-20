@@ -16,8 +16,6 @@
 
 <p align="center"><img src="docs/hero.jpg" alt="A harbour crane on a stone quay at night under a full moon, with shipping containers on a wooden pier" width="100%"></p>
 
-<!-- AI Code Assurance badge: copy its Markdown from the project's Summary page once the label is on -->
-
 **Geranos is a night crew for one dull chore: a repo still pinned to a Node version that no longer gets security fixes. An Omega workflow runs six roles per repo. Tirion makes the edit, the repo's own tests run on Node 24 in Docker, and a Warden opens the PR and merges it only when the SonarQube Cloud gate reads OK. On 19 Dec it ran alone for about 6 h 18 min across 9 repos and moved 20 dead Node pins in 7 merged PRs.**
 
 Built for WeMakeDevs Night Shift.
@@ -26,7 +24,7 @@ Built for WeMakeDevs Night Shift.
 
 - **Site:** https://geranos.0xprabal.com (every morning report from the 19 Dec run)
 - **Repo:** https://github.com/alienx5499/Geranos
-- **SonarQube Cloud project:** https://sonarcloud.io/summary/new_code?id=alienx5499_Geranos
+- **SonarQube Cloud project:** https://sonarcloud.io/summary/new_code?id=alienx5499_Geranos (quality gate: the built-in Sonar way)
 - **Video:** https://youtu.be/W-yjeBVfMik (2:58)
 
 https://github.com/user-attachments/assets/0f246c21-c6f3-4cb6-8e20-c2a998b30e2c
@@ -149,11 +147,11 @@ Star counts were fetched from the GitHub API on 19 Dec 2026 at 19:05 UTC.
 | [missive/emoji-mart](https://github.com/missive/emoji-mart)                     |  9,397 | 2026-11-16 | merged, tests passed on the second pass after an install failure                |
 | [banga/git-split-diffs](https://github.com/banga/git-split-diffs)               |  2,749 | 2026-10-11 | merged                                                                          |
 | [less/less.js](https://github.com/less/less.js)                                 | 17,000 | 2026-12-14 | merged                                                                          |
+| [lokesh/color-thief](https://github.com/lokesh/color-thief)                     | 13,681 | 2026-08-03 | no PR: the tests need the Cypress binary, and the test step has no network      |
 | [http-party/http-server](https://github.com/http-party/http-server)             | 14,245 | 2026-04-15 | merged, gate passed on the third pass after the agent fixed the issues it added |
 | [pmndrs/react-postprocessing](https://github.com/pmndrs/react-postprocessing)   |  1,990 | 2026-10-21 | merged                                                                          |
-| [ctrlplusb/easy-peasy](https://github.com/ctrlplusb/easy-peasy)                 |  5,039 | 2026-06-30 | merged                                                                          |
 | [broofa/mime](https://github.com/broofa/mime)                                   |  2,361 | 2026-10-30 | left open: the gate failed all 5 passes on new-code coverage                    |
-| [lokesh/color-thief](https://github.com/lokesh/color-thief)                     | 13,681 | 2026-08-03 | no PR: the tests need the Cypress binary, and the test step has no network      |
+| [ctrlplusb/easy-peasy](https://github.com/ctrlplusb/easy-peasy)                 |  5,039 | 2026-06-30 | merged                                                                          |
 
 ## The 19 Dec live run
 
@@ -167,11 +165,11 @@ The run script gives each repo a fixed slot of 0.7 h (42 min), which is why the 
 | missive/emoji-mart           | [#2](https://github.com/alienx5499/emoji-mart/pull/2)           | merged, tests passed on the second pass after an install failure                |
 | banga/git-split-diffs        | [#2](https://github.com/alienx5499/git-split-diffs/pull/2)      | merged                                                                          |
 | less/less.js                 | [#1](https://github.com/alienx5499/less.js/pull/1)              | merged                                                                          |
+| lokesh/color-thief           | none                                                            | no PR: the tests need the Cypress binary, and the test step has no network      |
 | http-party/http-server       | [#1](https://github.com/alienx5499/http-server/pull/1)          | merged, gate passed on the third pass after the agent fixed the issues it added |
 | pmndrs/react-postprocessing  | [#1](https://github.com/alienx5499/react-postprocessing/pull/1) | merged                                                                          |
-| ctrlplusb/easy-peasy         | [#1](https://github.com/alienx5499/easy-peasy/pull/1)           | merged                                                                          |
 | broofa/mime                  | [#1](https://github.com/alienx5499/mime/pull/1)                 | left open: the gate failed all 5 passes on new-code coverage                    |
-| lokesh/color-thief           | none                                                            | no PR: the tests need the Cypress binary, and the test step has no network      |
+| ctrlplusb/easy-peasy         | [#1](https://github.com/alienx5499/easy-peasy/pull/1)           | merged                                                                          |
 
 8 PRs opened, 7 merged. Each repo's morning report, ledger and agent trace is in [`runs/2026-12-19/runs/`](runs/2026-12-19/runs/).
 
@@ -207,7 +205,7 @@ The agent runs on the host, not in a sandbox. Geranos hides agent config files f
 
 ### Check it yourself
 
-All of these run from the repo root. I ran each one on 19 Dec.
+All of these run from the repo root.
 
 ```sh
 bun install
@@ -281,7 +279,7 @@ Every repo, PR, test run and Sonar result in this README comes from a real run. 
 
 One test is the exception, and it is labelled: the poisoned-repo test uses a fake repo with a harmless stand-in payload. I did not run real malware.
 
-Before the live run there was a first unattended night, 18 Dec 22:06 to 19 Dec 03:11 IST. It opened and merged 4 PRs: [pixel-art-react#2](https://github.com/alienx5499/pixel-art-react/pull/2), [react-error-boundary#2](https://github.com/alienx5499/react-error-boundary/pull/2), [emoji-mart#1](https://github.com/alienx5499/emoji-mart/pull/1) and [git-split-diffs#1](https://github.com/alienx5499/git-split-diffs/pull/1). That night's logs are not in this repo; the PRs and their timestamps are the record. Two repos failed, and I kept the failures: svgr (the agent touched a CI workflow, so the trust check failed the pass) and twind (pnpm 7 breaks on Node 24 with `ERR_INVALID_THIS`).
+Before the live run there was a first unattended night, 18 Dec 22:06 to 19 Dec 03:11 IST. It opened and merged 4 PRs: [pixel-art-react#2](https://github.com/alienx5499/pixel-art-react/pull/2), [react-error-boundary#2](https://github.com/alienx5499/react-error-boundary/pull/2), [emoji-mart#1](https://github.com/alienx5499/emoji-mart/pull/1) and [git-split-diffs#1](https://github.com/alienx5499/git-split-diffs/pull/1). That night's logs are not in this repo; the PRs and their timestamps are the record. Two repos failed: svgr (the agent touched a CI workflow, so the trust check failed the pass) and twind (pnpm 7 breaks on Node 24 with `ERR_INVALID_THIS`). A failed pass opens no PR, so these two failures have no public record beyond this note.
 
 ## Project layout
 
@@ -355,7 +353,7 @@ The store is encrypted, so this needs the same `OMEGA_STORE_KEY` the night used.
 bun run check
 ```
 
-This runs Biome, the TypeScript check and every test. On 20 Dec: Biome reported no errors or warnings, `tsc --noEmit` passed, and `bun test` ran 716 tests across 63 files, with 715 passing and 1 skipped. The skipped test is the poisoned-repo case that needs real Docker; run it with `GERANOS_DOCKER_TESTS=1`.
+This runs Biome, the TypeScript check and every test. On 20 Dec: Biome reported no errors or warnings, `tsc --noEmit` passed, and `bun test` ran 716 tests across 63 files, with 715 passing and 1 skipped. The [CI run for commit c9bacca](https://github.com/alienx5499/Geranos/actions/runs/50665280553) shows the same counts on Ubuntu and macOS. The skipped test is the poisoned-repo case that needs real Docker; run it with `GERANOS_DOCKER_TESTS=1`.
 
 ## Limits
 
