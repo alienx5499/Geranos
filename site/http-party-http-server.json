@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-19",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 1,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 3,
+    "changed": 3,
+    "merged": 3
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 20,
+      "eol": "2026-04-30",
+      "days": 233
+    },
+    {
+      "major": 16,
+      "eol": "2023-09-11",
+      "days": 1195
+    }
+  ],
+  "untrusted": [],
+  "caught": [
+    "http-party/http-server: the gate caught 1 new issue on pass 1: AaKODej_CHlC6LN3wb8_",
+    "http-party/http-server: gate pass 1 failed on: new_security_rating is 2, limit 1",
+    "http-party/http-server: the gate caught 2 new issues on pass 2: AaKOED39KEsU7_AKrDte, AaKOED39KEsU7_AKrDtf",
+    "http-party/http-server: gate pass 2 failed on: new_security_rating is 3, limit 1"
+  ],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "http-party/http-server",
+      "outcome": "merged",
+      "moves": [
+        {
+          "file": ".github/workflows/node.js.yml",
+          "line": 20,
+          "major": 20,
+          "from": "[20.x, 22.x, 24.x]",
+          "to": "[24.x]",
+          "changed": true
+        },
+        {
+          "file": "Dockerfile",
+          "line": 1,
+          "major": 16,
+          "from": "node:16-alpine",
+          "to": "node:24-alpine",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 32,
+          "major": 16,
+          "from": ">=16.20.2",
+          "to": ">=24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "failing": []
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "failing": []
+        },
+        {
+          "attempt": 3,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "ERROR",
+          "passed": false,
+          "reason": "gate status ERROR: 1 failed conditions, 1 new issues",
+          "failedConditions": ["new_security_rating is 2, limit 1"],
+          "fixed": [],
+          "introduced": ["AaKODej_CHlC6LN3wb8_"],
+          "unchanged": []
+        },
+        {
+          "attempt": 2,
+          "status": "ERROR",
+          "passed": false,
+          "reason": "gate status ERROR: 1 failed conditions, 2 new issues",
+          "failedConditions": ["new_security_rating is 3, limit 1"],
+          "fixed": ["AaKODej_CHlC6LN3wb8_"],
+          "introduced": ["AaKOED39KEsU7_AKrDte", "AaKOED39KEsU7_AKrDtf"],
+          "unchanged": []
+        },
+        {
+          "attempt": 3,
+          "status": "OK",
+          "passed": true,
+          "reason": "",
+          "failedConditions": [],
+          "fixed": ["AaKODej_CHlC6LN3wb8_", "AaKOED39KEsU7_AKrDte", "AaKOED39KEsU7_AKrDtf"],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/http-server/pull/1",
+      "merge": {
+        "merged": true,
+        "reason": null
+      },
+      "workerPasses": 3,
+      "handBacks": 2,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [],
+      "otherFiles": []
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

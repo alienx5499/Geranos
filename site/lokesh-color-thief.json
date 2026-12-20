@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-19",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 0,
+    "blocked": 1,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 4,
+    "changed": 4,
+    "merged": 0
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 20,
+      "eol": "2026-04-30",
+      "days": 233
+    },
+    {
+      "major": 18,
+      "eol": "2025-04-30",
+      "days": 598
+    }
+  ],
+  "untrusted": [],
+  "caught": [
+    "lokesh/color-thief: the Verifier caught 1 failing test on pass 1: test: Exception during run: Error: Cannot find module '../dist/index.cjs'",
+    "lokesh/color-thief: the Verifier caught 2 failing tests on pass 2: test: Properly caching the binary will fix this error and avoid downloading and unzipping Cypress., test: https://on.cypress.io/not-installed-ci-error",
+    "lokesh/color-thief: the Verifier caught 2 failing tests on pass 3: test: Properly caching the binary will fix this error and avoid downloading and unzipping Cypress., test: https://on.cypress.io/not-installed-ci-error"
+  ],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "lokesh/color-thief",
+      "outcome": "tests-failed",
+      "moves": [
+        {
+          "file": ".github/workflows/ci.yml",
+          "line": 14,
+          "major": 18,
+          "from": "[18, 20]",
+          "to": "[24]",
+          "changed": true
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "line": 32,
+          "major": 20,
+          "from": "20",
+          "to": "24",
+          "changed": true
+        },
+        {
+          "file": ".nvmrc",
+          "line": 1,
+          "major": 18,
+          "from": "18.20.4",
+          "to": "24",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 97,
+          "major": 20,
+          "from": "^20.11.0",
+          "to": "^24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "failing": ["test: Exception during run: Error: Cannot find module '../dist/index.cjs'"]
+        },
+        {
+          "attempt": 2,
+          "passed": false,
+          "failing": [
+            "test: Properly caching the binary will fix this error and avoid downloading and unzipping Cypress.",
+            "test: https://on.cypress.io/not-installed-ci-error"
+          ]
+        },
+        {
+          "attempt": 3,
+          "passed": false,
+          "failing": [
+            "test: Properly caching the binary will fix this error and avoid downloading and unzipping Cypress.",
+            "test: https://on.cypress.io/not-installed-ci-error"
+          ]
+        }
+      ],
+      "gates": [],
+      "pr": null,
+      "merge": null,
+      "workerPasses": 3,
+      "handBacks": 2,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [],
+      "otherFiles": [
+        {
+          "file": ".mocharc.yml",
+          "reason": "already changed before this session. It loads `scripts/ensure-dist.cjs` so Mocha builds `dist/` first."
+        },
+        {
+          "file": "package-lock.json",
+          "reason": "`@types/node` ^24 and `undici-types` resolved to match the `package.json` pin."
+        },
+        {
+          "file": "scripts/ensure-dist.cjs",
+          "reason": "already added before this session. It builds `dist/` if the bundles are missing."
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

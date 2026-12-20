@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-19",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 1,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 1,
+    "changed": 1,
+    "merged": 1
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 16,
+      "eol": "2023-09-11",
+      "days": 1195
+    }
+  ],
+  "untrusted": [
+    "missive/emoji-mart: Tirion was allowed 1 request with nobody there to approve: permission: shell · allowed once without asking"
+  ],
+  "caught": [
+    "missive/emoji-mart: the Verifier caught 6 failing tests on pass 1: install: npm error gyp ERR! node -v v24.24.0, install: npm error gyp ERR! node-gyp -v v12.4.0, install: npm error gyp ERR! $npm_package_name @parcel/watcher, install: npm error gyp ERR! $npm_package_version 2.0.7, install: npm error gyp ERR! not ok, install: npm error A complete log of this run can be found in: /home/node/.npm/_logs/2026-12-19T08_37_18_473Z-debug-0.log"
+  ],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "missive/emoji-mart",
+      "outcome": "merged",
+      "moves": [
+        {
+          "file": ".node-version",
+          "line": 1,
+          "major": 16,
+          "from": "16.13.0",
+          "to": "24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "failing": [
+            "install: npm error gyp ERR! node -v v24.24.0",
+            "install: npm error gyp ERR! node-gyp -v v12.4.0",
+            "install: npm error gyp ERR! $npm_package_name @parcel/watcher",
+            "install: npm error gyp ERR! $npm_package_version 2.0.7",
+            "install: npm error gyp ERR! not ok",
+            "install: npm error A complete log of this run can be found in: /home/node/.npm/_logs/2026-12-19T08_37_18_473Z-debug-0.log"
+          ]
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "OK",
+          "passed": true,
+          "reason": "",
+          "failedConditions": [],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/emoji-mart/pull/2",
+      "merge": {
+        "merged": true,
+        "reason": null
+      },
+      "workerPasses": 2,
+      "handBacks": 1,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": ["permission: shell · allowed once without asking"],
+      "newPackages": [],
+      "otherFiles": [
+        {
+          "file": "package.json",
+          "reason": "added a `resolutions` entry forcing `@parcel/watcher` to ^2.5.1, which has prebuilds and so avoids the Node 24 node-gyp build failure."
+        },
+        {
+          "file": "yarn.lock",
+          "reason": "removed the stale `@parcel/watcher@^2.0.0` (2.0.7) entry so yarn re-resolves it to the new version."
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

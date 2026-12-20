@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-19",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 1,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 4,
+    "changed": 4,
+    "merged": 4
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 18,
+      "eol": "2025-04-30",
+      "days": 598
+    }
+  ],
+  "untrusted": [],
+  "caught": [],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "ctrlplusb/easy-peasy",
+      "outcome": "merged",
+      "moves": [
+        {
+          "file": ".nvmrc",
+          "line": 1,
+          "major": 18,
+          "from": "18",
+          "to": "24",
+          "changed": true
+        },
+        {
+          "file": "examples/nextjs-todo/package.json",
+          "line": 18,
+          "major": 18,
+          "from": "18.7.18",
+          "to": "24",
+          "changed": true
+        },
+        {
+          "file": "examples/react-native-todo/.node-version",
+          "line": 1,
+          "major": 18,
+          "from": "18",
+          "to": "24",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 72,
+          "major": 18,
+          "from": ">=18",
+          "to": ">=24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "OK",
+          "passed": true,
+          "reason": "",
+          "failedConditions": [],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/easy-peasy/pull/1",
+      "merge": {
+        "merged": true,
+        "reason": null
+      },
+      "workerPasses": 1,
+      "handBacks": 0,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [],
+      "otherFiles": [
+        {
+          "file": ".babelrc.js",
+          "reason": "the Babel test target was `node: 18`, so I set it to `24`."
+        },
+        {
+          "file": "CONTRIBUTING.md",
+          "reason": "the setup text said \"Node >= 18\", so I changed it to \"Node >= 24\"."
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

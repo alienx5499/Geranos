@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://geranos.0xprabal.com/sitemap.xml
