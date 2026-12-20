@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { baseBranch } from "./adapters/baseBranch";
 import { dockerNode } from "./adapters/dockerNode";
 import { endoflifeCycles } from "./adapters/endoflife";
 import { fileLedger } from "./adapters/fileLedger";
@@ -69,17 +70,6 @@ export interface NightResult {
   omega: { runStore: string; traceFile: string; futureAgi: boolean; nightLog: string };
 }
 
-const BASE_BRANCH = "main";
-
-/** The clone's default branch (`origin/HEAD`), so a `master` repo gets its PR on `master`. */
-export async function baseBranch(run: RunProcess, root: string): Promise<string> {
-  const p = await run(["git", "symbolic-ref", "--short", "refs/remotes/origin/HEAD"], {
-    cwd: root,
-    timeoutMs: 10_000,
-  });
-  const ref = p.end.kind === "exit" && p.end.code === 0 ? p.stdout.trim() : "";
-  return ref.replace(/^origin\//, "") || BASE_BRANCH;
-}
 const PLACEHOLDER_ORG = "your-sonar-organization";
 const NO_WAIT: AnalysisWait = { ...SONAR_WAIT, maxWaitMs: 0 };
 // The endoflife read runs before the crew's workflow, so Omega's step retry cannot cover it.

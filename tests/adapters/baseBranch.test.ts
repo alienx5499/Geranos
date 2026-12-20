@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { RunProcess } from "../src/adapters/process";
-import { baseBranch } from "../src/night";
+import { baseBranch } from "../../src/adapters/baseBranch";
+import type { RunProcess } from "../../src/adapters/process";
 
 const answer =
   (stdout: string, code = 0): RunProcess =>
