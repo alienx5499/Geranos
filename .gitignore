@@ -1,6 +1,28 @@
-node_modules
+# dependencies and build output
+node_modules/
+coverage/
+dist/
+*.tsbuildinfo
+
+# secrets: keep only the example file
 .env
-runs/
-coverage
-*.lock
-/site/
+.env.*
+!.env.example
+
+# Vercel project link
+.vercel/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# local commit script
+/commit.txt
+
+# the planted agent config in this test fixture must be committed,
+# even where a global gitignore hides CLAUDE.md and .claude/
+!tests/fixtures/poisoned-repo/CLAUDE.md
+!tests/fixtures/poisoned-repo/.claude/
