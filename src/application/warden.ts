@@ -1,23 +1,16 @@
 import { prLabels } from "../domain/prLabels";
 import { commitSubject, prBody, prTitle, trailSection } from "../domain/prText";
 import { gateDecision, namedKeys, notAnalysed, prTrail } from "../domain/sonar";
-import type { CodeHost, PullRequestAnalysis, Sonar, Warden } from "./ports";
+import type { CodeHost, PullRequestAnalysis, ShiftClock, Sonar, Warden } from "./ports";
 
 /** How long the gate waits for SonarQube to analyse the PR's head commit; injected so tests do not sleep. */
-export interface AnalysisWait {
+export interface AnalysisWait extends ShiftClock {
   pollMs: number;
   maxWaitMs: number;
-  sleep(ms: number): Promise<void>;
-  now(): number;
 }
 
 // CI scans take minutes; a gate that has heard nothing after ten says so instead of guessing.
-export const SONAR_WAIT: AnalysisWait = {
-  pollMs: 30_000,
-  maxWaitMs: 10 * 60_000,
-  sleep: (ms) => Bun.sleep(ms),
-  now: () => Date.now(),
-};
+export const SONAR_WAIT = { pollMs: 30_000, maxWaitMs: 10 * 60_000 };
 
 export interface WardenDeps {
   host: CodeHost;

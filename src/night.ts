@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { baseBranch } from "./adapters/baseBranch";
+import { realClock } from "./adapters/clock";
 import { dockerNode } from "./adapters/dockerNode";
 import { endoflifeCycles } from "./adapters/endoflife";
 import { fileLedger } from "./adapters/fileLedger";
@@ -19,8 +20,8 @@ import { retryStreamDrops } from "./adapters/workerRetry";
 import { type CrewRun, runCrew } from "./application/crew";
 import { decisionLines } from "./application/decisions";
 import { writeMorningReport } from "./application/morning";
-import type { JobReport, NightLog, NodeCycles } from "./application/ports";
-import { recheckPr, runShift, type ShiftClock } from "./application/recheck";
+import type { JobReport, NightLog, NodeCycles, ShiftClock } from "./application/ports";
+import { recheckPr, runShift } from "./application/recheck";
 import { withRetries } from "./application/retry";
 import { type AnalysisWait, SONAR_WAIT, warden } from "./application/warden";
 import { targetMajor } from "./domain/cycles";
@@ -71,9 +72,10 @@ export interface NightResult {
 }
 
 const PLACEHOLDER_ORG = "your-sonar-organization";
-const NO_WAIT: AnalysisWait = { ...SONAR_WAIT, maxWaitMs: 0 };
+const GATE_WAIT: AnalysisWait = { ...SONAR_WAIT, ...realClock };
+const NO_WAIT: AnalysisWait = { ...GATE_WAIT, maxWaitMs: 0 };
 // The endoflife read runs before the crew's workflow, so Omega's step retry cannot cover it.
-const CYCLES_RETRY = { attempts: 3, waitMs: 2_000, sleep: (ms: number) => Bun.sleep(ms) };
+const CYCLES_RETRY = { attempts: 3, waitMs: 2_000 };
 
 /** Wires the crew for one local repo and runs it. A dry run sends no GitHub writes. */
 export async function runNight(o: NightOptions): Promise<NightResult> {
@@ -136,6 +138,7 @@ async function crewNight(
   const cycles = o.cycles ?? endoflifeCycles();
   const fetched = await withRetries(() => cycles.fetch(), {
     ...CYCLES_RETRY,
+    sleep: (ms) => (o.clock ?? realClock).sleep(ms),
     onRetry: (attempt, e) =>
       log.record({
         kind: "retry",
@@ -183,7 +186,7 @@ async function crewNight(
       )
     : tirionStub;
   // the stand-in never analyses anything, so waiting for it would only stall the night
-  const wait = sonarConfig ? SONAR_WAIT : NO_WAIT;
+  const wait = sonarConfig ? GATE_WAIT : NO_WAIT;
   const reports: JobReport[] = [];
   const ledger = fileLedger(o.ledgerPath);
 
@@ -225,7 +228,7 @@ async function crewNight(
     );
   };
   await runShift(
-    o.clock ?? SONAR_WAIT,
+    o.clock ?? realClock,
     { hours: o.hours, everyMs: o.recheckMs ?? RECHECK_MS, untilMs: o.untilMs },
     { first, round: () => recheckPr({ ...roles, ledger, hash: sha256, log }, job) },
     log,

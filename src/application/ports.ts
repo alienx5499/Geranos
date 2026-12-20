@@ -13,6 +13,12 @@ export interface RepoFiles {
   read(path: string): Promise<string>;
 }
 
+/** The clock the gate's wait and the shift's rounds run on; injected so tests do not sleep. */
+export interface ShiftClock {
+  now(): number;
+  sleep(ms: number): Promise<void>;
+}
+
 export interface NodeCycles {
   fetch(): Promise<NodeCycle[]>;
 }

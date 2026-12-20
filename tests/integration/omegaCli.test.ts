@@ -48,6 +48,7 @@ test("a dry-run night is in Omega's run store, and the Omega CLI reads it back",
     updatedAt: "2026-12-18T01:00:00.000Z",
   } satisfies SubagentSessionRecord);
   let reads = 0;
+  const waits: number[] = [];
   const r = await runNight({
     root,
     repo: "acme/api",
@@ -65,7 +66,10 @@ test("a dry-run night is in Omega's run store, and the Omega CLI reads it back",
     },
     run: green,
     has: () => false,
+    // the retry waits on the night's clock, so the test does not sleep
+    clock: { now: () => Date.now(), sleep: async (ms) => void waits.push(ms) },
   });
+  expect(waits).toEqual([2_000]);
   expect(r.omega.runStore).toBe(join(root, "runs", "workflow-runs.json"));
   expect(r.omega.futureAgi).toBe(false);
 

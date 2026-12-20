@@ -240,10 +240,7 @@ describe("warden", () => {
 });
 
 describe("SONAR_WAIT", () => {
-  test("polls every 30 s for at most 10 min on the real clock", async () => {
+  test("polls every 30 s for at most 10 min", () => {
     expect([SONAR_WAIT.pollMs, SONAR_WAIT.maxWaitMs]).toEqual([30_000, 600_000]);
-    const before = SONAR_WAIT.now();
-    await SONAR_WAIT.sleep(5);
-    expect(SONAR_WAIT.now() - before).toBeGreaterThanOrEqual(4);
   });
 });

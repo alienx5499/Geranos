@@ -8,6 +8,7 @@ import type {
   JobReport,
   NightLog,
   Scribe,
+  ShiftClock,
   Verifier,
   Warden,
   Worker,
@@ -24,12 +25,6 @@ export interface RecheckDeps {
   warden: Warden;
   scribe: Scribe;
   log: NightLog;
-}
-
-/** Same clock shape the gate's wait uses; injected so tests do not sleep. */
-export interface ShiftClock {
-  now(): number;
-  sleep(ms: number): Promise<void>;
 }
 
 /**
