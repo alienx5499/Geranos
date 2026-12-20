@@ -56,6 +56,8 @@ export type EditResult = {
   asks?: string[];
   /** files changed outside the planned pin moves and setup files, with the Worker's reason */
   otherFiles?: OtherFile[];
+  /** the Tirion session that made this pass, and its cost estimate in dollars */
+  session?: { id: string; usd: number | null };
 };
 /** `newPackages`: names the install added that the lockfile before it lacked, for the report. */
 export type VerifyResult = { passed: boolean; failing: string[]; newPackages?: string[] };

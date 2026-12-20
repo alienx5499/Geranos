@@ -32,6 +32,7 @@ describe("parseTirionResult", () => {
         coverageIncomplete: false,
       },
       usage: expect.objectContaining({ turn: expect.anything() }),
+      usd: null,
     }));
   test("real failed result: classification, error and session id", () =>
     expect(parseTirionResult(FAILED)).toEqual({
@@ -44,7 +45,10 @@ describe("parseTirionResult", () => {
       approvalBypass: false,
       vortex: null,
       usage: expect.objectContaining({ session: expect.anything() }),
+      usd: null,
     }));
+  test("real 19 Dec result: Tirion's own cost estimate in dollars", () =>
+    expect(parseTirionResult(fixture("tirion/result.success.json"))?.usd).toBe(0.215469));
   test("missing fields become null, not guesses", () =>
     expect(parseTirionResult('{"final_text": 3}')).toEqual({
       status: null,
@@ -56,6 +60,7 @@ describe("parseTirionResult", () => {
       approvalBypass: false,
       vortex: null,
       usage: null,
+      usd: null,
     }));
   test("a failed run's reason, error and session id", () =>
     expect(

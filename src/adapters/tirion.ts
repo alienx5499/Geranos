@@ -252,6 +252,7 @@ export const tirionWorker = (
       vortex: outcome.result.vortex,
       asks,
       otherFiles: otherFiles(changed, planned, redact(outcome.result.finalText, secrets)),
+      session: { id: sessionId, usd: outcome.result.usd },
     };
   },
 });

@@ -19,6 +19,8 @@ export interface TirionResult {
   /** `vortex.analysis`; null when no analysis completed */
   vortex: VortexCheck | null;
   usage: unknown;
+  /** Tirion's own cost estimate for the turn, in dollars; null when it gave none */
+  usd: number | null;
 }
 
 export type ExitMeaning =
@@ -95,6 +97,11 @@ function vortexOf(v: unknown): VortexCheck | null {
   };
 }
 
+function usdOf(usage: unknown): number | null {
+  const micros = obj(obj(usage).turn).estimated_usd_micros;
+  return typeof micros === "number" ? micros / 1e6 : null;
+}
+
 /** Tolerant: unknown or missing fields become null; output that holds no JSON object gives null. */
 export function parseTirionResult(text: string): TirionResult | null {
   // A warning line before the JSON should not lose the result.
@@ -112,6 +119,7 @@ export function parseTirionResult(text: string): TirionResult | null {
     approvalBypass: json.approval_bypass === true,
     vortex: vortexOf(json.vortex),
     usage: json.usage ?? null,
+    usd: usdOf(json.usage),
   };
 }
 

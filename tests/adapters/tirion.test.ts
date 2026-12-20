@@ -103,6 +103,7 @@ describe("tirionWorker", () => {
       },
       asks: ["permission: allowed once MCP(mcp__sonarqube__x)"],
       otherFiles: [],
+      session: { id: "geranos-00e630cb4bec07f4", usd: null },
     });
     const argv = f.calls[1] ?? [];
     expect(argv.slice(0, 2)).toEqual(["tirion", "--prompt"]);
