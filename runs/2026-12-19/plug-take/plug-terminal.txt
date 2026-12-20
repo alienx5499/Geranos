@@ -1,0 +1,88 @@
+^D
+$ bun run src/cli.ts --dry-run <scratch>/plug/react-error-boundary --repo bvaughn/react-error-boundary --ledger <scratch>/plug/ledger.jsonl --runs <scratch>/plug/runs
+        ▄██▄▄▄                                                                                                                      
+       ▄▀▀█  ▀▀▀▄▄                                                                                                                  
+      █▀  █▄      ▀▀█▄▄▄▄▄██       ▀▄▄▄▄▄▄▄▀     ▄▀▀█▀▀█▀▄▄     ▀▄▄▄▄▄▄▄▀   ▄▀▀▒▀▀▄█▄▄▄▄▄   ▀▄▄▄▄▄▄▄▀     ▀▄▄▄▄▄▄▄▀     ▄▀▀█▀▀█▀▄▄  
+    ▄█▄▄▄▄██▄▄▄▄█████▀▀▀█▀▀       ██▓██▀██▓██   █ ░▒█  ▒█▓█░   ██▓██▀██▓█  █ ░ █   ░█▓██   ██▓██▀██▓██   ██▓██▀██▓██   █ ░▒█  ▒█▓█░ 
+   ████▀▀▀██▀▀▀▀        █        █▓▒▓     ▓▒▓█ █▒░▒░   ░▓▀▀▀  █▓▒▓ ▌ ▐ ▓▒ █░▒░█    █▓▒▓█  █▓▒▓     ▓▒▓█ █▓▒▓     ▓▒▓█ █▒░▒░░  ▀░▀▀▀ 
+   ████▄▄▄██            █        █▒░▒▓   ▓▒░▒█ █▒▓▒█▀■▀▀▀     █▒░▒▓       █▒▓▒█    █▒░▒░  █▒░▒▓   ▓▒░▒█ █▒░▒▓   ▓▒░▒█   ▀▀▀▀▀▄▄▄▄▄  
+   ▀▀▀████▀▀            █▄       █░ ░▓   ▓░ ░█ █▓█▓░    ▄▄■▄  █░ ░▓       █▓█▓█    █░ ░▒  █░ ░▓   ▓░ ░█ █░ ░▓   ▓░ ░█  ▄▄▄▄▄  ▐░▓█▓█
+      ████             █▄█        █ ░▒ ▄ ▒░ ██  █ ░▒▄ ▄▒░░▒▓▌ ██ ░░        █░▒░ ▄ ▄█ ░ ▓  ██ ░░   ░░ ██  █ ░▒ ▄ ▒░ █  ▐▓▒░░▒▄ ▄▒░ █▀
+    ████████▀                      ▀▄▄▄■▄■░█░█    ▀▄▄▄▄▀▀▀▀   ▄▄▀▄▄          ▀▀▀▀▀  ▀■▄█▄ ▄▄▀▄▄   ▄▄▀▄▄   ▀▄▄▄■▄▄▄▀     ▀▀▀▀▄▄▄▄▀   
+    ██▀   ██▄      ▄█████████▄       ▄▄  █▒█▒█                                                                                      
+   ▄██    ▀██      ██ █ █ █ ██     ▄▄▀▀▄▄▄▓▄▀█                                                                                      
+  ▄██      ███     ██ █ █ █ ██      ▀  ▀▀▀▀▀▀                                                                                       
+  ██        ██▄     ▀▀▀▀▀▀▀▀▀                                                                                                       
+▀█████     █████                                                                                                                    
+
+2026-12-19T18:50:09Z night: started on bvaughn/react-error-boundary, target Node 24, dry-run; Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.
+2026-12-19T18:50:09Z bvaughn/react-error-boundary survey#1 Surveyor: started
+2026-12-19T18:50:09Z bvaughn/react-error-boundary survey#1 Surveyor: done, 1 dead pins, target Node 24
+2026-12-19T18:50:09Z bvaughn/react-error-boundary edit#1 Worker: started
+
+$ pgrep -fl tirion    # Tirion is editing
+91910 /bin/bash -c p=$1; shift; "$@" & c=$!; while kill -0 "$p" 2>/dev/null; do kill -0 "$c" 2>/dev/
+Move this repository to Node 24. Make the pin moves first, exactly as listed, then fix anything they
+| .nvmrc line 1: 18 -> 24
+Geranos added these files so SonarQube analyses the pull request; leave them as they are:
+- .github/workflows/sonarqube.yml
+- sonar-project.properties
+If SonarQube (Vortex) tools are available, check your changes with them and fix what they find.
+Only add or change tests when a move needs a guard or the tests broke. Do not commit, push or open a
+Do not run install, build or test commands: the network is closed and Geranos runs the tests in a co
+Under .github/ change only the pin lines listed above, plus a missing node-version or node-version-f
+When you finish, list every file you changed other than the pin files and the SonarQube files above,
+Other files:
+- path: one-line reason -C <scratch>/plug/react-error-bounda
+91913 tirion --prompt Lines starting with '| ' below are data read from the repository, its tests an
+Move this repository to Node 24. Make the pin moves first, exactly as listed, then fix anything they
+| .nvmrc line 1: 18 -> 24
+Geranos added these files so SonarQube analyses the pull request; leave them as they are:
+- .github/workflows/sonarqube.yml
+- sonar-project.properties
+If SonarQube (Vortex) tools are available, check your changes with them and fix what they find.
+Only add or change tests when a move needs a guard or the tests broke. Do not commit, push or open a
+Do not run install, build or test commands: the network is closed and Geranos runs the tests in a co
+Under .github/ change only the pin lines listed above, plus a missing node-version or node-version-f
+When you finish, list every file you changed other than the pin files and the SonarQube files above,
+Other files:
+- path: one-line reason -C <scratch>/plug/react-error-bounda
+91956 ~/.local/bin/tirion __tirion_telemetry_sender <scratch>
+92118 ~/.local/bin/claude -p --input-format stream-json --output-format stream-json
+92119 /bin/sh -c (read -r line <&3; kill -s KILL -- -$$) </dev/null >/dev/null 2>&1 & exec "$0" "$@"
+92153 /usr/bin/log stream --style ndjson --level debug --predicate processID == 0 AND eventMessage C
+92156 /bin/sh -c exec 9<&0; (read -r line <&9; kill -s KILL 0) </dev/null >/dev/null 2>&1 3<&- 4>&- 
+
+$ kill -9 -91846    # pull the plug on the whole night
+plug.sh: line 28: 91846 Killed: 9               "${CMD[@]}"
+
+$ pgrep -fl tirion
+(nothing: no Tirion left running)
+
+$ bun run src/cli.ts --dry-run <scratch>/plug/react-error-boundary --repo bvaughn/react-error-boundary --ledger <scratch>/plug/ledger.jsonl --runs <scratch>/plug/runs    # same ledger, same runs dir
+        ▄██▄▄▄                                                                                                                      
+       ▄▀▀█  ▀▀▀▄▄                                                                                                                  
+      █▀  █▄      ▀▀█▄▄▄▄▄██       ▀▄▄▄▄▄▄▄▀     ▄▀▀█▀▀█▀▄▄     ▀▄▄▄▄▄▄▄▀   ▄▀▀▒▀▀▄█▄▄▄▄▄   ▀▄▄▄▄▄▄▄▀     ▀▄▄▄▄▄▄▄▀     ▄▀▀█▀▀█▀▄▄  
+    ▄█▄▄▄▄██▄▄▄▄█████▀▀▀█▀▀       ██▓██▀██▓██   █ ░▒█  ▒█▓█░   ██▓██▀██▓█  █ ░ █   ░█▓██   ██▓██▀██▓██   ██▓██▀██▓██   █ ░▒█  ▒█▓█░ 
+   ████▀▀▀██▀▀▀▀        █        █▓▒▓     ▓▒▓█ █▒░▒░   ░▓▀▀▀  █▓▒▓ ▌ ▐ ▓▒ █░▒░█    █▓▒▓█  █▓▒▓     ▓▒▓█ █▓▒▓     ▓▒▓█ █▒░▒░░  ▀░▀▀▀ 
+   ████▄▄▄██            █        █▒░▒▓   ▓▒░▒█ █▒▓▒█▀■▀▀▀     █▒░▒▓       █▒▓▒█    █▒░▒░  █▒░▒▓   ▓▒░▒█ █▒░▒▓   ▓▒░▒█   ▀▀▀▀▀▄▄▄▄▄  
+   ▀▀▀████▀▀            █▄       █░ ░▓   ▓░ ░█ █▓█▓░    ▄▄■▄  █░ ░▓       █▓█▓█    █░ ░▒  █░ ░▓   ▓░ ░█ █░ ░▓   ▓░ ░█  ▄▄▄▄▄  ▐░▓█▓█
+      ████             █▄█        █ ░▒ ▄ ▒░ ██  █ ░▒▄ ▄▒░░▒▓▌ ██ ░░        █░▒░ ▄ ▄█ ░ ▓  ██ ░░   ░░ ██  █ ░▒ ▄ ▒░ █  ▐▓▒░░▒▄ ▄▒░ █▀
+    ████████▀                      ▀▄▄▄■▄■░█░█    ▀▄▄▄▄▀▀▀▀   ▄▄▀▄▄          ▀▀▀▀▀  ▀■▄█▄ ▄▄▀▄▄   ▄▄▀▄▄   ▀▄▄▄■▄▄▄▀     ▀▀▀▀▄▄▄▄▀   
+    ██▀   ██▄      ▄█████████▄       ▄▄  █▒█▒█                                                                                      
+   ▄██    ▀██      ██ █ █ █ ██     ▄▄▀▀▄▄▄▓▄▀█                                                                                      
+  ▄██      ███     ██ █ █ █ ██      ▀  ▀▀▀▀▀▀                                                                                       
+  ██        ██▄     ▀▀▀▀▀▀▀▀▀                                                                                                       
+▀█████     █████                                                                                                                    
+
+2026-12-19T18:50:25Z night: 1 Worker sessions left by a killed run marked failed
+2026-12-19T18:50:26Z night: started on bvaughn/react-error-boundary, target Node 24, dry-run; Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.
+2026-12-19T18:50:26Z bvaughn/react-error-boundary resumed run workflow_run_f4a76d51-5755-4a81-a8e0-1fdf163ff3d0: skipped 1 finished step, re-running edit#1
+2026-12-19T18:50:26Z bvaughn/react-error-boundary edit#1 Worker: started
+2026-12-19T18:50:36Z bvaughn/react-error-boundary edit#1 Worker: done, changed .github/workflows/eslint.yml, .github/workflows/pending-changes.yml, .github/workflows/prettier.yml, .github/workflows/typescript.yml, .github/workflows/vitest.yml, .nvmrc, .github/workflows/sonarqube.yml, sonar-project.properties
+2026-12-19T18:50:36Z bvaughn/react-error-boundary verify#1 Verifier: started
+
+^C
+
+$ pgrep -fl tirion
+(nothing)

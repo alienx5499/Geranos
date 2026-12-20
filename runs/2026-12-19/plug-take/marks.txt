@@ -1,0 +1,7 @@
+MARK 2026-12-19T18:50:07Z $ bun run src/cli.ts --dry-run <scratch>/plug/react-error-boundary --repo bvaughn/react-error-boundary --ledger <scratch>/plug/ledger.jsonl --runs <scratch>/plug/runs
+MARK 2026-12-19T18:50:21Z $ pgrep -fl tirion    # Tirion is editing
+MARK 2026-12-19T18:50:21Z $ kill -9 -91846    # pull the plug on the whole night
+MARK 2026-12-19T18:50:25Z $ pgrep -fl tirion
+MARK 2026-12-19T18:50:25Z $ bun run src/cli.ts --dry-run <scratch>/plug/react-error-boundary --repo bvaughn/react-error-boundary --ledger <scratch>/plug/ledger.jsonl --runs <scratch>/plug/runs    # same ledger, same runs dir
+MARK 2026-12-19T18:50:38Z ^C
+MARK 2026-12-19T18:50:41Z $ pgrep -fl tirion

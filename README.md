@@ -106,11 +106,23 @@ Every step writes a ledger entry keyed by repo, target, step and pass. The 19 De
 
 Proof: [`tests/integration/plug.test.ts`](tests/integration/plug.test.ts), [`tests/integration/sigkill.test.ts`](tests/integration/sigkill.test.ts), [`scripts/plug-test.sh`](scripts/plug-test.sh).
 
+The pull-the-plug scene in the video is a separate real take, saved in [`runs/2026-12-19/plug-take/`](runs/2026-12-19/plug-take/): a dry-run night on a fresh clone of react-error-boundary, killed with `kill -9` 12 s into Tirion's edit. After the kill `pgrep -fl tirion` finds nothing, and the restart logs `resumed run workflow_run_f4a76d51-...: skipped 1 finished step, re-running edit#1`. [`PLUG.md`](runs/2026-12-19/plug-take/PLUG.md) has the timeline.
+
 ### Measured: the gate held back 2 of 8 PRs
 
 2 of 8. On http-server the gate failed on `new_security_rating` (2, then 3, against a limit of 1). The Warden handed the issues back, Tirion fixed them, and the third pass merged. On mime the gate failed all 5 passes on `new_coverage is 0.0, limit 80`, so the PR is still open. The other 6 PRs passed on the first try.
 
 Proof: [`http-server report`](runs/2026-12-19/runs/http-server-live/2026-12-19.md), [`mime report`](runs/2026-12-19/runs/mime-live/2026-12-19.md).
+
+On http-server you can follow each issue from the gate to the fix:
+
+| Gate pass | What SonarQube reported                                                                    | Tirion session that fixed it                                                                                                                        | Fix commit on the PR                                                                                         |
+| --------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 1         | 1 new issue, `docker:S6471` (the image runs as root)                                       | [`geranos-080de5b8c7dfb81a.json`](runs/2026-12-19/runs/http-server-live/tirion/geranos-080de5b8c7dfb81a.json): adds `USER node`                     | [35038d3](https://github.com/alienx5499/http-server/pull/1/commits/35038d36ffe6ed97afbc0b3b6b452ed16cc57883) |
+| 2         | 2 new issues, `docker:S8543` (install not locked) and `docker:S6505` (install scripts run) | [`geranos-56b47e9581267625.json`](runs/2026-12-19/runs/http-server-live/tirion/geranos-56b47e9581267625.json): `npm ci --omit=dev --ignore-scripts` | [10051ff](https://github.com/alienx5499/http-server/pull/1/commits/10051ffd94e32f42220afbb2774c0fb12a729790) |
+| 3         | gate OK, 3 fixed, 0 introduced                                                             | none needed                                                                                                                                         | merged                                                                                                       |
+
+The Warden builds the Worker's next prompt from the gate's issue list ([`fixRequests` in `src/domain/sonar.ts`](src/domain/sonar.ts)). You can see that in the saved sessions: each one names the rule it was asked to fix in its final answer. The pass-by-pass lines are in the [http-server night log](runs/2026-12-19/runs/http-server-live/night-2026-12-19.log).
 
 ### The morning report page
 
@@ -140,6 +152,8 @@ Proof: [`runs/2026-12-19/runs/`](runs/2026-12-19/runs/).
 I ran Geranos only on real open-source projects that people use. There are no synthetic or toy repos. Each one has its own test suite, its own CI files and its own dead Node pins, so every pass and every failure in the run table below is a real one.
 
 Star counts were fetched from the GitHub API on 19 Dec 2026 at 19:05 UTC.
+
+The 9 projects have 74,453 GitHub stars between them. Their npm packages were downloaded about 293 million times in the week of the run (13 to 19 Dec 2026, from `api.npmjs.org/downloads/point/last-week`), mostly mime at 239.6 million, react-error-boundary at 22.8 million and less at 15.3 million.
 
 | Upstream repo                                                                   |  Stars | Last push  | What happened on 19 Dec                                                         |
 | ------------------------------------------------------------------------------- | -----: | ---------- | ------------------------------------------------------------------------------- |
@@ -172,6 +186,26 @@ The run script gives each repo a fixed slot of 0.7 h (42 min), which is why the 
 | ctrlplusb/easy-peasy         | [#1](https://github.com/alienx5499/easy-peasy/pull/1)           | merged                                                                          |
 
 8 PRs opened, 7 merged. Each repo's morning report, ledger and agent trace is in [`runs/2026-12-19/runs/`](runs/2026-12-19/runs/).
+
+### Reading one repo's night
+
+Each repo folder has a plain night log, one line per role call: time in UTC, repo, step and pass, role, result. On http-server it reads `gate#1 Warden: done, gate status ERROR: 1 failed conditions, 1 new issues; ... handed back to Worker`, then `edit#2 Worker: started`. The ledger (`ledger-live.jsonl`) is the resume record: it has keys and outputs and no times, because Geranos only needs it to know which steps are done. The Omega trace (`omega-trace-2026-12-19.json`) has the same steps as workflow events with their own timestamps.
+
+### Every edit was a Tirion session
+
+The night made 18 edit passes, and each one is a saved Tirion session (24 files: 6 of them are retries after the model stream dropped). Each session file records the model, the outcome and Tirion's own summary of what it changed. The pull request diff shows what that change looked like on GitHub.
+
+| Repo                 | Edit passes | Tirion sessions                                                                                                           | Pull request                                                                              |
+| -------------------- | ----------: | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| react-error-boundary |           1 | 1: [runs/2026-12-19/runs/react-error-boundary-live/tirion/](runs/2026-12-19/runs/react-error-boundary-live/tirion/)       | [react-error-boundary#4](https://github.com/alienx5499/react-error-boundary/pull/4/files) |
+| emoji-mart           |           2 | 2: [runs/2026-12-19/runs/emoji-mart-live/tirion/](runs/2026-12-19/runs/emoji-mart-live/tirion/)                           | [emoji-mart#2](https://github.com/alienx5499/emoji-mart/pull/2/files)                     |
+| git-split-diffs      |           1 | 1: [runs/2026-12-19/runs/git-split-diffs-live/tirion/](runs/2026-12-19/runs/git-split-diffs-live/tirion/)                 | [git-split-diffs#2](https://github.com/alienx5499/git-split-diffs/pull/2/files)           |
+| less.js              |           1 | 1: [runs/2026-12-19/runs/less.js-live/tirion/](runs/2026-12-19/runs/less.js-live/tirion/)                                 | [less.js#1](https://github.com/alienx5499/less.js/pull/1/files)                           |
+| color-thief          |           3 | 9 (6 stream-drop retries): [runs/2026-12-19/runs/color-thief-live/tirion/](runs/2026-12-19/runs/color-thief-live/tirion/) | none                                                                                      |
+| http-server          |           3 | 3: [runs/2026-12-19/runs/http-server-live/tirion/](runs/2026-12-19/runs/http-server-live/tirion/)                         | [http-server#1](https://github.com/alienx5499/http-server/pull/1/files)                   |
+| react-postprocessing |           1 | 1: [runs/2026-12-19/runs/react-postprocessing-live/tirion/](runs/2026-12-19/runs/react-postprocessing-live/tirion/)       | [react-postprocessing#1](https://github.com/alienx5499/react-postprocessing/pull/1/files) |
+| mime                 |           5 | 5: [runs/2026-12-19/runs/mime-live/tirion/](runs/2026-12-19/runs/mime-live/tirion/)                                       | [mime#1](https://github.com/alienx5499/mime/pull/1/files)                                 |
+| easy-peasy           |           1 | 1: [runs/2026-12-19/runs/easy-peasy-live/tirion/](runs/2026-12-19/runs/easy-peasy-live/tirion/)                           | [easy-peasy#1](https://github.com/alienx5499/easy-peasy/pull/1/files)                     |
 
 ### Checking the hours yourself
 
