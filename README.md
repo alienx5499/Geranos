@@ -43,7 +43,7 @@ Safety: Geranos works only on my forks under [github.com/alienx5499](https://git
 | Pull the plug       | Killed at each of 18 role calls, the restart finishes and redoes no finished step ([plug test](#measured-18-of-18-kill-points-resume-cleanly)) |
 | Agent config attack | Planted `CLAUDE.md` and `.claude/` are moved out before each agent pass ([AI Hulud](#ai-hulud-and-why-geranos-quarantines-agent-config))       |
 | Real repos          | 9 popular open-source projects, 74,453 stars in total, no synthetic or toy repos ([table](#real-repos-not-synthetic-data))                     |
-| Tests               | 673 tests across 58 files, 672 pass, 1 skipped ([tests](#tests))                                                                               |
+| Tests               | 716 tests across 63 files, 715 pass, 1 skipped ([tests](#tests))                                                                               |
 
 ## For judges: 5-minute path
 
@@ -55,7 +55,7 @@ Safety: Geranos works only on my forks under [github.com/alienx5499](https://git
 
 ## Prize tracks
 
-- **Best use of both tools:** "agents hand every change to Tirion, nothing merges until SonarQube passes". The Worker role is a Tirion call ([`src/adapters/tirion.ts`](src/adapters/tirion.ts)), and the Warden merges only after it reads the gate again and gets `OK` ([`src/application/warden.ts`](src/application/warden.ts)).
+- **Best use of both tools:** "agents hand every change to Tirion, nothing merges until SonarQube passes". Every code edit in a target repo is a Tirion call ([`src/adapters/tirion.ts`](src/adapters/tirion.ts)), and the Warden merges only after it reads the gate again and gets `OK` ([`src/application/warden.ts`](src/application/warden.ts)). The one file change Tirion does not make: on a fork with no SonarQube setup, Geranos adds the two scan files itself so the gate can run ([`src/adapters/sonarSetupWriter.ts`](src/adapters/sonarSetupWriter.ts)).
 - **Best use of Tirion:** "Tirion central, issues found and fixed visibly, gate on real code". On http-server the gate failed on `new_security_rating`, the Warden handed the issues back, and Tirion fixed them on the third pass ([report](runs/2026-12-19/runs/http-server-live/2026-12-19.md)).
 - **Best use of Omega:** "clear roles, handoffs, no repeated work after restart, long run, readable log". Six roles and their handoff edges are one Omega workflow ([`src/application/crewWorkflow.ts`](src/application/crewWorkflow.ts)), the plug test kills it at every role call, and the 19 Dec run lasted about 6 h 18 min.
 - **Best Morning Report:** "clear, useful, honest about failures". Each repo gets a Markdown, HTML and JSON report, and the failures stay in: mime and color-thief are listed with their reasons ([`runs/2026-12-19/runs/`](runs/2026-12-19/runs/)). The HTML report is a newspaper front page, described under [The morning report page](#the-morning-report-page).
@@ -102,7 +102,7 @@ Every step writes a ledger entry keyed by repo, target, step and pass. The 19 De
 
 ### Measured: 18 of 18 kill points resume cleanly
 
-18 of 18. The plug test runs a night of two fake repos that takes 18 role calls, one with a failing test and a failing gate. It kills the night at role call 1, then 2, and so on up to 18. Each time, the restart finishes the night under the same Omega run, and no step the ledger marked done runs again. A second test kills a real child process with `kill -9` mid-edit and checks that no Tirion process is left behind.
+18 of 18. The plug test runs a night of two small test-fixture repos, built inside the test, that takes 18 role calls, one with a failing test and a failing gate. It kills the night at role call 1, then 2, and so on up to 18. Each time, the restart finishes the night under the same Omega run, and no step the ledger marked done runs again. A second test kills a real child process with `kill -9` mid-edit and checks that no Tirion process is left behind.
 
 Proof: [`tests/integration/plug.test.ts`](tests/integration/plug.test.ts), [`tests/integration/sigkill.test.ts`](tests/integration/sigkill.test.ts), [`scripts/plug-test.sh`](scripts/plug-test.sh).
 
@@ -157,6 +157,8 @@ Star counts were fetched from the GitHub API on 19 Dec 2026 at 19:05 UTC.
 
 On 19 Dec 2026 Geranos ran from 13:24 to 19:42 IST, about 6 h 18 min, with nobody at the keyboard. It worked through 9 repos on my forks, moved each dead Node pin to Node 24, ran the project's own tests on Node 24 in Docker, and checked every change with a SonarQube Cloud quality gate before merging.
 
+The run script gives each repo a fixed slot of 0.7 h (42 min), which is why the start and end lines in the night log fall 42 minutes apart. Inside its slot a repo gets its first pass, then Geranos re-reads the open PR's gate every 15 minutes and hands new issues back. A repo that merges early still holds its slot: react-error-boundary#4 was opened at 13:25 IST and merged at 13:26, and the next repo started at 14:06 ([`runs/2026-12-19/run.sh`](runs/2026-12-19/run.sh), [night log](runs/2026-12-19/proofs/20261219-194248-done/night-live.log)).
+
 | Repo                         | PR                                                              | Result                                                                          |
 | ---------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | bvaughn/react-error-boundary | [#4](https://github.com/alienx5499/react-error-boundary/pull/4) | merged                                                                          |
@@ -189,7 +191,7 @@ A block time is when the stamp was confirmed, which is later than when the file 
 
 ### Known limit
 
-The agent runs on the host, not in a sandbox. Geranos hides agent config files from the agent, refuses any pass that touches CI workflows, installs with scripts off, and runs tests with no network, but the agent process itself still has the user's file system access.
+The agent runs on the host, not in a sandbox. Geranos hides agent config files from the agent, refuses any CI workflow edit other than a Node version line, installs with scripts off, and runs tests with no network, but the agent process itself still has the user's file system access.
 
 ## Why it cannot fail silently
 
@@ -272,12 +274,12 @@ Every repo, PR, test run and Sonar result in this README comes from a real run. 
 - Node 20 end of life is read live from endoflife.date on every run, not hard-coded.
 - Each repo's tests run on Node 24 inside a Docker container, so the pass and fail counts are the project's own test suite.
 - Each PR is gated by a real SonarQube Cloud analysis (org alienx5499). The quality gate status is fetched from the SonarCloud API.
-- The agent calls are logged with the model each call asked for. On the night of 18 Dec the log shows 79 calls to claude-sonnet-5-5 and 3 to claude-haiku-5-5.
+- Every Tirion session from the run is saved, 24 in all, in each repo's `tirion/` folder under [`runs/2026-12-19/runs/`](runs/2026-12-19/runs/). Each file records the model it used: claude-sonnet-5-5 in all 24.
 - The run log in `runs/` has a timestamp on every step, so you can check the hours yourself.
 
 One test is the exception, and it is labelled: the poisoned-repo test uses a fake repo with a harmless stand-in payload. I did not run real malware.
 
-Before the live run there was a first unattended night, 18 Dec 22:06 to 19 Dec 03:11 IST. It opened and merged 4 PRs (pixel-art-react, react-error-boundary, emoji-mart, git-split-diffs). Two repos failed, and I kept the failures: svgr (the agent touched a CI workflow, so the trust check failed the pass) and twind (pnpm 7 breaks on Node 24 with `ERR_INVALID_THIS`).
+Before the live run there was a first unattended night, 18 Dec 22:06 to 19 Dec 03:11 IST. It opened and merged 4 PRs: [pixel-art-react#2](https://github.com/alienx5499/pixel-art-react/pull/2), [react-error-boundary#2](https://github.com/alienx5499/react-error-boundary/pull/2), [emoji-mart#1](https://github.com/alienx5499/emoji-mart/pull/1) and [git-split-diffs#1](https://github.com/alienx5499/git-split-diffs/pull/1). That night's logs are not in this repo; the PRs and their timestamps are the record. Two repos failed, and I kept the failures: svgr (the agent touched a CI workflow, so the trust check failed the pass) and twind (pnpm 7 breaks on Node 24 with `ERR_INVALID_THIS`).
 
 ## Project layout
 
@@ -351,11 +353,11 @@ The store is encrypted, so this needs the same `OMEGA_STORE_KEY` the night used.
 bun run check
 ```
 
-This runs Biome, the TypeScript check and every test. On 20 Dec: Biome reported 0 errors and 2 warnings, `tsc --noEmit` passed, and `bun test` ran 673 tests across 58 files, with 672 passing and 1 skipped. The skipped test is the poisoned-repo case that needs real Docker; run it with `GERANOS_DOCKER_TESTS=1`.
+This runs Biome, the TypeScript check and every test. On 20 Dec: Biome reported no errors or warnings, `tsc --noEmit` passed, and `bun test` ran 716 tests across 63 files, with 715 passing and 1 skipped. The skipped test is the poisoned-repo case that needs real Docker; run it with `GERANOS_DOCKER_TESTS=1`.
 
 ## Limits
 
-- The agent runs on the host, not in a sandbox. Geranos hides agent config from it, refuses passes that touch CI workflows, installs with scripts off and runs tests with no network, but the Tirion process still has my user's file system access.
+- The agent runs on the host, not in a sandbox. Geranos hides agent config from it, refuses any CI workflow edit other than a Node version line, installs with scripts off and runs tests with no network, but the Tirion process still has my user's file system access.
 - The tests run in the same worktree the Worker edited, mounted read-write (only `.git` is read-only). A test script could rewrite edited files before the Warden pushes them.
 - `baseBranch` reads `origin/HEAD` with plain `git`, not the guarded git wrapper the other git calls use ([`src/adapters/baseBranch.ts`](src/adapters/baseBranch.ts)).
 - A repo whose tests download something at test time cannot pass, because the test step has no network. color-thief needs the Cypress binary and got no PR.
