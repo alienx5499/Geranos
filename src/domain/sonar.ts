@@ -74,10 +74,11 @@ export function gateDecision(gate: QualityGate, trail: IssueTrail): GateDecision
   return { passed, status: gate.status, handBack, reason, failedConditions, trail };
 }
 
-const issueText = (i: SonarIssue) => {
-  const at = i.file === null ? "" : ` at ${i.file}${i.line === null ? "" : `:${i.line}`}`;
-  return `${i.key} ${i.rule}${at}: ${i.message}`;
-};
+/** An issue's rule and where it sits, e.g. `docker:S8543 at Dockerfile:3`. */
+export const issueWhere = (i: Pick<SonarIssue, "rule" | "file" | "line">): string =>
+  `${i.rule}${i.file === null ? "" : ` at ${i.file}${i.line === null ? "" : `:${i.line}`}`}`;
+
+const issueText = (i: SonarIssue) => `${i.key} ${issueWhere(i)}: ${i.message}`;
 
 /** What the Worker is asked to fix after a failed gate: new issues first, then failed conditions. */
 export const fixRequests = (d: GateDecision): string[] => [
