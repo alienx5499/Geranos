@@ -1,16 +1,18 @@
+import { trimEndOf } from "./text";
+
 // biome-ignore lint/suspicious/noControlCharactersInRegex: ESC starts every colour code we strip.
 const ANSI = /\u001b\[[0-9;]*m/g;
 const NEWLINE = /\r?\n/;
-const TRAILING_NEWLINES = /(?:\r?\n)+$/;
 
 // vitest ` FAIL  file > suite > test` (a suite that failed to load adds ` [ file ]`); jest `FAIL file`
-const FAIL_LINE = /^\s*FAIL\s+(\S.*?)(?:\s+\[.*\])?\s*$/;
-const JEST_TITLE = /^\s*●\s+(.+?)\s*$/;
-const NODE_SPEC = /^\s*✖\s+(.+?)(?:\s+\(\d+(?:\.\d+)?m?s\))?\s*$/;
-const TAP_NOT_OK = /^\s*not ok \d+ - (.+?)\s*$/;
+const FAIL_LINE = /^FAIL\s+(\S.*)$/;
+const JEST_TITLE = /^●\s+(\S.*)$/;
+const NODE_SPEC = /^✖\s+(\S.*)$/;
+const DURATION = /^\(\d+(?:\.\d+)?m?s\)$/;
+const TAP_NOT_OK = /^not ok \d+ - (.+)$/;
 const TAP_DIRECTIVE = /\s#\s*(?:SKIP|TODO)\b/i;
-const AVA_FAIL = /^\s*✘\s+\[fail\]:\s+(.+?)\s*$/;
-const MOCHA_TITLE = /^\s*\d+\) (.+?)\s*$/;
+const AVA_FAIL = /^✘\s+\[fail\]:\s+(\S.*)$/;
+const MOCHA_TITLE = /^\d+\) (.+)$/;
 const MOCHA_SUMMARY = /^\s*\d+ failing\s*$/;
 /** Headers the runners print with a failure marker that are not test names. */
 const NOT_A_TEST: ReadonlySet<string> = new Set([
@@ -19,14 +21,31 @@ const NOT_A_TEST: ReadonlySet<string> = new Set([
   "failing tests:",
 ]);
 
+/** vitest adds ` [ file ]` after a suite that failed to load. */
+function withoutFileTag(name: string): string {
+  if (!name.endsWith("]")) return name;
+  const at = name.search(/\s\[/);
+  return at < 0 ? name : name.slice(0, at).trimEnd();
+}
+
+/** node:test ends a failing spec with its time, such as ` (12.5ms)`. */
+function withoutDuration(name: string): string {
+  const at = name.lastIndexOf("(");
+  const timed = at > 0 && /\s/.test(name.charAt(at - 1)) && DURATION.test(name.slice(at));
+  return timed ? name.slice(0, at).trimEnd() : name;
+}
+
+/** The failing test a trimmed output line names, if any. */
 function nameOn(line: string): string | undefined {
   const tap = TAP_NOT_OK.exec(line);
   if (tap) return TAP_DIRECTIVE.test(line) ? undefined : tap[1];
+  const fail = FAIL_LINE.exec(line)?.[1];
+  if (fail !== undefined) return withoutFileTag(fail);
+  const spec = NODE_SPEC.exec(line)?.[1];
   return (
-    FAIL_LINE.exec(line)?.[1] ??
     JEST_TITLE.exec(line)?.[1] ??
     AVA_FAIL.exec(line)?.[1] ??
-    NODE_SPEC.exec(line)?.[1]
+    (spec === undefined ? undefined : withoutDuration(spec))
   );
 }
 
@@ -38,7 +57,8 @@ export function failingTests(output: string): string[] {
   const names = new Set<string>();
   const mocha: string[] = [];
   let mochaDone = false;
-  for (const line of output.replace(ANSI, "").split(NEWLINE)) {
+  for (const raw of output.replace(ANSI, "").split(NEWLINE)) {
+    const line = raw.trim();
     const name = nameOn(line);
     if (name !== undefined && !NOT_A_TEST.has(name)) names.add(name);
     if (mochaDone) continue;
@@ -55,7 +75,7 @@ export function failingTests(output: string): string[] {
 }
 
 export function tailLines(text: string, n: number): string {
-  return text.replace(TRAILING_NEWLINES, "").split(NEWLINE).slice(-n).join("\n");
+  return trimEndOf(text, "\r\n").split(NEWLINE).slice(-n).join("\n");
 }
 
 const STALE_LOCKFILE = [

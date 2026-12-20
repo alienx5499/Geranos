@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { byCodeUnit } from "../domain/text";
 import type { RunProcess } from "./process";
 
 /** The only parent variables the agent sees: no GitHub or SonarQube token reaches it. */
@@ -76,7 +77,7 @@ export async function gitControlSnapshot(worktree: string): Promise<string> {
     withoutBranchSections(await readFile(join(worktree, ".git", "config"), "utf8").catch(() => "")),
   );
   const hooks = join(worktree, ".git", "hooks");
-  const names = (await readdir(hooks).catch(() => [] as string[])).sort();
+  const names = (await readdir(hooks).catch(() => [] as string[])).sort(byCodeUnit);
   const bodies = await Promise.all(
     names.map((n) => readFile(join(hooks, n)).catch(() => Buffer.alloc(0))),
   );

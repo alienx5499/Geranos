@@ -1,3 +1,5 @@
+import { beforeFirst, byCodeUnit } from "./text";
+
 export type Lockfile = "package-lock.json" | "npm-shrinkwrap.json" | "pnpm-lock.yaml" | "yarn.lock";
 
 const PARSED: ReadonlySet<string> = new Set([
@@ -51,7 +53,7 @@ function pnpmNames(text: string): Set<string> {
     if (/^\S/.test(line)) section = line;
     const key = line.match(/^ {2}'?([^\s':][^']*?)'?:\s*$/)?.[1];
     if (!key || (section !== "packages:" && section !== "snapshots:")) continue;
-    const spec = key.replace(/^\//, "").replace(/\(.*$/, "");
+    const spec = beforeFirst(key.replace(/^\//, ""), "(");
     if (!v5) names.add(nameOf(spec));
     // v5 keys are /name/version or /@scope/name/version, peers after `_`
     else names.add(spec.split("/").slice(0, -1).join("/"));
@@ -79,7 +81,7 @@ export function lockPackages(file: Lockfile, text: string): Set<string> {
 export function addedPackages(file: Lockfile, oldText: string, newText: string): string[] {
   if (!oldText.trim()) return [];
   const old = lockPackages(file, oldText);
-  return [...lockPackages(file, newText)].filter((n) => !old.has(n)).sort();
+  return [...lockPackages(file, newText)].filter((n) => !old.has(n)).sort(byCodeUnit);
 }
 
 // Lines that say where a package comes from, in lockfiles and in .npmrc / .yarnrc / .yarnrc.yml.

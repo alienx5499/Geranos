@@ -3,6 +3,7 @@ import { isPinFile, parsePins } from "../domain/parsers";
 import type { Pin } from "../domain/pin";
 import { planPinChange } from "../domain/plan";
 import { isSonarSetup, mayHoldSonarSetup } from "../domain/sonarSetup";
+import { byCodeUnit } from "../domain/text";
 import type { NodeCycles, RepoFiles } from "./ports";
 
 export interface SurveyedPin extends Pin {
@@ -40,7 +41,7 @@ export async function survey(
     Promise.all(
       paths
         .filter(isPinFile)
-        .sort()
+        .sort(byCodeUnit)
         .map(async (p) => parsePins(p, await read(p))),
     ),
     Promise.all(paths.filter(mayHoldSonarSetup).map(async (p) => isSonarSetup(p, await read(p)))),

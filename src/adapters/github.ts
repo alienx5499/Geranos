@@ -1,5 +1,6 @@
 import type { CodeHost } from "../application/ports";
 import { tailLines } from "../domain/testOutput";
+import { withoutTrailingSlash } from "../domain/text";
 import { SAFE_GIT } from "./agentGuard";
 import { type RunProcess, runProcess } from "./process";
 
@@ -12,9 +13,10 @@ const DRY_RUN_PR = "dry-run://";
 
 /** Fork and number from a PR address, live (`https://github.com/o/r/pull/12`) or dry run. */
 function prAddress(pr: string): { fork: string; number: string } {
-  const m = /([^/]+\/[^/]+)\/pull\/(\d+)\/?$/.exec(pr);
-  if (!m?.[1] || !m[2]) throw new Error(`github: not a PR address: ${pr}`);
-  return { fork: m[1], number: m[2] };
+  const [owner, repo, pull, number] = withoutTrailingSlash(pr).split("/").slice(-4);
+  const isPr = owner && repo && pull === "pull" && number && /^\d+$/.test(number);
+  if (!isPr) throw new Error(`github: not a PR address: ${pr}`);
+  return { fork: `${owner}/${repo}`, number };
 }
 
 /** gh and git for real; throws on a missing binary, a timeout or a non-zero exit. */

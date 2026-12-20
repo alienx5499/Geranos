@@ -1,5 +1,6 @@
 import { WORKFLOW_FILE } from "./parsers";
 import { SONAR_WORKFLOW } from "./sonarSetup";
+import { trimEndOf } from "./text";
 
 /** Agent and IDE config a repo can plant (the AI Hulud worm writes these) at the repo root. */
 const ROOT_CONFIG = new Set([
@@ -127,7 +128,7 @@ const OPAQUE_REACH = /(?:^|[\s("'=/])\.\.(?:\/|[\s)"']|$)|[$`]|(?:^|[\s("'])ln\s
 
 /** Absolute paths outside `worktree` named in the asks allow-and-record let through. */
 export function outsidePaths(asks: readonly string[], worktree: string): string[] {
-  const root = worktree.replace(/\/+$/, "");
+  const root = trimEndOf(worktree, "/");
   return asks.flatMap((line) =>
     OPAQUE_REACH.test(line)
       ? [line]

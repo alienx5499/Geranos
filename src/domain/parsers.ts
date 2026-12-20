@@ -16,14 +16,12 @@ function pinOf(file: string, kind: PinKind, line: number, raw: string): Pin[] {
   return majors.length ? [{ file, kind, line, raw, major: Math.min(...majors) }] : [];
 }
 
-const DOCKER_FROM = /^\s*FROM\s+(?:--\S+\s+)*(node:\S+)(?:\s+AS\s+\S+)?\s*(?:#.*)?$/i;
 const TOOL_LINE = /^\s*(?:nodejs|node)\s+(\S+)/;
 const ENGINES_KEY = /"engines"\s*:/;
 const ENGINES_NODE = /"node"\s*:\s*"([^"]+)"/;
 const TYPES_NODE = /"@types\/node"\s*:\s*"([^"]+)"/;
-const WORKFLOW_KEY = /^\s*(?:-\s+)?(?:node-version|node_version|node)\s*:\s*(.*)$/;
+const WORKFLOW_KEY = /^\s*(?:-\s+)?(?:node-version|node_version|node)\s*:(.*)$/;
 const LIST_ITEM = /^\s*-\s+(\S.*)$/;
-const COMMENT_TAIL = /\s+#.*$/;
 const DOCKERFILE_NAME = /^Dockerfile|\.Dockerfile$/;
 
 const NEWLINE = /\r?\n/;
@@ -33,7 +31,7 @@ const capture = (re: RegExp, line: string) => re.exec(line)?.[1];
 
 const dockerfile = (file: string, src: string) =>
   lines(src).flatMap((l, i) => {
-    const image = capture(DOCKER_FROM, l);
+    const image = fromImage(l);
     return image ? pinOf(file, "dockerfile", i + 1, image) : [];
   });
 
@@ -64,7 +62,22 @@ function packageJson(file: string, src: string): Pin[] {
   return pins;
 }
 
-const stripComment = (v: string) => v.replace(COMMENT_TAIL, "").trim();
+/** `v` without a ` # comment` tail, trimmed. */
+function stripComment(v: string): string {
+  const at = v.search(/\s#/);
+  return (at < 0 ? v : v.slice(0, at)).trim();
+}
+
+/** The `node:` image of a Dockerfile `FROM [--flag ...] image [AS name]` line, or undefined. */
+function fromImage(line: string): string | undefined {
+  const [from, ...rest] = stripComment(line).split(/\s+/);
+  if (from?.toUpperCase() !== "FROM") return undefined;
+  const flags = rest.findIndex((t) => !(t.startsWith("--") && t.length > 2));
+  const [image, ...stage] = flags < 0 ? [] : rest.slice(flags);
+  if (!image?.toLowerCase().startsWith("node:") || image.length === 5) return undefined;
+  const named = stage.length === 2 && stage[0]?.toUpperCase() === "AS";
+  return stage.length === 0 || named ? image : undefined;
+}
 
 function workflow(file: string, src: string): Pin[] {
   const ls = lines(src);
@@ -81,7 +94,7 @@ function workflow(file: string, src: string): Pin[] {
   return ls.flatMap((l, i) => {
     const raw = capture(WORKFLOW_KEY, l);
     if (raw === undefined) return [];
-    const value = stripComment(raw);
+    const value = stripComment(raw.trimStart());
     if (value !== "") return pinOf(file, "ci-matrix", i + 1, value);
     // block list under the key: the pins of the consecutive `- x` entries after it
     while ((linesWithPins[next] ?? Infinity) <= i) next++;

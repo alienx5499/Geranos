@@ -1,6 +1,7 @@
 import craneArt from "./art/crane.txt" with { type: "text" };
 // Lettering: shaded ANSI "geranos", recoloured to the harbour palette
 import letteringArt from "./art/lettering.txt" with { type: "text" };
+import { trimEndOf } from "./text";
 
 export class SplashParseError extends Error {
   override name = "SplashParseError";
@@ -36,9 +37,7 @@ function checkGrid(name: string, palette: string[], glyphs: string[], codes: str
 
 /** Palette line, glyph grid, fg grid, and an optional bg grid, separated by blank lines. */
 export function parseArt(text: string): Art {
-  const [head = "", glyphBlock = "", fgBlock = "", bgBlock] = text
-    .replace(/\n+$/, "")
-    .split(/\n\n/);
+  const [head = "", glyphBlock = "", fgBlock = "", bgBlock] = trimEndOf(text, "\n").split(/\n\n/);
   const palette = head.trim().split(/\s+/).filter(Boolean);
   const glyphs = glyphBlock.split("\n");
   const fg = fgBlock.split("\n");

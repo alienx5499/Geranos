@@ -3,6 +3,7 @@ import { contentOf, type JobOutcome, type LedgerEntry, type StepName } from "./l
 import type { Pin } from "./pin";
 import { caughtLines, untrustedLines } from "./reportFlags";
 import type { GateDecision, VortexCheck } from "./sonar";
+import { byCodeUnit } from "./text";
 import type { OtherFile } from "./workerNotes";
 
 /** Everything one night left behind; the report is built from this and nothing else. */
@@ -191,7 +192,9 @@ function repoReport(repo: string, entries: readonly LedgerEntry[], given?: JobOu
       c.vortex ? [{ attempt, check: c.vortex as VortexCheck }] : [],
     ),
     asks: edits.flatMap(({ c }) => texts(c.asks)),
-    newPackages: [...new Set(of("verify").flatMap(({ c }) => texts(c.newPackages)))].sort(),
+    newPackages: [...new Set(of("verify").flatMap(({ c }) => texts(c.newPackages)))].sort(
+      byCodeUnit,
+    ),
     otherFiles: (edits.at(-1)?.c.otherFiles as OtherFile[] | undefined) ?? [],
   };
 }

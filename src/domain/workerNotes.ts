@@ -7,7 +7,7 @@ export interface OtherFile {
 export const NO_REASON = "no reason given";
 const MAX_REASON = 200;
 // `- path: reason`, `* \`path\` - reason` or `- path — reason`, as the Worker prompt asks for
-const NOTE = /^\s*[-*]\s*`?([^`\s:]+)`?\s*(?::|\s-|\s—)\s*(.+)$/;
+const NOTE = /^\s*[-*]\s*`?([^`\s:]+)`?(?:\s*:|\s+[-—])(.+)$/;
 const NEWLINE = /\r?\n/;
 
 const cut = (text: string) =>

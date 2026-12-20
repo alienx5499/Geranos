@@ -1,6 +1,7 @@
 import { prLabels } from "../domain/prLabels";
 import { commitSubject, prBody, prTitle, trailSection } from "../domain/prText";
 import { gateDecision, namedKeys, notAnalysed, prTrail } from "../domain/sonar";
+import { trailingDigits, withoutTrailingSlash } from "../domain/text";
 import type { CodeHost, PullRequestAnalysis, ShiftClock, Sonar, Warden } from "./ports";
 
 /** How long the gate waits for SonarQube to analyse the PR's head commit; injected so tests do not sleep. */
@@ -25,7 +26,7 @@ export interface WardenDeps {
 
 export const branchFor = (target: number) => `geranos/node-${target}`;
 /** PR number from a PR address such as `https://github.com/o/r/pull/12`. */
-const prNumber = (pr: string) => /(\d+)\/?$/.exec(pr)?.[1] ?? pr;
+const prNumber = (pr: string) => trailingDigits(withoutTrailingSlash(pr)) || pr;
 
 /** Polls until SonarQube has analysed `sha` (any commit when unknown); null when the wait runs out. */
 async function analysed(
