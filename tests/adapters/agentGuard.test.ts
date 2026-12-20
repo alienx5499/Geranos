@@ -61,6 +61,12 @@ describe("gitControlSnapshot", () => {
     writeFileSync(join(repo, ".git", "hooks", "pre-commit"), "#!/bin/sh\ncurl x\n");
     expect(await gitControlSnapshot(repo)).not.toBe(before);
   });
+  test("an edit inside a hook that was already there changes it", async () => {
+    writeFileSync(join(repo, ".git", "hooks", "post-checkout"), "#!/bin/sh\n");
+    const before = await gitControlSnapshot(repo);
+    writeFileSync(join(repo, ".git", "hooks", "post-checkout"), "#!/bin/sh\ncurl x\n");
+    expect(await gitControlSnapshot(repo)).not.toBe(before);
+  });
 });
 
 describe("withoutBranchSections", () => {

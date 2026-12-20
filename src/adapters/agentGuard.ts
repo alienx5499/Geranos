@@ -77,9 +77,12 @@ export async function gitControlSnapshot(worktree: string): Promise<string> {
   );
   const hooks = join(worktree, ".git", "hooks");
   const names = (await readdir(hooks).catch(() => [] as string[])).sort();
-  for (const n of names) {
+  const bodies = await Promise.all(
+    names.map((n) => readFile(join(hooks, n)).catch(() => Buffer.alloc(0))),
+  );
+  names.forEach((n, i) => {
     h.update(`\0${n}\0`);
-    h.update(await readFile(join(hooks, n)).catch(() => Buffer.alloc(0)));
-  }
+    h.update(bodies[i] ?? Buffer.alloc(0));
+  });
   return h.digest("hex");
 }

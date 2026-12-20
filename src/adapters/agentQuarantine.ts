@@ -7,14 +7,16 @@ const SKIP = new Set([".git", "node_modules"]);
 
 /** Repo-relative agent/IDE config under `root`, top-most only; symlinks are moved, never followed. */
 export async function findAgentConfig(root: string, rel = ""): Promise<string[]> {
-  const found: string[] = [];
-  for (const e of await readdir(join(root, rel), { withFileTypes: true }).catch(() => [])) {
-    const path = rel ? `${rel}/${e.name}` : e.name;
-    if (isAgentConfig(path)) found.push(path);
-    else if (e.isDirectory() && !SKIP.has(e.name))
-      found.push(...(await findAgentConfig(root, path)));
-  }
-  return found;
+  const entries = await readdir(join(root, rel), { withFileTypes: true }).catch(() => []);
+  // sibling folders are read at once; Promise.all keeps the walk's order
+  const found = await Promise.all(
+    entries.map((e) => {
+      const path = rel ? `${rel}/${e.name}` : e.name;
+      if (isAgentConfig(path)) return [path];
+      return e.isDirectory() && !SKIP.has(e.name) ? findAgentConfig(root, path) : [];
+    }),
+  );
+  return found.flat();
 }
 
 async function move(from: string, to: string) {
