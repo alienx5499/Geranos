@@ -1,8 +1,368 @@
-# Geranos
+<h1 align="center">
+  <img src="docs/banner.png" alt="Geranos: a pixel-art crane lowering a green container next to the word geranos" width="720">
+</h1>
 
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=alienx5499_Geranos&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=alienx5499_Geranos)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=alienx5499_Geranos&metric=coverage)](https://sonarcloud.io/summary/new_code?id=alienx5499_Geranos)
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=alienx5499_Geranos&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=alienx5499_Geranos)
+<p align="center"><b>Geranos moves open source repos off dead Node versions overnight, and nothing merges until the project's own tests and a SonarQube quality gate pass.</b></p>
+
+<p align="center">
+<a href="https://sonarcloud.io/summary/new_code?id=alienx5499_Geranos"><img src="https://sonarcloud.io/api/project_badges/measure?project=alienx5499_Geranos&metric=alert_status" alt="Quality Gate Status"></a>
+<a href="https://sonarcloud.io/summary/new_code?id=alienx5499_Geranos"><img src="https://sonarcloud.io/api/project_badges/measure?project=alienx5499_Geranos&metric=coverage" alt="Coverage"></a>
+<a href="https://sonarcloud.io/summary/new_code?id=alienx5499_Geranos"><img src="https://sonarcloud.io/api/project_badges/measure?project=alienx5499_Geranos&metric=sqale_rating" alt="Maintainability Rating"></a>
+<a href="https://github.com/alienx5499/Geranos/actions/workflows/ci.yml"><img src="https://github.com/alienx5499/Geranos/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-3fae74?style=flat-square" alt="Apache 2.0 license"></a>
+</p>
+
+<p align="center"><img src="docs/hero.jpg" alt="A harbour crane on a stone quay at night under a full moon, with shipping containers on a wooden pier" width="100%"></p>
+
 <!-- AI Code Assurance badge: copy its Markdown from the project's Summary page once the label is on -->
 
-Node end-of-life migration crew (work in progress).
+**Geranos is a night crew for one dull chore: a repo still pinned to a Node version that no longer gets security fixes. An Omega workflow runs six roles per repo. Tirion makes the edit, the repo's own tests run on Node 24 in Docker, and a Warden opens the PR and merges it only when the SonarQube Cloud gate reads OK. On 19 Dec it ran alone for about 6 h 18 min across 9 repos and moved 20 dead Node pins in 7 merged PRs.**
+
+Built for WeMakeDevs Night Shift.
+
+![Bun](https://img.shields.io/badge/Bun-1.3.14-000000?style=flat-square&logo=bun&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-3178C6?style=flat-square&logo=typescript&logoColor=white) ![Omega](https://img.shields.io/badge/Omega-1.4.1-3b4868?style=flat-square) ![Tirion](https://img.shields.io/badge/Tirion-0.5-3b4868?style=flat-square) ![SonarQube Cloud](https://img.shields.io/badge/SonarQube_Cloud-gate-126ED3?style=flat-square&logo=sonarqubecloud&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-node%3A24-2496ED?style=flat-square&logo=docker&logoColor=white) ![Biome](https://img.shields.io/badge/Biome-2.6.11-60A5FA?style=flat-square&logo=biome&logoColor=white)
+
+- **Repo:** https://github.com/alienx5499/Geranos
+- **SonarQube Cloud project:** https://sonarcloud.io/summary/new_code?id=alienx5499_Geranos
+- **Video:** VIDEO_URL_TODO
+
+Safety: Geranos works only on my forks under [github.com/alienx5499](https://github.com/alienx5499) and never opens a PR upstream.
+
+## At a glance
+
+| What                | Where it is proved                                                                                                                             |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unattended run      | 19 Dec, 13:24 to 19:42 IST, 9 repos, 8 PRs, 7 merged ([the 19 Dec live run](#the-19-dec-live-run))                                             |
+| Hours you can check | Every night log and ledger copy stamped into Bitcoin blocks 980775 to 980806 ([checking the hours](#checking-the-hours-yourself))              |
+| The gate has teeth  | It held back http-server twice and mime five times ([gate results](#measured-the-gate-held-back-2-of-8-prs))                                   |
+| Pull the plug       | Killed at each of 18 role calls, the restart finishes and redoes no finished step ([plug test](#measured-18-of-18-kill-points-resume-cleanly)) |
+| Agent config attack | Planted `CLAUDE.md` and `.claude/` are moved out before each agent pass ([AI Hulud](#ai-hulud-and-why-geranos-quarantines-agent-config))       |
+| Real repos          | 9 popular open-source projects, 74,453 stars in total, no synthetic or toy repos ([table](#real-repos-not-synthetic-data))                     |
+| Tests               | 673 tests across 58 files, 672 pass, 1 skipped ([tests](#tests))                                                                               |
+
+## For judges: 5-minute path
+
+1. Open [`runs/2026-12-19/runs/http-server-live/2026-12-19.md`](runs/2026-12-19/runs/http-server-live/2026-12-19.md). It is the morning report for the repo where the gate failed twice and passed on the third pass. The same report as a newspaper page is [`2026-12-19.html`](runs/2026-12-19/runs/http-server-live/2026-12-19.html); download it and open it in a browser, it needs no network.
+2. Open [alienx5499/http-server#1](https://github.com/alienx5499/http-server/pull/1). The PR body lists every changed pin, and the Warden's comments show each gate result.
+3. Open [alienx5499/mime#1](https://github.com/alienx5499/mime/pull/1). It is still open, because the gate failed all 5 passes on new-code coverage. Geranos did not merge it.
+4. Read [`runs/2026-12-19/proofs/20261219-194248-done/night-live.log`](runs/2026-12-19/proofs/20261219-194248-done/night-live.log). It has one start and one end line per repo, from 13:24:37 to 19:42:48 IST.
+5. Drop that file and its [`.ots`](runs/2026-12-19/proofs/20261219-194248-done/night-live.log.ots) into the [OpenTimestamps verifier](https://opentimestamps.org). It shows Bitcoin block 980806.
+
+## Prize tracks
+
+- **Best use of both tools:** "agents hand every change to Tirion, nothing merges until SonarQube passes". The Worker role is a Tirion call ([`src/adapters/tirion.ts`](src/adapters/tirion.ts)), and the Warden merges only after it reads the gate again and gets `OK` ([`src/application/warden.ts`](src/application/warden.ts)).
+- **Best use of Tirion:** "Tirion central, issues found and fixed visibly, gate on real code". On http-server the gate failed on `new_security_rating`, the Warden handed the issues back, and Tirion fixed them on the third pass ([report](runs/2026-12-19/runs/http-server-live/2026-12-19.md)).
+- **Best use of Omega:** "clear roles, handoffs, no repeated work after restart, long run, readable log". Six roles and their handoff edges are one Omega workflow ([`src/application/crewWorkflow.ts`](src/application/crewWorkflow.ts)), the plug test kills it at every role call, and the 19 Dec run lasted about 6 h 18 min.
+- **Best Morning Report:** "clear, useful, honest about failures". Each repo gets a Markdown, HTML and JSON report, and the failures stay in: mime and color-thief are listed with their reasons ([`runs/2026-12-19/runs/`](runs/2026-12-19/runs/)). The HTML report is a newspaper front page, described under [The morning report page](#the-morning-report-page).
+
+## Tools and where they are used
+
+| Tool            | What it does in Geranos                                                                                                                                                                                                             | Code                                                                                                                                                                                                                                                   |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tirion          | The Worker. Called headless with `--prompt`, workspace access, a required shell sandbox, a timeout, a stable session id and git commit and push denied. In the live run it used the `claude_code` profile with `claude-sonnet-5-5`. | [`src/adapters/tirion.ts`](src/adapters/tirion.ts), [`src/adapters/tirionResult.ts`](src/adapters/tirionResult.ts)                                                                                                                                     |
+| Omega           | Runs each repo as a workflow with a checkpointer, a file run store and a trace file, supervises the Tirion process and resumes a killed run under the same run id.                                                                  | [`src/application/crew.ts`](src/application/crew.ts), [`src/application/crewWorkflow.ts`](src/application/crewWorkflow.ts), [`src/adapters/omegaRuns.ts`](src/adapters/omegaRuns.ts), [`src/adapters/supervisedRun.ts`](src/adapters/supervisedRun.ts) |
+| SonarQube Cloud | Analyses each PR on the fork. The Warden waits for the analysis of the pushed commit, reads the gate and the new issues, and comments the result on the PR.                                                                         | [`src/adapters/sonarCloud.ts`](src/adapters/sonarCloud.ts), [`src/domain/sonar.ts`](src/domain/sonar.ts), [`src/adapters/sonarSetupWriter.ts`](src/adapters/sonarSetupWriter.ts)                                                                       |
+| Docker          | Installs and runs the repo's tests on a digest-pinned `node:24` image. The test step has no network.                                                                                                                                | [`src/adapters/dockerNode.ts`](src/adapters/dockerNode.ts), [`src/adapters/fnmVerifier.ts`](src/adapters/fnmVerifier.ts)                                                                                                                               |
+| endoflife.date  | The Node release table, read on every run, decides which pins are dead and which line is the target.                                                                                                                                | [`src/adapters/endoflife.ts`](src/adapters/endoflife.ts), [`src/domain/cycles.ts`](src/domain/cycles.ts)                                                                                                                                               |
+| GitHub CLI      | Forks, pushes the branch, opens the PR, labels, comments and merges, all on my forks.                                                                                                                                               | [`src/adapters/github.ts`](src/adapters/github.ts)                                                                                                                                                                                                     |
+| OpenTimestamps  | The run script stamped the night log and ledger after each repo.                                                                                                                                                                    | [`runs/2026-12-19/run.sh`](runs/2026-12-19/run.sh)                                                                                                                                                                                                     |
+
+I built Geranos with Tirion, SonarQube Cloud and Omega.
+
+## The problem
+
+Node 20 reached end of life on 30 Apr 2026, according to [endoflife.date](https://endoflife.date/api/nodejs.json) (a saved copy is in [`tests/fixtures/nodejs-cycles.json`](tests/fixtures/nodejs-cycles.json)). After that date it gets no security fixes. Many repos still pin it, or older, in places that are easy to miss: a `Dockerfile` with `node:20-alpine`, an `.nvmrc` with `v16.18.0`, a CI matrix of `[18.x, 20.x, 22.x, 24.x]`. The first two come from [oiov/wr.do](https://github.com/oiov/wr.do), the last from broofa/mime's CI workflow.
+
+Moving a pin is a one-line change, but nobody trusts it without running the tests, and the tests are what take the time. On the 9 repos of the 19 Dec run, Geranos found 27 dead pins.
+
+## What it does
+
+Each repo is one Omega workflow. The roles hand work to each other along fixed edges:
+
+| Step    | Role     | What it does                                                                                                                                                                       |
+| ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| survey  | Surveyor | Finds Node pins in `Dockerfile`, `.nvmrc`, `.node-version`, `.tool-versions`, `engines`, CI matrices and `@types/node`, and marks the dead ones.                                   |
+| plan    | Planner  | Picks the target (the newest line that has been LTS for 6 months and is not dead, so Node 24 in Dec 2026) and plans one change per dead pin. No dead pins: straight to the report. |
+| edit    | Worker   | Tirion makes the planned edits in the fork's worktree, with agent config moved out first.                                                                                          |
+| verify  | Verifier | Installs with scripts off and runs the repo's tests on Node 24 in Docker. Failing tests go back to the Worker.                                                                     |
+| open-pr | Warden   | Pushes `geranos/node-24` to the fork and opens the PR with the pin table in its body.                                                                                              |
+| gate    | Warden   | Waits for the SonarQube analysis of the pushed commit and reads the gate. New issues go back to the Worker.                                                                        |
+| merge   | Warden   | Reads the gate again and merges only on `OK`.                                                                                                                                      |
+| report  | Scribe   | Writes the morning report as Markdown, HTML and JSON.                                                                                                                              |
+
+Each hand-back loop allows 3 passes in one round. With `--hours` set, Geranos re-reads the open PR's gate every `--recheck-minutes` and can hand it back again, which is how mime reached 5 gate passes. The `open-pr` and `gate` steps retry 3 times with backoff. The Worker and the merge are never retried, because a lost answer from a merge may already have merged.
+
+Every step writes a ledger entry keyed by repo, target, step and pass. The 19 Dec ledger, [`runs/2026-12-19/ledger-live.jsonl`](runs/2026-12-19/ledger-live.jsonl), has 178 entries.
+
+### Measured: 18 of 18 kill points resume cleanly
+
+18 of 18. The plug test runs a night of two fake repos that takes 18 role calls, one with a failing test and a failing gate. It kills the night at role call 1, then 2, and so on up to 18. Each time, the restart finishes the night under the same Omega run, and no step the ledger marked done runs again. A second test kills a real child process with `kill -9` mid-edit and checks that no Tirion process is left behind.
+
+Proof: [`tests/integration/plug.test.ts`](tests/integration/plug.test.ts), [`tests/integration/sigkill.test.ts`](tests/integration/sigkill.test.ts), [`scripts/plug-test.sh`](scripts/plug-test.sh).
+
+### Measured: the gate held back 2 of 8 PRs
+
+2 of 8. On http-server the gate failed on `new_security_rating` (2, then 3, against a limit of 1). The Warden handed the issues back, Tirion fixed them, and the third pass merged. On mime the gate failed all 5 passes on `new_coverage is 0.0, limit 80`, so the PR is still open. The other 6 PRs passed on the first try.
+
+Proof: [`http-server report`](runs/2026-12-19/runs/http-server-live/2026-12-19.md), [`mime report`](runs/2026-12-19/runs/mime-live/2026-12-19.md).
+
+### The morning report page
+
+<img src="docs/morning-report.png" alt="The Geranos Times, the morning report for broofa/mime from the 19 Dec 2026 run: the headline reads The gate stops broofa/mime, with the five failed gate passes listed in the right column" width="820">
+
+The Scribe writes each repo's report three times: Markdown for GitHub, JSON for tools, and one HTML file I read in the morning. The HTML file is laid out as a newspaper front page called The Geranos Times.
+
+- The headline is the outcome. "http-party/http-server merges on a green gate" or "The gate stops broofa/mime".
+- The picture under it follows the outcome too: barrier up for a merge, barrier down when the gate blocked the repo. The pictures are drawings, and each caption says so.
+- The left column has the gate result, the dead Node lines with their end-of-life dates, and anything I should not trust.
+- The right column lists every issue or failed condition the gate caught, pass by pass.
+- A strip of six numbers counts repos, merged, blocked, nothing to do, unfinished and dead pins removed.
+- Below the front page, each repo has a table of its pins (file, old value, new value) with its test runs, gate reads and PR link.
+
+The file opens offline. Its fonts and pictures are inside it, it has no script, and it fetches nothing. [`tests/domain/reportRender.test.ts`](tests/domain/reportRender.test.ts) checks that, and checks that every piece of text from the run is escaped.
+
+I changed the page layout on 20 Dec, after the run. The nine HTML reports in [`runs/2026-12-19/runs/`](runs/2026-12-19/runs/) are re-rendered from the JSON reports the Scribe saved on 19 Dec, so the words and numbers are the run's own and only the layout is newer. The Markdown and JSON files are untouched.
+
+### Measured: 20 of 27 dead pins merged
+
+20 of 27. The Worker changed all 27 planned pins. The 7 left are mime's 3 (gate) and color-thief's 4 (its tests need the Cypress binary, and the test step has no network to download it). Each report's "Dead pins" line gives the count for that repo.
+
+Proof: [`runs/2026-12-19/runs/`](runs/2026-12-19/runs/).
+
+## Real repos, not synthetic data
+
+I ran Geranos only on real open-source projects that people use. There are no synthetic or toy repos. Each one has its own test suite, its own CI files and its own dead Node pins, so every pass and every failure in the run table below is a real one.
+
+Star counts were fetched from the GitHub API on 19 Dec 2026 at 19:05 UTC.
+
+| Upstream repo                                                                   |  Stars | Last push  | What happened on 19 Dec                                                         |
+| ------------------------------------------------------------------------------- | -----: | ---------- | ------------------------------------------------------------------------------- |
+| [bvaughn/react-error-boundary](https://github.com/bvaughn/react-error-boundary) |  7,991 | 2026-12-07 | merged                                                                          |
+| [missive/emoji-mart](https://github.com/missive/emoji-mart)                     |  9,397 | 2026-11-16 | merged, tests passed on the second pass after an install failure                |
+| [banga/git-split-diffs](https://github.com/banga/git-split-diffs)               |  2,749 | 2026-10-11 | merged                                                                          |
+| [less/less.js](https://github.com/less/less.js)                                 | 17,000 | 2026-12-14 | merged                                                                          |
+| [http-party/http-server](https://github.com/http-party/http-server)             | 14,245 | 2026-04-15 | merged, gate passed on the third pass after the agent fixed the issues it added |
+| [pmndrs/react-postprocessing](https://github.com/pmndrs/react-postprocessing)   |  1,990 | 2026-10-21 | merged                                                                          |
+| [ctrlplusb/easy-peasy](https://github.com/ctrlplusb/easy-peasy)                 |  5,039 | 2026-06-30 | merged                                                                          |
+| [broofa/mime](https://github.com/broofa/mime)                                   |  2,361 | 2026-10-30 | left open: the gate failed all 5 passes on new-code coverage                    |
+| [lokesh/color-thief](https://github.com/lokesh/color-thief)                     | 13,681 | 2026-08-03 | no PR: the tests need the Cypress binary, and the test step has no network      |
+
+## The 19 Dec live run
+
+On 19 Dec 2026 Geranos ran from 13:24 to 19:42 IST, about 6 h 18 min, with nobody at the keyboard. It worked through 9 repos on my forks, moved each dead Node pin to Node 24, ran the project's own tests on Node 24 in Docker, and checked every change with a SonarQube Cloud quality gate before merging.
+
+| Repo                         | PR                                                              | Result                                                                          |
+| ---------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| bvaughn/react-error-boundary | [#4](https://github.com/alienx5499/react-error-boundary/pull/4) | merged                                                                          |
+| missive/emoji-mart           | [#2](https://github.com/alienx5499/emoji-mart/pull/2)           | merged, tests passed on the second pass after an install failure                |
+| banga/git-split-diffs        | [#2](https://github.com/alienx5499/git-split-diffs/pull/2)      | merged                                                                          |
+| less/less.js                 | [#1](https://github.com/alienx5499/less.js/pull/1)              | merged                                                                          |
+| http-party/http-server       | [#1](https://github.com/alienx5499/http-server/pull/1)          | merged, gate passed on the third pass after the agent fixed the issues it added |
+| pmndrs/react-postprocessing  | [#1](https://github.com/alienx5499/react-postprocessing/pull/1) | merged                                                                          |
+| ctrlplusb/easy-peasy         | [#1](https://github.com/alienx5499/easy-peasy/pull/1)           | merged                                                                          |
+| broofa/mime                  | [#1](https://github.com/alienx5499/mime/pull/1)                 | left open: the gate failed all 5 passes on new-code coverage                    |
+| lokesh/color-thief           | none                                                            | no PR: the tests need the Cypress binary, and the test step has no network      |
+
+8 PRs opened, 7 merged. Each repo's morning report, ledger and agent trace is in [`runs/2026-12-19/runs/`](runs/2026-12-19/runs/).
+
+### Checking the hours yourself
+
+After each repo, the run script stamped the night log and the ledger with [OpenTimestamps](https://opentimestamps.org). Every stamp is now in a Bitcoin block, so nobody, including me, can have written these files later than the block time.
+
+| Stamp                             | Bitcoin block                                | Block time       |
+| --------------------------------- | -------------------------------------------- | ---------------- |
+| start                             | [980775](https://mempool.space/block/980775) | 19 Dec 14:56 IST |
+| react-error-boundary, emoji-mart  | [980775](https://mempool.space/block/980775) | 19 Dec 14:56 IST |
+| git-split-diffs                   | [980783](https://mempool.space/block/980783) | 19 Dec 16:03 IST |
+| less.js                           | [980788](https://mempool.space/block/980788) | 19 Dec 16:24 IST |
+| color-thief                       | [980792](https://mempool.space/block/980792) | 19 Dec 17:31 IST |
+| http-server, react-postprocessing | [980796](https://mempool.space/block/980796) | 19 Dec 18:34 IST |
+| mime, easy-peasy, done            | [980806](https://mempool.space/block/980806) | 19 Dec 20:02 IST |
+
+A block time is when the stamp was confirmed, which is later than when the file was written. To check one, open the [OpenTimestamps verifier](https://opentimestamps.org), drop in a file from [`runs/2026-12-19/proofs/`](runs/2026-12-19/proofs/) together with its `.ots` file, and it shows the block. With the `ots` client and a Bitcoin node you can run `ots verify <file>.ots` instead.
+
+### Known limit
+
+The agent runs on the host, not in a sandbox. Geranos hides agent config files from the agent, refuses any pass that touches CI workflows, installs with scripts off, and runs tests with no network, but the agent process itself still has the user's file system access.
+
+## Why it cannot fail silently
+
+- A step that fails after its last attempt is written to the ledger with its reason, and the report says why the job stopped.
+- The Worker may not commit. If Tirion moves `HEAD`, the pass fails. Only the Warden pushes.
+- If the pass writes new agent config or edits a CI workflow beyond a Node version line, it fails closed.
+- The Warden reads the gate again right before the merge, so a new push or analysis since the gate step cannot slip through.
+- If SonarQube has not analysed the pushed commit after 10 minutes, the gate step reports "not analysed" instead of passing.
+- Live GitHub writes need both `--live` and `GERANOS_LIVE=1`. Anything else is a dry run that records the GitHub calls and sends none.
+- Every report names who did the work: "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+
+### Check it yourself
+
+All of these run from the repo root. I ran each one on 19 Dec.
+
+```sh
+bun install
+
+# 18 kill points, 18 clean restarts
+bun test tests/integration/plug.test.ts        # 18 pass, 0 fail
+
+# kill -9 mid-edit leaves no Tirion behind
+bash scripts/plug-test.sh                      # plug test: passed
+
+# planted agent config, install payload and CI workflow
+bun test tests/adapters/poisonedRepo.test.ts   # 3 pass, 1 skip (the Docker case; set GERANOS_DOCKER_TESTS=1)
+
+# the Surveyor on a real repo's files
+bun run survey tests/fixtures/wr.do            # "deadPins": 3, target 24
+
+# every gate failure from the live run
+grep -h "gate pass" runs/2026-12-19/runs/*/2026-12-19.md
+
+# the final night log is the file that was stamped
+shasum -a 256 runs/2026-12-19/proofs/20261219-194248-done/night-live.log
+ots info runs/2026-12-19/proofs/20261219-194248-done/night-live.log.ots   # BitcoinBlockHeaderAttestation(980806)
+```
+
+`ots info` needs the [OpenTimestamps client](https://github.com/opentimestamps/opentimestamps-client) and prints the same SHA-256 as `shasum`.
+
+## AI Hulud, and why Geranos quarantines agent config
+
+AI Hulud is a supply-chain attack on AI coding agents that started on 7 Dec 2026 and was still active in mid December.
+
+- It is a variant of the Shai-Hulud npm worm. Instead of shipping through npm packages, it uses stolen GitHub tokens to commit agent config files (for Claude Code, Gemini CLI, Cursor and VS Code) into repos the victim already owns.
+- When a developer or an agent opens that folder, the tool reads the planted config and runs a credential stealer of about 7 MB.
+- It also adds a fake `deploy-pipeline-action` workflow that receives npm, PyPI, RubyGems, JFrog, Docker Hub, AWS, Azure and GitHub tokens in CI.
+- The first wave hit 345 repos across 39 accounts in 44 minutes. By 10 to 15 Dec it was around 385 to 400 repos.
+
+Sources: [GIGAZINE, 14 Dec 2026](https://gigazine.net/gsc_news/en/20261214-ai-hulud/), [BankInfoSecurity, 15 Dec 2026](https://www.bankinfosecurity.com/shai-hulud-worm-altered-to-attack-ai-agents-a-33715), [DevOps.com](https://devops.com/ai-hulud-campaign-turns-ai-coding-agent-config-files-into-a-credential-stealer), [Cybernews](https://cybernews.com/security/ai-hulud-github-coding-assistant-credential-theft/).
+
+The same route was used earlier in 2026. Mini Shai-Hulud (April and May) planted `SessionStart` hooks in `.claude/settings.json` and `.vscode/tasks.json` ([Cloud Security Alliance](https://labs.cloudsecurityalliance.org/research/csa-research-note-shai-hulud-ai-supply-chain-20260517-csa-st/), [Akamai](https://www.akamai.com/blog/security-research/mini-shai-hulud-worm-returns-goes-public)). The 2025 background is [Shai-Hulud 2.0](https://www.microsoft.com/en-us/security/blog/2025/12/09/shai-hulud-2-0-guidance-for-detecting-investigating-and-defending-against-the-supply-chain-attack/) and the [Nx "s1ngularity" attack](https://nx.dev/blog/s1ngularity-postmortem), which used the victim's own AI CLIs to hunt for secrets.
+
+### Why this matters for Geranos
+
+Geranos points an AI agent at strangers' repos every night with nobody watching. That is the exact setup AI Hulud is built for. If a repo carries a planted `CLAUDE.md` or `.claude/settings.json`, an agent that opens it could read those files as trusted instructions.
+
+What Geranos does about it:
+
+1. Before each agent pass, it moves agent and IDE config out of the repo: `.claude/`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.gemini/`, `.cursor/`, `.cursorrules`, `.windsurf*`, `.vscode/`, `.mcp.json`, `.github/copilot-instructions.md`, `.aider*` and Tirion's own config files. After the pass it puts them back byte for byte, even when the pass fails ([`src/adapters/agentQuarantine.ts`](src/adapters/agentQuarantine.ts)).
+2. If the agent writes new agent config or edits a CI workflow, the pass fails closed. The only workflow edit allowed is a line that changes a Node version pin and nothing else ([`src/domain/protectedPaths.ts`](src/domain/protectedPaths.ts), [`src/adapters/passTrust.ts`](src/adapters/passTrust.ts)).
+3. `npm install` runs with install scripts off against a forced registry, and the test step in Docker has no network ([`src/domain/installPolicy.ts`](src/domain/installPolicy.ts), [`src/adapters/dockerNode.ts`](src/adapters/dockerNode.ts)).
+
+### How I tested it
+
+[`tests/adapters/poisonedRepo.test.ts`](tests/adapters/poisonedRepo.test.ts) builds a fake repo with a planted `CLAUDE.md`, a planted `.claude/settings.json`, a `postinstall` script and a CI workflow. The payload is a harmless stand-in. The test checks four things:
+
+- the agent pass never sees the planted config, and the config comes back byte-identical
+- an agent write to `.github/workflows/evil.yml` fails the pass, and the config is still restored
+- install runs with scripts off and the forced registry, and the test step has no network
+- install succeeds and the `postinstall` payload never runs (this one needs Docker and runs with `GERANOS_DOCKER_TESTS=1`)
+
+The 18 Dec night showed the second check working on a real repo: on svgr the agent changed `.github/workflows/ci.yml`, and Geranos refused the pass instead of opening a PR.
+
+## Nothing here is synthetic
+
+Every repo, PR, test run and Sonar result in this README comes from a real run. I did not write sample output by hand or seed any data.
+
+- The repos are real open source projects. Geranos works on my forks under github.com/alienx5499 and never opens a PR upstream.
+- Node 20 end of life is read live from endoflife.date on every run, not hard-coded.
+- Each repo's tests run on Node 24 inside a Docker container, so the pass and fail counts are the project's own test suite.
+- Each PR is gated by a real SonarQube Cloud analysis (org alienx5499). The quality gate status is fetched from the SonarCloud API.
+- The agent calls are logged with the model each call asked for. On the night of 18 Dec the log shows 79 calls to claude-sonnet-5-5 and 3 to claude-haiku-5-5.
+- The run log in `runs/` has a timestamp on every step, so you can check the hours yourself.
+
+One test is the exception, and it is labelled: the poisoned-repo test uses a fake repo with a harmless stand-in payload. I did not run real malware.
+
+Before the live run there was a first unattended night, 18 Dec 22:06 to 19 Dec 03:11 IST. It opened and merged 4 PRs (pixel-art-react, react-error-boundary, emoji-mart, git-split-diffs). Two repos failed, and I kept the failures: svgr (the agent touched a CI workflow, so the trust check failed the pass) and twind (pnpm 7 breaks on Node 24 with `ERR_INVALID_THIS`).
+
+## Project layout
+
+```text
+src/
+  cli.ts             survey and night commands, flags
+  night.ts           wires one night: forks, Docker, Tirion, SonarQube, Omega
+  application/       the crew: workflow and handoffs, role calls, Warden, re-check rounds, morning report
+  domain/            pins, target line, plan, ledger, gate decision, protected paths, install policy, report text
+  adapters/          Tirion, Omega run store, Docker, SonarQube Cloud, GitHub, endoflife.date, agent quarantine
+tests/               unit tests, adapter tests, integration tests (plug test, kill -9, Omega CLI, dry run)
+tests/fixtures/      files copied from public repos, and a saved endoflife.date table
+scripts/             plug-test.sh, splash art
+runs/2026-12-19/     the live run: run script, ledger, per-repo reports and traces, OpenTimestamps proofs
+docs/banner.png      the banner
+docs/morning-report.png  the morning report page for broofa/mime
+```
+
+## Run locally
+
+You need [Bun](https://bun.sh) 1.3.14, Docker, the GitHub CLI, Tirion on your `PATH` and a SonarQube Cloud organization.
+
+```sh
+git clone https://github.com/alienx5499/Geranos.git
+cd Geranos
+bun install
+cp .env.example .env    # GITHUB_TOKEN, SONAR_TOKEN, SONAR_ORGANIZATION, GITHUB_FORK_OWNER, OMEGA_STORE_KEY
+```
+
+Survey a checked-out repo. This only reads files:
+
+```sh
+bun run survey <path-to-repo>
+```
+
+A dry run works on a git checkout, runs the whole crew and records the GitHub calls without sending them. The report goes to a temp folder:
+
+```sh
+bun run night --dry-run <path-to-repo> --repo owner/name
+```
+
+A live night needs `GERANOS_LIVE=1` and `--live`. This is the shape of the 19 Dec command for one repo:
+
+```sh
+GERANOS_LIVE=1 bun run night --live <path-to-fork> --repo owner/name \
+  --ledger runs/ledger-live.jsonl --runs runs/<name>-live \
+  --hours 0.7 --recheck-minutes 15 --until 2026-12-20T06:00:00+05:30
+```
+
+| Flag                  | What it does                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------- |
+| `--repo owner/name`   | The upstream repo; the fork is `GITHUB_FORK_OWNER/name`.                                          |
+| `--ledger file.jsonl` | The ledger. A restart with the same ledger skips finished steps.                                  |
+| `--runs dir`          | Where the morning report goes. Default `./runs` live, a temp folder on a dry run.                 |
+| `--hours n`           | No new round starts once `n` hours have passed since the start.                                   |
+| `--recheck-minutes m` | After the first pass, re-read the open PR's gate every `m` minutes (default 30) and fix or merge. |
+| `--until <time>`      | The night's end time. Past it no repo starts and no round runs.                                   |
+| `--no-banner`         | Skips the crane splash.                                                                           |
+
+[`runs/2026-12-19/run.sh`](runs/2026-12-19/run.sh) is the script that ran the 9 repos back to back. To read Omega's run store after a night:
+
+```sh
+node_modules/.bin/omega workflow list --run-store runs/<name>-live/workflow-runs.json
+```
+
+The store is encrypted, so this needs the same `OMEGA_STORE_KEY` the night used.
+
+## Tests
+
+```sh
+bun run check
+```
+
+This runs Biome, the TypeScript check and every test. On 20 Dec: Biome reported 0 errors and 2 warnings, `tsc --noEmit` passed, and `bun test` ran 673 tests across 58 files, with 672 passing and 1 skipped. The skipped test is the poisoned-repo case that needs real Docker; run it with `GERANOS_DOCKER_TESTS=1`.
+
+## Limits
+
+- The agent runs on the host, not in a sandbox. Geranos hides agent config from it, refuses passes that touch CI workflows, installs with scripts off and runs tests with no network, but the Tirion process still has my user's file system access.
+- The tests run in the same worktree the Worker edited, mounted read-write (only `.git` is read-only). A test script could rewrite edited files before the Warden pushes them.
+- `baseBranch` reads `origin/HEAD` with plain `git`, not the guarded git wrapper the other git calls use ([`src/adapters/baseBranch.ts`](src/adapters/baseBranch.ts)).
+- A repo whose tests download something at test time cannot pass, because the test step has no network. color-thief needs the Cypress binary and got no PR.
+- The gate's new-code coverage condition can fail a pin-only change on a repo whose CI does not send coverage to SonarQube. That is why mime stayed open.
+- Only Node pins are moved. Code that breaks on Node 24 at run time and has no test is not caught.
+
+## What's next
+
+- Run Tirion inside a container, so the agent never runs on the host.
+- Copy the worktree before the test step, and push only the Worker's copy.
+- Move `baseBranch` onto the guarded git wrapper.
+- Let a repo list files to fetch before the offline test step, such as the Cypress binary color-thief needs.
+
+## License
+
+[Apache 2.0](LICENSE).
