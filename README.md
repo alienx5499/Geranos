@@ -10,6 +10,8 @@
 <a href="https://sonarcloud.io/summary/new_code?id=alienx5499_Geranos"><img src="https://sonarcloud.io/api/project_badges/measure?project=alienx5499_Geranos&metric=sqale_rating" alt="Maintainability Rating"></a>
 <a href="https://github.com/alienx5499/Geranos/actions/workflows/ci.yml"><img src="https://github.com/alienx5499/Geranos/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-3fae74?style=flat-square" alt="Apache 2.0 license"></a>
+<a href="https://geranos.0xprabal.com"><img src="https://img.shields.io/badge/site-geranos.0xprabal.com-3fae74?style=flat-square" alt="Live site: geranos.0xprabal.com"></a>
+<a href="https://youtu.be/W-yjeBVfMik"><img src="https://img.shields.io/badge/demo_video-2%3A58-red?style=flat-square&logo=youtube&logoColor=white" alt="Demo video, 2 minutes 58 seconds"></a>
 </p>
 
 <p align="center"><img src="docs/hero.jpg" alt="A harbour crane on a stone quay at night under a full moon, with shipping containers on a wooden pier" width="100%"></p>
@@ -22,6 +24,7 @@ Built for WeMakeDevs Night Shift.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/built-with-dark.png"><img src="docs/built-with-light.png" alt="Built with Tirion by Sonar, SonarQube Cloud, Omega by Future AGI, Docker, Bun, TypeScript, Biome, GitHub, OpenTimestamps and Vercel" width="820"></picture></p>
 
+- **Site:** https://geranos.0xprabal.com (every morning report from the 19 Dec run)
 - **Repo:** https://github.com/alienx5499/Geranos
 - **SonarQube Cloud project:** https://sonarcloud.io/summary/new_code?id=alienx5499_Geranos
 - **Video:** https://youtu.be/W-yjeBVfMik (2:58)
