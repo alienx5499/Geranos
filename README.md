@@ -75,6 +75,8 @@ Safety: Geranos works only on my forks under [github.com/alienx5499](https://git
 
 I built Geranos with Tirion, SonarQube Cloud and Omega.
 
+Two of Tirion's build sessions from 17 Dec are saved in [`docs/tirion-sessions/`](docs/tirion-sessions/), each as a readable HTML page and the raw JSON. In the first, Tirion wrote the CI workflow and the plug-test script. In the second, it wrote the Docker runner for third-party installs ([`src/adapters/dockerNode.ts`](src/adapters/dockerNode.ts)) and its tests. Each file records the model Tirion ran on.
+
 ## The problem
 
 Node 20 reached end of life on 30 Apr 2026, according to [endoflife.date](https://endoflife.date/api/nodejs.json) (a saved copy is in [`tests/fixtures/nodejs-cycles.json`](tests/fixtures/nodejs-cycles.json)). After that date it gets no security fixes. Many repos still pin it, or older, in places that are easy to miss: a `Dockerfile` with `node:20-alpine`, an `.nvmrc` with `v16.18.0`, a CI matrix of `[18.x, 20.x, 22.x, 24.x]`. The first two come from [oiov/wr.do](https://github.com/oiov/wr.do), the last from broofa/mime's CI workflow.
