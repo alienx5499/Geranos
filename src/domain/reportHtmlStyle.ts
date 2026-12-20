@@ -1,6 +1,7 @@
 import displayFace from "./art/press-display.txt" with { type: "text" };
 import textFace from "./art/press-headline.txt" with { type: "text" };
 import nameplateFace from "./art/press-nameplate.txt" with { type: "text" };
+import { NARROW } from "./reportHtmlNarrow";
 
 /**
  * The newspaper sheet. Text is a Latin subset of Geist Serif (github.com/vercel/geist-font) and headlines
@@ -88,6 +89,7 @@ code{font:600 13px var(--head);overflow-wrap:anywhere}
 .facts dt{font-size:10px;font-weight:700}
 .facts dd{margin:0;overflow-wrap:anywhere}
 footer{margin:0 -22px;border-top:2px solid var(--ink);padding:10px 22px 12px;color:var(--faint);font-size:12.5px;font-style:italic;font-family:var(--ital);text-align:center}
+${NARROW}
 @media(prefers-reduced-motion:reduce){.tape{animation:none}}
 @media print{body{background:#fff}.ticker{display:none}.sheet{border:0;max-width:none}}
 `;
