@@ -215,7 +215,7 @@ describe("dry-run night", () => {
 
   test("live mode refuses to start on stubs", async () => {
     const root = mkdtempSync(join(dir, "live-"));
-    expect(
+    await expect(
       runNight({
         root,
         repo: "acme/api",

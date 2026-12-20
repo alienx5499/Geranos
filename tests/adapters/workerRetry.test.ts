@@ -46,7 +46,9 @@ describe("retryStreamDrops", () => {
 
   test("gives up after the allowed retries with the last error", async () => {
     const { worker, keys } = flaky([drop, drop, drop]);
-    expect(retryStreamDrops(worker, plan(2)).edit(task)).rejects.toThrow("provider stream failed");
+    await expect(retryStreamDrops(worker, plan(2)).edit(task)).rejects.toThrow(
+      "provider stream failed",
+    );
     await Bun.sleep(0);
     expect(keys).toHaveLength(3);
   });
@@ -58,7 +60,7 @@ describe("retryStreamDrops", () => {
     await retryStreamDrops(yes.worker, plan(2)).edit(task);
     expect(yes.keys).toEqual(["k1", "k1-retry1"]);
     const no = flaky([down(false)]);
-    expect(retryStreamDrops(no.worker, plan(2)).edit(task)).rejects.toThrow("exit 75");
+    await expect(retryStreamDrops(no.worker, plan(2)).edit(task)).rejects.toThrow("exit 75");
     await Bun.sleep(0);
     expect(no.keys).toEqual(["k1"]);
   });
@@ -67,7 +69,7 @@ describe("retryStreamDrops", () => {
     const { worker, keys } = flaky([
       new Error("tirion: the Worker made a git commit (HEAD moved)"),
     ]);
-    expect(retryStreamDrops(worker, plan(2)).edit(task)).rejects.toThrow("HEAD moved");
+    await expect(retryStreamDrops(worker, plan(2)).edit(task)).rejects.toThrow("HEAD moved");
     await Bun.sleep(0);
     expect(keys).toEqual(["k1"]);
   });

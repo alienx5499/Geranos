@@ -272,7 +272,9 @@ describe("live exec", () => {
       stdout: "",
       stderr: "",
     }));
-    expect(exec(["gh", "repo", "fork", "a/b"])).rejects.toThrow("github: gh repo fork failed");
+    await expect(exec(["gh", "repo", "fork", "a/b"])).rejects.toThrow(
+      "github: gh repo fork failed",
+    );
   });
 });
 
