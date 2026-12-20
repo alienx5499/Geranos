@@ -24,7 +24,9 @@ Built for WeMakeDevs Night Shift.
 
 - **Repo:** https://github.com/alienx5499/Geranos
 - **SonarQube Cloud project:** https://sonarcloud.io/summary/new_code?id=alienx5499_Geranos
-- **Video:** VIDEO_URL_TODO
+- **Video:** https://youtu.be/W-yjeBVfMik (2:58)
+
+https://github.com/user-attachments/assets/0f246c21-c6f3-4cb6-8e20-c2a998b30e2c
 
 Safety: Geranos works only on my forks under [github.com/alienx5499](https://github.com/alienx5499) and never opens a PR upstream.
 
