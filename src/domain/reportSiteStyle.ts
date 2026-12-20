@@ -4,8 +4,13 @@ import { STYLE } from "./reportHtmlStyle";
 const BACK_LINK_STYLE = `.all{display:block;text-align:right;padding:10px 0 0;font:600 12px/1.2 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
 footer .plain{margin:6px 0 0}footer .plain a{color:var(--ink)}`;
 
+/** The page canvas takes the ticker's ink, so a pull past the top of a site page never shows a pale band above it. */
+const CANVAS_STYLE = `html{background:var(--ink);overscroll-behavior-y:none}body{min-height:100vh}
+@media print{html{background:#fff}}`;
+
 /** What every site page adds to the report's own style. */
-export const SITE_STYLE = BACK_LINK_STYLE;
+export const SITE_STYLE = `${BACK_LINK_STYLE}
+${CANVAS_STYLE}`;
 
 /** The front page reuses the report sheet and adds only its two-column layout and the index list. */
 export const INDEX_STYLE = `${STYLE}

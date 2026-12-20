@@ -89,6 +89,13 @@ describe("withIndexLink", () => {
         .replace(/<style>\.all[^<]*<\/style>/, ""),
     ).toBe(page));
 
+  test("pulling past the top shows the ticker's ink, not the pale desk", () => {
+    for (const html of [linked, sheet]) {
+      expect(html).toContain("html{background:var(--ink);overscroll-behavior-y:none}");
+      expect(html).toContain("body{min-height:100vh}");
+    }
+  });
+
   test("fails loudly when the page has no sheet to hook into", () =>
     expect(() => withIndexLink("<html></html>")).toThrow("no sheet"));
 });
