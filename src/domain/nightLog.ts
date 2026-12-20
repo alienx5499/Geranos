@@ -1,4 +1,5 @@
 import { day } from "./cycles";
+import { plural } from "./reportStory";
 
 /** One role step as the night log sees it. */
 export interface StepRef {
@@ -23,7 +24,6 @@ export type NightEvent =
 
 const NEWLINES = /\r?\n/g;
 const oneLine = (text: string) => text.replace(NEWLINES, " ");
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const stamp = (at: Date) => `${at.toISOString().slice(0, 19)}Z`;
 const who = (s: StepRef) => `${s.repo} ${s.step}#${s.attempt} ${s.role}`;
 

@@ -1,8 +1,8 @@
 import type { RepoReport } from "./morningReport";
+import { plural } from "./reportStory";
 
 /** The report's honest lists: what the crew caught, and what a reader should not take on trust. */
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 // Vortex change states that checked the change; the rest (partial, stale, failed, ...) did not.
 const VERIFIED: ReadonlySet<string> = new Set(["clean", "findings"]);
 
