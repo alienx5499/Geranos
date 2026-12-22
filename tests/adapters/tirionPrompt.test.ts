@@ -24,10 +24,15 @@ describe("editPrompt", () => {
   });
   test("first pass has no failing section", () =>
     expect(editPrompt({ ...task, attempt: 1, failing: [] })).not.toContain("failed"));
-  test("files Geranos added for SonarQube are named and left alone", () => {
-    const q = editPrompt({ ...task, setup: ["sonar-project.properties"] });
-    expect(q).toContain("leave them as they are:\n- sonar-project.properties");
-    expect(p).not.toContain("leave them");
+  test("Tirion writes the SonarQube setup files, with the exact text it is given", () => {
+    const q = editPrompt({
+      ...task,
+      setup: ["sonar-project.properties"],
+      setupFiles: [{ path: "sonar-project.properties", content: "sonar.organization=night\n" }],
+    });
+    expect(q).toContain("create or overwrite each file with exactly this text");
+    expect(q).toContain("sonar-project.properties:\n```\nsonar.organization=night\n```");
+    expect(p).not.toContain("exactly this text");
   });
   test("asks Tirion to use SonarQube tools when it has them, and forbids commits", () => {
     expect(p).toContain("SonarQube (Vortex) tools");

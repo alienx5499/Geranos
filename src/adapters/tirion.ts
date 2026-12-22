@@ -94,10 +94,10 @@ export function editPrompt(task: EditTask): string {
         ...task.failing.map((t) => `| ${plain(t)}`),
       ]
     : [];
-  const setup = task.setup.length
+  const setup = task.setupFiles?.length
     ? [
-        "Geranos added these files so SonarQube analyses the pull request; leave them as they are:",
-        ...task.setup.map((p) => `- ${p}`),
+        "Add these files so SonarQube analyses the pull request; create or overwrite each file with exactly this text:",
+        ...task.setupFiles.map((f) => `${f.path}:\n\`\`\`\n${f.content.trimEnd()}\n\`\`\``),
       ]
     : [];
   const issues = task.issues.length

@@ -4,6 +4,7 @@ import {
   mayHoldSonarSetup,
   projectKey,
   SONAR_SETUP_PATHS,
+  setupDrift,
   sonarSetupFiles,
 } from "../../src/domain/sonarSetup";
 
@@ -29,10 +30,10 @@ describe("sonarSetup", () => {
   });
 
   test("the files: a pinned scan on main and PRs, and the project's key and org", () => {
-    const files = sonarSetupFiles("night", "acme/api");
+    const files = sonarSetupFiles("night", "acme/api", 24);
     expect(files.map((f) => f.path)).toEqual([...SONAR_SETUP_PATHS]);
     const [workflow, properties] = files.map((f) => f.content);
-    expect(workflow).toContain("branches: [main]");
+    expect(workflow).toContain("branches: [main, master]");
     expect(workflow).toContain("pull_request:");
     expect(workflow).toContain("fetch-depth: 0");
     // SonarQube rule S7637: third-party actions pinned to a full commit SHA
@@ -46,8 +47,39 @@ describe("sonarSetup", () => {
       expect(line).toMatch(/@[0-9a-f]{40} /);
     expect(workflow).toContain("SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}");
     expect(properties).toBe(
-      "sonar.organization=night\nsonar.projectKey=night_api\n# the scan job fails when the quality gate fails, so the PR check turns red\nsonar.qualitygate.wait=true\n",
+      "sonar.organization=night\nsonar.projectKey=night_api\n# the scan job fails when the quality gate fails, so the PR check turns red\nsonar.qualitygate.wait=true\n# written by the coverage job, so changed lines count as covered when the tests run them\nsonar.javascript.lcov.reportPaths=sonar-coverage/lcov.info\n",
     );
     for (const f of files) expect(isSonarSetup(f.path, f.content)).toBe(true);
+  });
+
+  test("the repo's own tests run with coverage, in a job that never holds the Sonar token", () => {
+    const workflow = sonarSetupFiles("night", "acme/api", 24)[0]?.content ?? "";
+    const [coverage = "", scan = ""] = workflow.split("\n  sonarqube:\n");
+    expect(coverage).toContain("node-version: 24\n");
+    expect(coverage).toContain("c8 --reporter=lcovonly --reports-dir=sonar-coverage npm test");
+    expect(coverage).not.toContain("secrets.");
+    // SonarQube rules S6505 and S8264: no install scripts, and permissions only on the job that needs them
+    for (const install of coverage.match(/(?:npm|pnpm|yarn) (?:install|ci)\b[^\n&;]*/g) ?? [])
+      expect(install).toContain("--ignore-scripts");
+    expect(workflow).toContain("\npermissions: {}\n");
+    expect(scan).toContain("needs: coverage");
+    expect(scan).toContain("name: sonar-coverage");
+    expect(scan).not.toContain("npm ");
+    // no report is no excuse: the scan still runs, and the gate reads the coverage as 0
+    expect(scan).toContain("if: ${{ !cancelled() }}");
+  });
+
+  test("setup drift: a file missing or different from what Geranos asked for", () => {
+    const want = [
+      { path: "a.yml", content: "x: 1\n" },
+      { path: "b.properties", content: "k=v\n" },
+    ];
+    expect(setupDrift(want, { "a.yml": "x: 1\n", "b.properties": "k=v\n" })).toEqual([]);
+    // a missing final newline is the same file
+    expect(setupDrift(want, { "a.yml": "x: 1", "b.properties": "k=v\n\n" })).toEqual([]);
+    expect(setupDrift(want, { "a.yml": "x: 2\n", "b.properties": null })).toEqual([
+      "a.yml",
+      "b.properties",
+    ]);
   });
 });

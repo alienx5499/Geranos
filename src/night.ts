@@ -13,7 +13,7 @@ import { type RunProcess, runProcess } from "./adapters/process";
 import { runFiles } from "./adapters/runFiles";
 import { sha256 } from "./adapters/sha256";
 import { sonarCloud, sonarConfigFromEnv, sonarStub } from "./adapters/sonarCloud";
-import { withSonarSetup } from "./adapters/sonarSetupWriter";
+import { tirionWritesSonarSetup, withSonarSetup } from "./adapters/sonarSetupWriter";
 import { supervisedRun } from "./adapters/supervisedRun";
 import { buildModel, tirionStub, tirionWorker } from "./adapters/tirion";
 import { retryStreamDrops } from "./adapters/workerRetry";
@@ -196,7 +196,10 @@ async function crewNight(
     text: `started on ${o.repo}, target Node ${target}, ${o.mode}${crew ? `; ${crew}` : ""}`,
   });
   const roles = {
-    worker: withSonarSetup(worker, { organization, worktreeFor }),
+    worker: (has("tirion") ? tirionWritesSonarSetup : withSonarSetup)(worker, {
+      organization,
+      worktreeFor,
+    }),
     // third-party installs and tests run only in a container; the images ship no pnpm or yarn
     verifier: fnmVerifier(worktreeFor, { run, has: () => false, runner: dockerNode() }),
     warden: warden({

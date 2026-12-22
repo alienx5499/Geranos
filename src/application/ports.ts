@@ -46,6 +46,8 @@ export interface EditTask extends Job {
   issues: string[];
   /** files to add so SonarQube analyses the repo's PRs; empty when it already does */
   setup: string[];
+  /** the text of each `setup` file, for the Worker to write as given */
+  setupFiles?: readonly { path: string; content: string }[];
 }
 
 export type EditResult = {
