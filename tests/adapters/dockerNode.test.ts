@@ -24,6 +24,8 @@ describe("dockerNode", () => {
       "1024",
       "--memory",
       "4g",
+      "--cpus",
+      "4",
       "--read-only",
       "--tmpfs",
       "/tmp:exec",

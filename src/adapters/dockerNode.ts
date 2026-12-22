@@ -50,6 +50,9 @@ export const dockerNode = (image = pinnedNode): NodeRunner => ({
     "1024",
     "--memory",
     "4g",
+    // test runners start one worker per core; uncapped, many cores run the 4 GB out of memory
+    "--cpus",
+    "4",
     "--read-only",
     "--tmpfs",
     "/tmp:exec",
