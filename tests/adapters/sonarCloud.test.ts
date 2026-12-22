@@ -164,6 +164,13 @@ describe("sonarCloud", () => {
       message: "Component key 'nope_nope_zz' not found",
     });
   });
+  test("the thrown message carries the API's reason, so a fork with no project says so", async () => {
+    const body = await fixture("not-found.json");
+    const c = client(fakeFetch(() => json(body, 404)).f);
+    await expect(c.pullRequestAnalysis("acme/api", "1")).rejects.toThrow(
+      "sonar: not-found: Component key 'nope_nope_zz' not found",
+    );
+  });
   test("other statuses, bad JSON and network failures are typed", async () => {
     expect(await failsWith(() => new Response("", { status: 503 }))).toEqual({
       kind: "http",

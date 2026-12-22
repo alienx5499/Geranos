@@ -85,7 +85,8 @@ export function parsePullRequest(json: unknown, pr: string): PullRequestAnalysis
 }
 
 const fail = (error: SonarError): never => {
-  throw new Error(`sonar: ${error.kind}`, { cause: error });
+  const why = "message" in error && error.message ? `: ${error.message}` : "";
+  throw new Error(`sonar: ${error.kind}${why}`, { cause: error });
 };
 
 const refParams = (ref: SonarRef): Record<string, string> =>
