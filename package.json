@@ -10,6 +10,7 @@
   "scripts": {
     "survey": "bun run src/cli.ts",
     "night": "bun run src/cli.ts",
+    "audit": "bun run src/audit.ts",
     "test": "bun test",
     "site": "bun run scripts/build-site.ts",
     "typecheck": "tsc --noEmit",
