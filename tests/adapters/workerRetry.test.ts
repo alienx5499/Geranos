@@ -53,6 +53,23 @@ describe("retryStreamDrops", () => {
     expect(keys).toHaveLength(3);
   });
 
+  test("a session that ran out of recovery tries gets a fresh one", async () => {
+    const { worker, keys } = flaky([
+      new Error(
+        "tirion: tirion exit 1 (incomplete-or-failed): incomplete, recovery_exhausted; stderr: x",
+      ),
+    ]);
+    await retryStreamDrops(worker, plan(2)).edit(task);
+    expect(keys).toEqual(["k1", "k1-retry1"]);
+  });
+
+  test("an exhausted session is retried twice at most, so one repo cannot eat the night", async () => {
+    const spent = new Error("tirion exit 1 (incomplete-or-failed): incomplete, recovery_exhausted");
+    const { worker, keys } = flaky([spent, spent, spent, spent]);
+    await expect(retryStreamDrops(worker, plan(10)).edit(task)).rejects.toThrow("exhausted");
+    expect(keys).toHaveLength(3);
+  });
+
   test("a failure whose cause says retryable is tried again; one that says not is not", async () => {
     const down = (retryable: boolean) =>
       new Error("tirion: tirion exit 75 (provider-unreachable)", { cause: { retryable } });

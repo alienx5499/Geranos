@@ -3,6 +3,10 @@ import type { Worker } from "../application/ports";
 /** Tirion's words when the model connection dropped mid-answer; the edit itself never ran to a verdict. */
 const STREAM_DROP = /provider stream failed/;
 
+/** A session that used up its own recovery tries before finishing; each one costs minutes, so few fresh ones. */
+const EXHAUSTED = /\(incomplete-or-failed\): incomplete, recovery_exhausted/;
+const EXHAUSTED_RETRIES = 2;
+
 /** A dropped stream, or a failure whose cause Tirion marked retryable (provider unreachable). */
 const retryable = (e: unknown) =>
   STREAM_DROP.test(String((e as Error)?.message)) ||
@@ -34,7 +38,9 @@ export const retryStreamDrops = (
       try {
         return await worker.edit({ ...task, key });
       } catch (e) {
-        if (attempt >= retries || !retryable(e)) throw e;
+        const spent = EXHAUSTED.test(String((e as Error)?.message));
+        const allowed = spent ? Math.min(retries, EXHAUSTED_RETRIES) : retries;
+        if (attempt >= allowed || !(spent || retryable(e))) throw e;
         await sleep(Math.min(waitMs * 2 ** attempt, maxWaitMs));
       }
     }
