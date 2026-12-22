@@ -18,11 +18,11 @@ describe("dry-run host", () => {
     const push = (files: string[]) =>
       host.push({ repo: "acme/api", fork: "night/api", branch: "b", message: "m", files });
     await push([]);
-    expect(rec.calls.some((c) => c.argv.includes("add"))).toBe(false);
+    expect(rec.calls.some((c) => c.argv.includes("update-index"))).toBe(false);
     await push(["package.json"]);
-    expect(rec.calls.filter((c) => c.argv.includes("add")).map((c) => c.argv.slice(-3))).toEqual([
-      ["-A", "--", "package.json"],
-    ]);
+    expect(
+      rec.calls.filter((c) => c.argv.includes("update-index")).map((c) => c.argv.slice(-3)),
+    ).toEqual([["--replace", "--", "package.json"]]);
   });
 
   test("records every intended call in order and sends nothing", async () => {
@@ -58,9 +58,10 @@ describe("dry-run host", () => {
         cwd: "/work/acme/api",
         argv: [
           ...SAFE_GIT,
-          "--literal-pathspecs",
-          "add",
-          "-A",
+          "update-index",
+          "--add",
+          "--remove",
+          "--replace",
           "--",
           "Dockerfile",
           ".github/workflows/ci.yml",
@@ -230,6 +231,21 @@ describe("live exec", () => {
     expect(await host.merge({ pr: "https://github.com/night/api/pull/3" })).toEqual({
       merged: true,
     });
+  });
+  test("merge pins the commit SonarQube analysed, so a later push cannot merge", async () => {
+    const rec: string[][] = [];
+    const exec = liveExec(async (argv) => {
+      rec.push(argv);
+      return ok("");
+    });
+    const host = githubHost({ forkOwner: "night", worktreeFor: wt, exec, dryRun: false });
+    const pr = "https://github.com/night/api/pull/3";
+    await host.merge({ pr, sha: "abc123" });
+    await host.merge({ pr });
+    expect(rec).toEqual([
+      ["gh", "pr", "merge", pr, "--squash", "--match-head-commit", "abc123"],
+      ["gh", "pr", "merge", pr, "--squash"],
+    ]);
   });
   test("push names the commit it pushed", async () => {
     const exec = liveExec(async (argv) => ok(argv.includes("rev-parse") ? "abc123\n" : ""));

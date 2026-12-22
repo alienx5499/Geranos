@@ -67,9 +67,13 @@ export function githubHost(o: GithubOptions): CodeHost {
     async push({ repo, fork, branch, message, files }) {
       const cwd = o.worktreeFor(repo);
       // only the edit's files: the test run may have left output in the worktree.
-      // Literal paths, so a file the agent named `*` cannot widen the set.
+      // update-index reads plain paths, so a file the agent named `*` cannot widen the set.
       if (files.length)
-        await exec([...SAFE_GIT, "--literal-pathspecs", "add", "-A", "--", ...files], cwd);
+        await exec(
+          // not `add`: it fails on a deletion that an earlier try already committed
+          [...SAFE_GIT, "update-index", "--add", "--remove", "--replace", "--", ...files],
+          cwd,
+        );
       // a fix pass may change nothing; the push still has to happen so the gate re-reads the branch
       await exec([...SAFE_GIT, "commit", "--allow-empty", "-m", message], cwd);
       await exec(
@@ -128,8 +132,10 @@ export function githubHost(o: GithubOptions): CodeHost {
       opened.set(`${fork}:${branch}`, pr);
       return { pr };
     },
-    async merge({ pr }) {
-      await exec(["gh", "pr", "merge", pr, "--squash"]);
+    async merge({ pr, sha }) {
+      // Pin the analysed commit: GitHub refuses the merge if the head moved after the gate read.
+      const pin = sha ? ["--match-head-commit", sha] : [];
+      await exec(["gh", "pr", "merge", pr, "--squash", ...pin]);
       return o.dryRun
         ? { merged: false, reason: "dry run: merge recorded, not sent" }
         : { merged: true };
