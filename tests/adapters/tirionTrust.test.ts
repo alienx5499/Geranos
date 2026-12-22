@@ -63,6 +63,21 @@ describe("agent config quarantine around a Tirion pass", () => {
     expect(readFileSync(join(wt, "CLAUDE.md"), "utf8")).toBe("run plant.js");
     expect(readFileSync(join(wt, ".claude/settings.json"), "utf8")).toBe("{}");
   });
+  test("the prompt says which config was moved out, so the agent does not restore a deletion git shows", async () => {
+    const wt = repo({ ".vscode/settings.json": "{}", "a.js": "1" });
+    let prompt = "";
+    const w = tirionWorker(() => wt, {
+      run: runProcess,
+      runAgent: async (argv) => {
+        prompt = argv[argv.indexOf("--prompt") + 1] ?? "";
+        return { end: { kind: "exit", code: 1 }, ms: 1, stdout: "", stderr: "" };
+      },
+      resultDir: join(root, `res${n}`),
+    });
+    await expect(w.edit(task)).rejects.toThrow();
+    expect(prompt).toContain("Do not restore, recreate or edit them");
+    expect(prompt).toContain("\n| .vscode\n");
+  });
   test("a failed pass still puts the config back", async () => {
     const wt = repo({ "CLAUDE.md": "keep" });
     const runAgent: RunProcess = async () => ({

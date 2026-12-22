@@ -22,6 +22,8 @@ describe("editPrompt", () => {
     expect(p).toContain("Under .github/ change only the pin lines listed above");
     expect(p).toContain('"scripts" block of package.json');
   });
+  test("says nothing about moved config when none was moved", () =>
+    expect(p).not.toContain("moved the paths below"));
   test("first pass has no failing section", () =>
     expect(editPrompt({ ...task, attempt: 1, failing: [] })).not.toContain("failed"));
   test("Tirion writes the SonarQube setup files, with the exact text it is given", () => {
@@ -37,6 +39,10 @@ describe("editPrompt", () => {
   test("asks Tirion to use SonarQube tools when it has them, and forbids commits", () => {
     expect(p).toContain("SonarQube (Vortex) tools");
     expect(p).toContain("Do not commit, push");
+  });
+  test("says the repo's own tools cannot run here, so a lint error is fixed by reading it", () => {
+    expect(p).toContain("Do not run install, build, test, lint or type-check commands");
+    expect(p).toContain("node_modules was installed for Linux");
   });
   test("pin moves first, tests only when needed, and every other file listed with a reason", () => {
     expect(p).toContain("Make the pin moves first");
