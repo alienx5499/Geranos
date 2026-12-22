@@ -31,7 +31,7 @@ export type StepEnd =
   | { kind: "missing-binary"; bin: string };
 
 export interface StepRun {
-  step: "node" | "install" | "test";
+  step: "node" | "install" | "build" | "test";
   argv: string[];
   end: StepEnd;
   ms: number;
@@ -58,6 +58,7 @@ export type VerifyReason =
   | "timed-out"
   | "node-failed"
   | "install-failed"
+  | "build-failed"
   | "test-failed";
 
 export interface Verdict {
@@ -65,6 +66,17 @@ export interface Verdict {
   reason: VerifyReason;
   failing: string[];
 }
+
+const PR_TRIGGER = /^[^#\n]*\bpull_request\b/m;
+const BUILD_COMMAND = /^[^#\n]*\b(?:(?:npm|pnpm|yarn|bun) run|pnpm|yarn) build(?![\w:-])/m;
+
+/** Does the repo's own pull request CI build it? Then its tests may need the build output. */
+export const ciBuilds = (workflows: readonly string[]): boolean =>
+  workflows.some((w) => PR_TRIGGER.test(w) && BUILD_COMMAND.test(w));
+
+/** Does `prepare` run the build? npm runs it on a plain install; the Verifier's install runs no scripts. */
+export const prepareBuilds = (prepare: string | undefined): boolean =>
+  BUILD_COMMAND.test(prepare ?? "");
 
 const isGreen = (s: StepRun) => s.end.kind === "exit" && s.end.code === 0;
 
@@ -81,7 +93,10 @@ export function verdictOf(run: TestRun): Verdict {
   const failing =
     run.failing.length || !red
       ? run.failing
-      : errorLines(`${red.stdoutTail}\n${red.stderrTail}`).map((l) => `${red.step}: ${l}`);
+      : [
+          ...(red.end.kind === "timeout" ? ["timed out"] : []),
+          ...errorLines(`${red.stdoutTail}\n${red.stderrTail}`),
+        ].map((l) => `${red.step}: ${l}`);
   const fail = (reason: VerifyReason): Verdict => ({ passed: false, reason, failing });
   if (!run.hasTestScript) return fail("no-test-script");
   if (red) return fail(reasonOf(red));

@@ -14,8 +14,10 @@ import {
 import { addedPackages, foreignHosts, isParsedLockfile, lockPackages } from "../domain/supplyChain";
 import { failingTests, staleLockfile, tailLines } from "../domain/testOutput";
 import {
+  ciBuilds,
   detectPackageManager,
   type PackageManager,
+  prepareBuilds,
   type StepRun,
   type TestRun,
   verdictOf,
@@ -64,19 +66,33 @@ export function installArgv(
   return [...tool, "install", lock[relock ? 1 : 0] ?? "", ...ignoreScripts(i)];
 }
 
-async function readPackage(
-  dir: string,
-): Promise<{ hasTestScript: boolean; packageManager?: string }> {
+async function readPackage(dir: string): Promise<{
+  hasTestScript: boolean;
+  hasBuildScript?: boolean;
+  prepare?: string;
+  packageManager?: string;
+}> {
   try {
     const pkg = JSON.parse(await readFile(join(dir, "package.json"), "utf8"));
     const packageManager = typeof pkg?.packageManager === "string" ? pkg.packageManager : undefined;
-    return { hasTestScript: typeof pkg?.scripts?.test === "string", packageManager };
+    return {
+      hasTestScript: typeof pkg?.scripts?.test === "string",
+      hasBuildScript: typeof pkg?.scripts?.build === "string",
+      prepare: typeof pkg?.scripts?.prepare === "string" ? pkg.scripts.prepare : undefined,
+      packageManager,
+    };
   } catch {
     return { hasTestScript: false };
   }
 }
 
 const readText = (path: string) => readFile(path, "utf8").catch(() => "");
+
+async function readWorkflows(dir: string): Promise<string[]> {
+  const folder = join(dir, ".github/workflows");
+  const names = await readdir(folder).catch(() => []);
+  return Promise.all(names.filter((n) => /\.ya?ml$/.test(n)).map((n) => readText(join(folder, n))));
+}
 
 /** Fails closed: a lockfile that fetches from anywhere but the npm or yarn registry is not trusted. */
 function assertRegistryOnly(file: string, text: string) {
@@ -115,6 +131,9 @@ export async function runRepoTests(
   const on = (step: string, cmd: string[], env?: StepEnv) =>
     runner.argv(major, cmd, dir, containerName(repo, step, stamp), env);
   const install = [...installArgv(installer, locked, has), ...(locked ? [] : gate.args)];
+  const builds =
+    pkg.hasBuildScript === true &&
+    (prepareBuilds(pkg.prepare) || ciBuilds(await readWorkflows(dir)));
   const plan: [StepRun["step"], string[], string][] = [
     ["node", runner.prepare(major), ""],
     [
@@ -122,6 +141,15 @@ export async function runRepoTests(
       on("install", install, fetching(locked ? [] : gate.env)),
       containerName(repo, "install", stamp),
     ],
+    ...(builds
+      ? [
+          [
+            "build",
+            on("build", [...toolArgv(pm, has), "run", "build"]),
+            containerName(repo, "build", stamp),
+          ] as [StepRun["step"], string[], string],
+        ]
+      : []),
     ["test", on("test", [...toolArgv(pm, has), "run", "test"]), containerName(repo, "test", stamp)],
   ];
   // A moved pin can change package.json; the agent has no network, so the lockfile is refreshed here.
