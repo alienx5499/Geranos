@@ -74,11 +74,11 @@ describe("dry-run night", () => {
       "gh label create",
       "gh label create",
       "gh api -X",
-      "gh pr comment",
       "gh label create",
       "gh label create",
       "gh label create",
       "gh api -X",
+      "gh pr comment",
     ]);
   });
 

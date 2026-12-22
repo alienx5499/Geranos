@@ -19,6 +19,8 @@ export type NightEvent =
     })
   | { kind: "retry"; what: string; attempt: number; maxAttempts: number; error: string }
   | (StepRef & { kind: "waiting"; sinceMs: number })
+  /** what one SonarQube poll found while the Warden waits */
+  | { kind: "sonar"; repo: string; pr: string; seen: string; sinceMs: number }
   | { kind: "resumed"; repo: string; runId: string; skipped: number; rerunning: string | null }
   | { kind: "night"; text: string };
 
@@ -41,6 +43,10 @@ function said(e: NightEvent): string {
       return `${e.what}: attempt ${e.attempt} of ${e.maxAttempts} failed (${e.error}), retrying`;
     case "waiting":
       return `${who(e)}: still working, ${Math.floor(e.sinceMs / 60_000)} min so far`;
+    case "sonar": {
+      const min = Math.floor(e.sinceMs / 60_000);
+      return `${e.repo} PR ${e.pr} SonarQube: ${e.seen}${min ? `, waited ${min} min` : ""}`;
+    }
     case "resumed":
       return `${e.repo} resumed run ${e.runId}: skipped ${plural(e.skipped, "finished step")}, ${
         e.rerunning ? `re-running ${e.rerunning}` : "nothing left to re-run"

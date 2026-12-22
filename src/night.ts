@@ -203,6 +203,7 @@ async function crewNight(
     // third-party installs and tests run only in a container; the images ship no pnpm or yarn
     verifier: fnmVerifier(worktreeFor, { run, has: () => false, runner: dockerNode() }),
     warden: warden({
+      log,
       host,
       sonar,
       base: await baseBranch(run, root),
