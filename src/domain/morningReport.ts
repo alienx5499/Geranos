@@ -219,6 +219,18 @@ function deadFor(repos: readonly RepoReport[], night: NightRecord) {
     });
 }
 
+/** How the repos ended. A job that a failed step ended was stopped; only one cut off mid-step is unfinished. */
+export function tally(repos: readonly RepoReport[]): MorningReport["counts"] {
+  const count = (test: (r: RepoReport) => boolean) => repos.filter(test).length;
+  return {
+    repos: repos.length,
+    merged: count((r) => r.outcome === "merged"),
+    blocked: count((r) => (r.outcome ? BLOCKED.has(r.outcome) : r.failure !== null)),
+    nothingToDo: count((r) => r.outcome === "nothing-to-do"),
+    unfinished: count((r) => r.outcome === null && r.failure === null),
+  };
+}
+
 /** The morning report: every line traces back to a ledger entry, a Scribe report, a stub notice or the cycle data. */
 export function buildMorningReport(night: NightRecord): MorningReport {
   const byRepo = new Map<string, LedgerEntry[]>(night.repos.map((r) => [r, []]));
@@ -226,18 +238,11 @@ export function buildMorningReport(night: NightRecord): MorningReport {
   const given = new Map(night.reports.map((r) => [r.repo, r.outcome]));
   const repos = night.repos.map((r) => repoReport(r, byRepo.get(r) ?? [], given.get(r)));
 
-  const count = (test: (r: RepoReport) => boolean) => repos.filter(test).length;
   const moves = repos.flatMap((r) => (r.moves ?? []).map((m) => ({ m, merged: r.merge?.merged })));
   return {
     date: day(night.date),
     target: night.target,
-    counts: {
-      repos: repos.length,
-      merged: count((r) => r.outcome === "merged"),
-      blocked: count((r) => r.outcome !== null && BLOCKED.has(r.outcome)),
-      nothingToDo: count((r) => r.outcome === "nothing-to-do"),
-      unfinished: count((r) => r.outcome === null),
-    },
+    counts: tally(repos),
     pins: {
       planned: moves.length,
       changed: moves.filter(({ m }) => m.changed).length,

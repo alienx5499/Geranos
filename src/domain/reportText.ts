@@ -11,8 +11,13 @@ const OUTCOME: Record<JobOutcome, string> = {
   "nothing-to-do": "no dead pins, nothing to do",
 };
 
-export const outcomeText = (o: JobOutcome | null) =>
-  o ? OUTCOME[o] : "unfinished: no report written";
+/** `verify: a; b` is a step's name, what it found and the rule behind it; an outcome line has room for the finding. */
+const finding = (failure: string) => failure.replace(/^[\w-]+: /, "").split("; ")[0];
+
+export function outcomeText({ outcome, failure }: Pick<RepoReport, "outcome" | "failure">): string {
+  if (outcome) return OUTCOME[outcome];
+  return failure ? `stopped: ${finding(failure)}` : "unfinished: no report written";
+}
 
 export function deadLines(r: MorningReport): string[] {
   if (r.deadFor.length === 0) return ["No dead Node line was found in the pins."];

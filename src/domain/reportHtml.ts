@@ -125,7 +125,7 @@ function card(r: RepoReport, target: number): string {
       ([label, value]) => `<div><dt class="label">${esc(label)}</dt><dd>${esc(value)}</dd></div>`,
     )
     .join("");
-  return `<article class="card"><span class="stamp ${stamp.tone}">${esc(stamp.text)}</span><h4>${esc(r.repo)}</h4><p class="outcome">${esc(outcomeText(r.outcome))}</p>${pinTable(r)}<dl class="facts">${facts}</dl></article>`;
+  return `<article class="card"><span class="stamp ${stamp.tone}">${esc(stamp.text)}</span><h4>${esc(r.repo)}</h4><p class="outcome">${esc(outcomeText(r))}</p>${pinTable(r)}<dl class="facts">${facts}</dl></article>`;
 }
 
 /** The morning report as one self-contained newspaper page: inline CSS, font and pictures, no script, nothing fetched. */

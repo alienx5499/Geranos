@@ -76,7 +76,7 @@ export const repoCounts = (x: RepoReport, target: number) =>
   `${plural(x.tests.length, "test run")} on Node ${target}, ${plural(x.gates.length, "gate read")}, ${plural(x.handBacks, "Worker pass", "Worker passes")} handed back`;
 
 export const repoLine = (x: RepoReport, target: number) =>
-  `${x.repo}: ${outcomeText(x.outcome)}. ${repoCounts(x, target)}.`;
+  `${x.repo}: ${outcomeText(x)}. ${repoCounts(x, target)}.`;
 
 /** The run dates in words. */
 export const ranOn = (r: MorningReport) => new Intl.ListFormat("en").format(r.dates ?? [r.date]);
@@ -111,7 +111,7 @@ export interface TickerItem {
 export const tickerItems = (r: MorningReport): TickerItem[] => [
   ...r.repos.map(
     (x): TickerItem => ({
-      text: `${x.repo} ${outcomeText(x.outcome)}`,
+      text: `${x.repo} ${outcomeText(x)}`,
       tone: x.outcome === "merged" ? "ok" : x.outcome === "nothing-to-do" ? "none" : "bad",
     }),
   ),

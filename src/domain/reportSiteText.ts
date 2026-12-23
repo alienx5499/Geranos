@@ -51,7 +51,7 @@ export function llmsTxt(reports: readonly MorningReport[], facts: EditionFacts =
   const c = t.counts;
   const lines = repoLinks(reports, SITE_ORIGIN).map(
     ({ x, r, url }) =>
-      `- [${x.repo}](${url}): ${outcomeText(x.outcome)}. ${keyNumbers(x, r.target)}.${reachNote(facts.reach, x.repo)} Markdown: ${url}.md JSON: ${url}.json`,
+      `- [${x.repo}](${url}): ${outcomeText(x)}. ${keyNumbers(x, r.target)}.${reachNote(facts.reach, x.repo)} Markdown: ${url}.md JSON: ${url}.json`,
   );
   return `# The Geranos Times
 
@@ -82,7 +82,7 @@ export function indexMarkdown(reports: readonly MorningReport[], facts: EditionF
   const { day, number } = edition(t.date);
   const items = repoLinks(reports, "").map(
     ({ x, r, url }) =>
-      `- [${x.repo}](${url}): ${outcomeText(x.outcome)}. ${keyNumbers(x, r.target)}.${reachNote(facts.reach, x.repo)} [Markdown](${url}.md), [JSON](${url}.json)`,
+      `- [${x.repo}](${url}): ${outcomeText(x)}. ${keyNumbers(x, r.target)}.${reachNote(facts.reach, x.repo)} [Markdown](${url}.md), [JSON](${url}.json)`,
   );
   return `# The Geranos Times
 

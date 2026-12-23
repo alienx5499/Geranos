@@ -28,7 +28,7 @@ function pinTable(r: RepoReport): string[] {
 }
 
 const repoSection = (r: RepoReport, target: number) => [
-  `### ${r.repo}: ${outcomeText(r.outcome)}`,
+  `### ${r.repo}: ${outcomeText(r)}`,
   "",
   ...pinTable(r),
   "",

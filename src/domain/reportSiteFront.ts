@@ -10,7 +10,7 @@ import { nightTotals } from "./reportTotals";
 
 const entry = (x: RepoReport, target: number, reach?: RepoReach) => {
   const stamp = gateStamp(x);
-  return `<li class="edition ${stamp.tone}"><h3><a href="/${pageName(x.repo)}">${esc(x.repo).replace("/", "/<wbr>")}</a></h3><p class="outcome">${esc(outcomeText(x.outcome))}</p>${reach ? `<p class="reach">${esc(reachLine(reach, x.repo))}</p>` : ""}<p class="nums">${esc(keyNumbers(x, target))}</p><p class="gate ${stamp.tone}">${esc(stamp.text)}</p></li>`;
+  return `<li class="edition ${stamp.tone}"><h3><a href="/${pageName(x.repo)}">${esc(x.repo).replace("/", "/<wbr>")}</a></h3><p class="outcome">${esc(outcomeText(x))}</p>${reach ? `<p class="reach">${esc(reachLine(reach, x.repo))}</p>` : ""}<p class="nums">${esc(keyNumbers(x, target))}</p><p class="gate ${stamp.tone}">${esc(stamp.text)}</p></li>`;
 };
 
 /** The second tier: each repo that did not merge, with what its own report says. */
@@ -20,7 +20,7 @@ const stopped = (reports: readonly MorningReport[]) =>
     .filter(({ x }) => x.outcome !== "merged")
     .map(({ x, r }) => {
       const why = r.gateBlocked.find((g) => g.repo === x.repo)?.reason;
-      const text = `${outcomeText(x.outcome)}. ${repoCounts(x, r.target)}.${why ? ` ${why}.` : ""}`;
+      const text = `${outcomeText(x)}. ${repoCounts(x, r.target)}.${why ? ` ${why}.` : ""}`;
       return `<section class="story"><span class="tag">Stopped</span><h2><a href="/${pageName(x.repo)}">${esc(x.repo)}</a></h2><p>${esc(text)}</p></section>`;
     })
     .join("");

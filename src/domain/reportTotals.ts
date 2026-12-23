@@ -1,4 +1,4 @@
-import type { MorningReport } from "./morningReport";
+import { type MorningReport, tally } from "./morningReport";
 import { byCodeUnit } from "./text";
 
 const sum = (reports: readonly MorningReport[], pick: (r: MorningReport) => number) =>
@@ -24,13 +24,7 @@ export function nightTotals(reports: readonly MorningReport[]): MorningReport {
     date: dates.at(-1) ?? first.date,
     ...(dates.length > 1 ? { dates } : {}),
     target: first.target,
-    counts: {
-      repos: sum(reports, (r) => r.counts.repos),
-      merged: sum(reports, (r) => r.counts.merged),
-      blocked: sum(reports, (r) => r.counts.blocked),
-      nothingToDo: sum(reports, (r) => r.counts.nothingToDo),
-      unfinished: sum(reports, (r) => r.counts.unfinished),
-    },
+    counts: tally(reports.flatMap((r) => r.repos)),
     pins: {
       planned: sum(reports, (r) => r.pins.planned),
       changed: sum(reports, (r) => r.pins.changed),

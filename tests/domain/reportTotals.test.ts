@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { MorningReport, RepoReport } from "../../src/domain/morningReport";
+import { outcomeText } from "../../src/domain/reportText";
 import { latestPerRepo, nightTotals } from "../../src/domain/reportTotals";
 import { REPORT } from "../support/morning";
 
@@ -20,6 +21,22 @@ describe("nightTotals over several dates", () => {
     expect(t.deadFor).toEqual([{ major: 16, eol: "2023-09-11", days: 1199 }]));
   test("a single date adds no list of dates", () =>
     expect(nightTotals([on("2026-12-19", "a/b"), on("2026-12-19", "c/d")]).dates).toBeUndefined());
+});
+
+describe("a repo stopped by a failed step", () => {
+  const refused = on("2026-12-23", "a/croner");
+  const [x] = refused.repos as [RepoReport];
+  const reason =
+    "verify: package-lock.json fetches from npm.jsr.io; only the npm and yarn registries are trusted";
+  const stopped = { ...x, outcome: null, merge: null, failure: reason };
+  test("counts as stopped before merge, not as unfinished", () => {
+    const t = nightTotals([{ ...refused, repos: [stopped] }]);
+    expect(t.counts).toEqual({ repos: 1, merged: 0, blocked: 1, nothingToDo: 0, unfinished: 0 });
+  });
+  test("says why in place of an outcome; a job cut off mid-step is still unfinished", () => {
+    expect(outcomeText(stopped)).toBe("stopped: package-lock.json fetches from npm.jsr.io");
+    expect(outcomeText({ outcome: null, failure: null })).toBe("unfinished: no report written");
+  });
 });
 
 describe("latestPerRepo", () => {
