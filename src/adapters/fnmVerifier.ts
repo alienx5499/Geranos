@@ -201,6 +201,7 @@ export async function runRepoTests(
       // the relock step replaces this one in the record; its argv shows the lockfile was refreshed
       result.steps.pop();
       plan.splice(i + 1, 0, relock);
+      result.relocked = lockfile ?? undefined;
       continue;
     }
     if (failed) break;
@@ -233,6 +234,7 @@ export const fnmVerifier = (
       passed,
       failing,
       ...(run.newPackages?.length ? { newPackages: run.newPackages } : {}),
+      ...(run.relocked ? { relocked: run.relocked } : {}),
     };
   },
 });

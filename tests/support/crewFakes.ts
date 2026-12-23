@@ -23,6 +23,8 @@ export interface FakeScript {
   verifyFails?: Record<string, number>;
   /** Verifier runs so far per repo; share one map across nights, as a worktree on disk would be */
   verifyRuns?: Map<string, number>;
+  /** the lockfile the Verifier refreshes, per repo */
+  relocked?: Record<string, string>;
   /** gate result per repo (default pass); false fails with nothing named to fix */
   gate?: Record<string, boolean>;
   /** gate fails this many times per repo with one new issue, then passes */
@@ -76,7 +78,11 @@ export function fakeCrew(script: FakeScript, ledger: JobLedger = memoryLedger())
           const n = (verifies.get(j.repo) ?? 0) + 1;
           verifies.set(j.repo, n);
           const passed = n > (script.verifyFails?.[j.repo] ?? 0);
-          return { passed, failing: passed ? [] : [`test ${n} on node ${j.target}`] };
+          return {
+            passed,
+            failing: passed ? [] : [`test ${n} on node ${j.target}`],
+            relocked: script.relocked?.[j.repo],
+          };
         }),
     },
     warden: {

@@ -49,6 +49,12 @@ describe("runCrew", () => {
     ]);
   });
 
+  test("a lockfile the test run refreshed is committed with the edit", async () => {
+    const c = crew({ files: { [A]: DEAD_DOCKERFILE }, relocked: { [A]: "package-lock.json" } });
+    await runCrew(c.deps, night([A]));
+    expect(c.opened[0]?.files).toEqual(["Dockerfile", "package-lock.json"]);
+  });
+
   test("Verifier fail hands the failing test names back to Worker", async () => {
     const c = crew({ files: { [A]: DEAD_DOCKERFILE }, verifyFails: { [A]: 1 } });
     await runCrew(c.deps, night([A]));

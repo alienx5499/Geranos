@@ -61,8 +61,14 @@ export type EditResult = {
   /** the Tirion session that made this pass, and its cost estimate in dollars */
   session?: { id: string; usd: number | null };
 };
-/** `newPackages`: names the install added that the lockfile before it lacked, for the report. */
-export type VerifyResult = { passed: boolean; failing: string[]; newPackages?: string[] };
+export type VerifyResult = {
+  passed: boolean;
+  failing: string[];
+  /** names the install added that the lockfile before it lacked, for the report */
+  newPackages?: string[];
+  /** the lockfile this run refreshed because a moved pin left it stale; it belongs in the commit */
+  relocked?: string;
+};
 /** `sha`: the head commit pushed, when known; the gate waits for SonarQube to analyse that one. */
 export type PullRequest = { pr: string; sha?: string | null };
 export type MergeResult = { merged: boolean; reason?: string };
@@ -84,7 +90,7 @@ export interface Warden {
     change: Job & {
       edits: SurveyedPin[];
       setup: string[];
-      /** the files the edit changed; only these are committed, never what the test run left behind */
+      /** the edit's files and a refreshed lockfile; only these are committed, never other test output */
       files: string[];
       otherFiles?: OtherFile[];
       fixing?: GateDecision | null;

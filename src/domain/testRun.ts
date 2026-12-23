@@ -49,6 +49,8 @@ export interface TestRun {
   failing: string[];
   /** packages the install added that the lockfile before it lacked */
   newPackages?: string[];
+  /** the lockfile this run refreshed, if the frozen install refused it */
+  relocked?: string;
 }
 
 export type VerifyReason =

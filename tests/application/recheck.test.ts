@@ -40,7 +40,12 @@ const finished = () => [
   a.done("report", report),
 ];
 
-function fakes(o: { gates: (typeof red)[]; verifyPassed?: boolean; editThrows?: boolean }) {
+function fakes(o: {
+  gates: (typeof red)[];
+  verifyPassed?: boolean;
+  editThrows?: boolean;
+  relocked?: string;
+}) {
   const ledger = memoryLedger(finished());
   const calls: string[] = [];
   const edits: EditTask[] = [];
@@ -81,7 +86,7 @@ function fakes(o: { gates: (typeof red)[]; verifyPassed?: boolean; editThrows?: 
     verifier: {
       verify: async () => {
         calls.push("verify");
-        return { passed: o.verifyPassed ?? true, failing: [] };
+        return { passed: o.verifyPassed ?? true, failing: [], relocked: o.relocked };
       },
     },
     scribe: { record: async (r) => void reports.push(r) },
@@ -111,6 +116,12 @@ describe("recheckPr", () => {
     expect(f.reports).toEqual([]);
     const opened = f.ledger.entries.findLast((e) => e.step === "open-pr" && e.phase === "done");
     expect(opened).toMatchObject({ attempt: 4, output: { content: { pr: "u/12", sha: "s2" } } });
+  });
+
+  test("a lockfile the test run refreshed is pushed with the fix", async () => {
+    const f = fakes({ gates: [red], relocked: "package-lock.json" });
+    await recheckPr(f.deps, job);
+    expect(f.staged).toEqual([[".github/workflows/ci.yml", "package-lock.json"]]);
   });
 
   test("the next round reads the gate on the commit the fix pass pushed", async () => {

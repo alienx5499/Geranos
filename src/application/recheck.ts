@@ -1,6 +1,7 @@
 import { failureOf, type Hash, jobKey, type StepName } from "../domain/ledger";
 import { endOfShift, openPullRequest, roundFits } from "../domain/shift";
 import { fixRequests } from "../domain/sonar";
+import { committedFiles } from "./committedFiles";
 import { ROLE_OF } from "./crewWorkflow";
 import type {
   Job,
@@ -91,7 +92,7 @@ export async function recheckPr(deps: RecheckDeps, job: Job): Promise<void> {
         ...job,
         edits: [],
         setup: [],
-        files: edit.changed,
+        files: committedFiles(edit, verify),
         otherFiles,
         fixing: decision,
       }),

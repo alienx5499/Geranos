@@ -115,6 +115,7 @@ describe("lockfile hosts and new packages", () => {
       passed: true,
       failing: [],
       newPackages: ["brand-new"],
+      relocked: "pnpm-lock.yaml",
     });
   });
 });

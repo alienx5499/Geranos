@@ -2,6 +2,7 @@ import { outcomeOf, type StepName } from "../domain/ledger";
 import { orderForEdit } from "../domain/plan";
 import { fixRequests, type GateDecision } from "../domain/sonar";
 import { SONAR_SETUP_PATHS } from "../domain/sonarSetup";
+import { committedFiles } from "./committedFiles";
 import type { RoleCalls } from "./crewWorkflow";
 import type {
   EditResult,
@@ -94,7 +95,9 @@ export function roleCalls(
     "open-pr": () => {
       const { edits, setup } = must(state.plan, "plan");
       // state.gate is set only once a gate has run, so here it is the red gate this pass answers
-      const { changed: files, otherFiles = [] } = must(state.edit, "edit");
+      const edit = must(state.edit, "edit");
+      const { otherFiles = [] } = edit;
+      const files = committedFiles(edit, state.verify);
       return deps.warden.openPr({ ...job, edits, setup, files, otherFiles, fixing: state.gate });
     },
     gate: () =>
