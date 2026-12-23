@@ -33,16 +33,16 @@ Safety: Geranos works only on my forks under [github.com/alienx5499](https://git
 
 ## At a glance
 
-| What                | Where it is proved                                                                                                                                                                                                                                   |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hours unattended    | 26 h 31 min over 6 finished runs, 36 PRs merged, every one behind a green gate. Three of the runs lasted more than 6 hours in a row: 6 h 18, 6 h 38 and 7 h 13 ([every run](#every-run-added-up))                                                    |
-| Result              | 21 repos: 17 merged, 4 stopped before merge with the reason in the report ([21 repos](#two-nights-21-repos))                                                                                                                                         |
-| Hours you can check | The logs and ledger copies of the 19 Dec run and the 23 Dec night are stamped into Bitcoin: blocks 980775 to 980806 for 19 Dec, 981229 to 981282 for 23 Dec ([checking the hours](#checking-the-hours-yourself))                                     |
-| The gate has teeth  | http-server went red (`docker:S6471`), red again (`S8543`, `S6505`), then green: Tirion fixed each issue the Warden handed back, and only then did it merge. mime was held back five times ([gate results](#measured-the-gate-held-back-2-of-8-prs)) |
-| Pull the plug       | Six real `kill -9`s on the whole process group during live runs. Geranos was back within 3 seconds and merged all six PRs ([the six kills](#measured-6-real-kills-6-resumes-6-merges))                                                               |
-| Agent config attack | Planted `CLAUDE.md` and `.claude/` are moved out before each agent pass ([AI Hulud](#ai-hulud-and-why-geranos-quarantines-agent-config))                                                                                                             |
-| Real repos          | 21 open-source projects, none of them synthetic or toy repos, with 139,799 stars and 661.5 million npm downloads a week ([totals](#real-repos-not-synthetic-data))                                                                                   |
-| Tests               | 786 tests across 72 files, 785 pass, 1 skipped ([tests](#tests))                                                                                                                                                                                     |
+| What                | Where it is proved                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hours unattended    | 26 h 31 min over 6 finished runs, 36 PRs merged, every one behind a green gate. Three of the runs lasted more than 6 hours in a row: 6 h 18, 6 h 38 and 7 h 13 ([every run](#every-run-added-up))                                                                                                                                                                        |
+| Result              | 21 repos: 17 merged, 4 stopped before merge with the reason in the report ([21 repos](#two-nights-21-repos))                                                                                                                                                                                                                                                             |
+| Hours you can check | The logs and ledger copies of the 19 Dec run and the 23 Dec night are stamped into Bitcoin: blocks [980775](https://mempool.space/block/980775) to [980806](https://mempool.space/block/980806) for 19 Dec, [981229](https://mempool.space/block/981229) to [981282](https://mempool.space/block/981282) for 23 Dec ([checking the hours](#checking-the-hours-yourself)) |
+| The gate has teeth  | http-server went red (`docker:S6471`), red again (`S8543`, `S6505`), then green: Tirion fixed each issue the Warden handed back, and only then did it merge. mime was held back five times ([gate results](#measured-the-gate-held-back-2-of-8-prs))                                                                                                                     |
+| Pull the plug       | Six real `kill -9`s on the whole process group during live runs. Geranos was back within 3 seconds and merged all six PRs ([the six kills](#measured-6-real-kills-6-resumes-6-merges))                                                                                                                                                                                   |
+| Agent config attack | Planted `CLAUDE.md` and `.claude/` are moved out before each agent pass ([AI Hulud](#ai-hulud-and-why-geranos-quarantines-agent-config))                                                                                                                                                                                                                                 |
+| Real repos          | 21 open-source projects, none of them synthetic or toy repos, with 139,799 stars and 661.5 million npm downloads a week ([totals](#real-repos-not-synthetic-data))                                                                                                                                                                                                       |
+| Tests               | 786 tests across 72 files, 785 pass, 1 skipped ([tests](#tests))                                                                                                                                                                                                                                                                                                         |
 
 ## For judges: 5-minute path
 
@@ -58,7 +58,7 @@ Safety: Geranos works only on my forks under [github.com/alienx5499](https://git
 2. Open [alienx5499/http-server#1](https://github.com/alienx5499/http-server/pull/1). The PR body lists every changed pin, and the Warden's comments show each gate result.
 3. Open [alienx5499/mime#1](https://github.com/alienx5499/mime/pull/1). It is still open: the gate failed all 5 passes on new-code coverage, so Geranos did not merge it.
 4. Read [`runs/2026-12-19/proofs/20261219-194248-done/night-live.log`](runs/2026-12-19/proofs/20261219-194248-done/night-live.log). It has one start and one end line per repo, from 13:24:37 to 19:42:48 IST.
-5. Drop that file and its [`.ots`](runs/2026-12-19/proofs/20261219-194248-done/night-live.log.ots) into the [OpenTimestamps verifier](https://opentimestamps.org). It shows Bitcoin block 980806.
+5. Drop that file and its [`.ots`](runs/2026-12-19/proofs/20261219-194248-done/night-live.log.ots) into the [OpenTimestamps verifier](https://opentimestamps.org). It shows Bitcoin block [980806](https://mempool.space/block/980806).
 
 ## Two nights, 21 repos
 
@@ -383,6 +383,23 @@ After each repo, the run script stamped the night log and the ledger with [OpenT
 | color-thief                       | [980792](https://mempool.space/block/980792) | 19 Dec 17:31 IST |
 | http-server, react-postprocessing | [980796](https://mempool.space/block/980796) | 19 Dec 18:34 IST |
 | mime, easy-peasy, done            | [980806](https://mempool.space/block/980806) | 19 Dec 20:02 IST |
+
+The 23 Dec night is stamped the same way, in [`runs/2026-12-23/proofs/`](runs/2026-12-23/proofs/). This is the first block that holds each stamp:
+
+| Stamp                           | Bitcoin block                                | Block time       |
+| ------------------------------- | -------------------------------------------- | ---------------- |
+| start                           | [981229](https://mempool.space/block/981229) | 23 Dec 03:04 IST |
+| superstruct, npkill             | [981239](https://mempool.space/block/981239) | 23 Dec 04:23 IST |
+| prompts                         | [981244](https://mempool.space/block/981244) | 23 Dec 05:16 IST |
+| express-validator               | [981247](https://mempool.space/block/981247) | 23 Dec 05:44 IST |
+| clasp                           | [981250](https://mempool.space/block/981250) | 23 Dec 05:58 IST |
+| body-parser, peerjs-server      | [981260](https://mempool.space/block/981260) | 23 Dec 07:46 IST |
+| gray-matter                     | [981263](https://mempool.space/block/981263) | 23 Dec 08:06 IST |
+| react-image-gallery             | [981266](https://mempool.space/block/981266) | 23 Dec 08:57 IST |
+| ow                              | [981270](https://mempool.space/block/981270) | 23 Dec 09:26 IST |
+| croner                          | [981274](https://mempool.space/block/981274) | 23 Dec 09:58 IST |
+| jsdoc-to-markdown, second round | [981278](https://mempool.space/block/981278) | 23 Dec 10:47 IST |
+| done                            | [981282](https://mempool.space/block/981282) | 23 Dec 12:30 IST |
 
 A block time is when the stamp was confirmed, which is later than when the file was written. To check one, open the [OpenTimestamps verifier](https://opentimestamps.org), drop in a file from [`runs/2026-12-19/proofs/`](runs/2026-12-19/proofs/) together with its `.ots` file, and it shows the block. With the `ots` client and a Bitcoin node you can run `ots verify <file>.ots` instead.
 
