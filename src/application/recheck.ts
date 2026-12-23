@@ -1,9 +1,11 @@
 import { failureOf, type Hash, jobKey, type StepName } from "../domain/ledger";
 import { endOfShift, openPullRequest, roundFits } from "../domain/shift";
-import { fixRequests } from "../domain/sonar";
+import { fixRequests, type GateDecision } from "../domain/sonar";
 import { committedFiles } from "./committedFiles";
 import { ROLE_OF } from "./crewWorkflow";
+import { stepSummary } from "./decisions";
 import type {
+  EditResult,
   Job,
   JobLedger,
   JobReport,
@@ -11,6 +13,7 @@ import type {
   Scribe,
   ShiftClock,
   Verifier,
+  VerifyResult,
   Warden,
   Worker,
 } from "./ports";
@@ -45,10 +48,16 @@ export async function recheckPr(deps: RecheckDeps, job: Job): Promise<void> {
       attempt,
     };
     await deps.ledger.append({ ...entry, phase: "started" });
+    await deps.log.record({ kind: "step", ...ref, phase: "started" });
     try {
       const output = await call(attempt);
       await deps.ledger.append({ ...entry, phase: "done", output: { content: output } });
-      await deps.log.record({ kind: "step", ...ref, phase: "done" });
+      await deps.log.record({
+        kind: "step",
+        ...ref,
+        phase: "done",
+        detail: stepSummary(name, { content: output }),
+      });
       return output;
     } catch (e) {
       const error = failureOf(e);
@@ -57,8 +66,22 @@ export async function recheckPr(deps: RecheckDeps, job: Job): Promise<void> {
       throw e;
     }
   };
-  const pr = { pr: open.pr, sha: open.sha };
+  const push = (edit: EditResult, verify: VerifyResult, fixing: GateDecision | null) =>
+    step("open-pr", () =>
+      deps.warden.openPr({
+        ...job,
+        edits: [],
+        setup: [],
+        files: committedFiles(edit, verify),
+        otherFiles: edit.otherFiles ?? [],
+        fixing,
+      }),
+    );
   try {
+    const owed = open.unpushed as { edit: EditResult; verify: VerifyResult } | null;
+    const pr = owed
+      ? await push(owed.edit, owed.verify, open.gate)
+      : { pr: open.pr, sha: open.sha };
     const decision = await step("gate", () =>
       deps.warden.gate({ ...job, ...pr, earlier: open.gate }),
     );
@@ -79,24 +102,13 @@ export async function recheckPr(deps: RecheckDeps, job: Job): Promise<void> {
         attempt,
         key: jobKey(deps.hash, job.repo, job.target, "edit", attempt),
         edits: [],
-        failing: [],
+        failing: open.failing,
         issues: fixRequests(decision),
         setup: [],
       }),
     );
     const verify = await step("verify", () => deps.verifier.verify(job));
-    if (!verify.passed) return;
-    const otherFiles = edit.otherFiles ?? [];
-    await step("open-pr", () =>
-      deps.warden.openPr({
-        ...job,
-        edits: [],
-        setup: [],
-        files: committedFiles(edit, verify),
-        otherFiles,
-        fixing: decision,
-      }),
-    );
+    if (verify.passed) await push(edit, verify, decision);
   } catch {
     // already in the ledger and the night log; one PR's failure must not end the night
   }

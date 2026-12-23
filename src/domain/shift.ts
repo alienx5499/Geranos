@@ -44,6 +44,10 @@ export interface OpenPullRequest {
   gate: GateDecision | null;
   /** the job's last report, so a later merge reports on top of it */
   report: Record<string, unknown>;
+  /** tests still red after the last pass, for the next one to fix */
+  failing: string[];
+  /** a tested edit whose push has no done line: it may or may not have reached GitHub, so it is owed */
+  unpushed: { edit: Record<string, unknown>; verify: Record<string, unknown> } | null;
   /** the attempt number each step's next pass takes, so its ledger key is new */
   next: Record<StepName, number>;
 }
@@ -66,11 +70,15 @@ export function openPullRequest(
   if (!opened || !report || last("merge")?.merged === true) return null;
   const next = Object.fromEntries(STEPS.map((s) => [s, 1])) as Record<StepName, number>;
   for (const e of mine) next[e.step] = Math.max(next[e.step], e.attempt + 1);
+  const [edit, verify] = [last("edit"), last("verify")];
+  const pushCutOff = mine.findLast((e) => e.step === "open-pr")?.phase !== "done";
   return {
     pr: String(opened.pr),
     sha: typeof opened.sha === "string" ? opened.sha : null,
     gate: (last("gate") as GateDecision | undefined) ?? null,
     report,
+    failing: (verify?.failing as string[] | undefined) ?? [],
+    unpushed: pushCutOff && edit && verify?.passed === true ? { edit, verify } : null,
     next,
   };
 }

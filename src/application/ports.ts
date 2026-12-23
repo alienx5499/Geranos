@@ -144,8 +144,7 @@ export interface CodeHost {
   fork(repo: string): Promise<{ fork: string }>;
   /** puts the repo's worktree on `branch`, keeping its edits */
   branch(o: { repo: string; branch: string }): Promise<void>;
-  /** commits the worktree and pushes `branch` to the fork; returns the commit pushed when known */
-  /** commits only `files`, the edit's change set, then pushes */
+  /** commits only `files`, the edit's change set, and pushes `branch` to the fork; returns the commit when known */
   push(o: {
     repo: string;
     fork: string;

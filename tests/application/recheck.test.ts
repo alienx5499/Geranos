@@ -131,6 +131,34 @@ describe("recheckPr", () => {
     expect(f.calls.slice(4)).toEqual(["gate u/12 s2", "merge u/12"]);
   });
 
+  test("a push cut off before its done line is made again, and the gate reads the new commit", async () => {
+    const f = fakes({ gates: [green] });
+    f.ledger.entries.push(
+      a.done("edit", { changed: ["x.js"] }, 4),
+      a.done("verify", { passed: true, failing: [] }, 4),
+      a.started("open-pr", 4),
+    );
+    await recheckPr(f.deps, job);
+    expect(f.calls).toEqual(["open-pr", "gate u/12 s2", "merge u/12"]);
+    expect(f.staged).toEqual([["x.js"]]);
+    expect(f.fixing).toEqual([red]);
+  });
+
+  test("failing tests from the last round reach the next edit", async () => {
+    const f = fakes({ gates: [red] });
+    f.ledger.entries.push(a.done("verify", { passed: false, failing: ["t1"] }, 4));
+    await recheckPr(f.deps, job);
+    expect(f.edits[0]?.failing).toEqual(["t1"]);
+  });
+
+  test("the night log gets a start and a result for every re-check step", async () => {
+    const f = fakes({ gates: [green] });
+    await recheckPr(f.deps, job);
+    const steps = f.events.flatMap((e) => (e.kind === "step" ? [e] : []));
+    expect(steps.slice(0, 2).map((e) => e.phase)).toEqual(["started", "done"]);
+    expect(steps[1]?.detail).toContain("gate OK");
+  });
+
   test("tests red after the fix: nothing is pushed", async () => {
     const f = fakes({ gates: [red], verifyPassed: false });
     await recheckPr(f.deps, job);

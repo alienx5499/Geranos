@@ -72,8 +72,36 @@ describe("openPullRequest", () => {
       sha: "s2",
       gate: red,
       report,
+      failing: [],
+      unpushed: null,
       next: { survey: 1, edit: 3, verify: 1, "open-pr": 3, gate: 3, merge: 1, report: 2 },
     }));
+
+  test("a push with no done line is still owed: it names the edit and the test run to push", () => {
+    const entries = [
+      a.done("open-pr", { pr: "u/12", sha: "s1" }, 1),
+      a.done("report", report),
+      a.done("edit", { changed: ["a"] }, 2),
+      a.done("verify", { passed: true, failing: [] }, 2),
+      a.started("open-pr", 2),
+    ];
+    const job = { repo: "o/r", target: 24 };
+    expect(openPullRequest(entries, job)?.unpushed).toEqual({
+      edit: { changed: ["a"] },
+      verify: { passed: true, failing: [] },
+    });
+    entries.push(a.done("open-pr", { pr: "u/12", sha: "s2" }, 3));
+    expect(openPullRequest(entries, job)?.unpushed).toBeNull();
+  });
+
+  test("tests still red from the last pass are named for the next one", () => {
+    const entries = [
+      a.done("open-pr", { pr: "u/12", sha: "s1" }, 1),
+      a.done("report", report),
+      a.done("verify", { passed: false, failing: ["t1"] }, 2),
+    ];
+    expect(openPullRequest(entries, { repo: "o/r", target: 24 })?.failing).toEqual(["t1"]);
+  });
 
   test("no PR, a merged PR, an unfinished job or another repo: nothing to recheck", () => {
     const pr = a.done("open-pr", { pr: "u/12", sha: "s1" });
