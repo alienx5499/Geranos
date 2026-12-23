@@ -1,0 +1,5 @@
+# Written by Geranos or its run script, so GitHub's language bar should count only the source
+site/** linguist-generated
+runs/** linguist-generated
+docs/**/*.html linguist-generated
+docs/*.html linguist-generated
