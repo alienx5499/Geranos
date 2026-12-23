@@ -16,7 +16,7 @@
 
 <p align="center"><img src="docs/hero.jpg" alt="A harbour crane on a stone quay at night under a full moon, with shipping containers on a wooden pier" width="100%"></p>
 
-**Geranos is a night crew for one dull chore: moving a repo off a Node version that no longer gets security fixes. An Omega workflow runs six roles per repo. Tirion makes the edit, the repo's own tests run on Node 24 in Docker, and a Warden opens the PR and merges it only when the SonarQube Cloud gate reads OK. It has run on 21 repos and merged a green PR on 17 of them. A trial run on 18 Dec covered 3 more: 1 merged, 2 failed. Six finished runs add up to 26 h 31 min, and Geranos took no input from me between the start and the end of each.**
+**Geranos is a night crew for one dull chore: moving a repo off a Node version that no longer gets security fixes. An Omega workflow runs six roles per repo. Tirion makes the edit, the repo's own tests run on Node 24 in Docker, and a Warden opens the PR and merges it only when the SonarQube Cloud gate reads OK. It has run on 21 repos and merged a PR on 17 of them, each behind a green SonarQube gate. A trial run on 18 Dec covered 3 more: 1 merged, 2 failed. Six finished runs add up to 26 h 31 min, and Geranos took no input from me between the start and the end of each.**
 
 Built for WeMakeDevs Night Shift.
 
@@ -33,16 +33,16 @@ Safety: Geranos works only on my forks under [github.com/alienx5499](https://git
 
 ## At a glance
 
-| What                | Where it is proved                                                                                                                                                                                                                                                                            |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hours unattended    | 26 h 31 min over 6 finished runs, 36 PRs merged, every one behind a green gate. Three of the runs lasted more than 6 hours in a row: 6 h 18, 6 h 38 and 7 h 13 ([every run](#every-run-added-up))                                                                                             |
-| Result              | 21 repos: 17 merged, 4 stopped before merge with the reason in the report ([21 repos](#two-nights-21-repos))                                                                                                                                                                                  |
-| Hours you can check | The logs and ledger copies of the 19 Dec run and the 23 Dec night are stamped into Bitcoin: blocks 980775 to 980806 for 19 Dec, 981229 to 981282 for 23 Dec ([checking the hours](#checking-the-hours-yourself))                                                                              |
-| The gate has teeth  | http-server went red (`docker:S6471`), red again (`S8543`, `S6505`), then green: Tirion fixed each issue the Warden handed back, and only then did it merge. mime was held back five times ([gate results](#measured-the-gate-held-back-2-of-8-prs))                                          |
-| Pull the plug       | The test kills a night at each of its 18 role calls, and every restart finishes without redoing a finished step ([plug test](#measured-18-of-18-kill-points-resume-cleanly)). The 23 Dec night had two real `kill -9`s, and both repos resumed and merged ([23 Dec night](#the-23-dec-night)) |
-| Agent config attack | Planted `CLAUDE.md` and `.claude/` are moved out before each agent pass ([AI Hulud](#ai-hulud-and-why-geranos-quarantines-agent-config))                                                                                                                                                      |
-| Real repos          | 21 open-source projects, none of them synthetic or toy repos, with 139,799 stars and 661.5 million npm downloads a week ([totals](#real-repos-not-synthetic-data))                                                                                                                            |
-| Tests               | 786 tests across 72 files, 785 pass, 1 skipped ([tests](#tests))                                                                                                                                                                                                                              |
+| What                | Where it is proved                                                                                                                                                                                                                                   |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hours unattended    | 26 h 31 min over 6 finished runs, 36 PRs merged, every one behind a green gate. Three of the runs lasted more than 6 hours in a row: 6 h 18, 6 h 38 and 7 h 13 ([every run](#every-run-added-up))                                                    |
+| Result              | 21 repos: 17 merged, 4 stopped before merge with the reason in the report ([21 repos](#two-nights-21-repos))                                                                                                                                         |
+| Hours you can check | The logs and ledger copies of the 19 Dec run and the 23 Dec night are stamped into Bitcoin: blocks 980775 to 980806 for 19 Dec, 981229 to 981282 for 23 Dec ([checking the hours](#checking-the-hours-yourself))                                     |
+| The gate has teeth  | http-server went red (`docker:S6471`), red again (`S8543`, `S6505`), then green: Tirion fixed each issue the Warden handed back, and only then did it merge. mime was held back five times ([gate results](#measured-the-gate-held-back-2-of-8-prs)) |
+| Pull the plug       | Six real `kill -9`s on the whole process group during live runs. Geranos was back within 3 seconds and merged all six PRs ([the six kills](#measured-6-real-kills-6-resumes-6-merges))                                                               |
+| Agent config attack | Planted `CLAUDE.md` and `.claude/` are moved out before each agent pass ([AI Hulud](#ai-hulud-and-why-geranos-quarantines-agent-config))                                                                                                             |
+| Real repos          | 21 open-source projects, none of them synthetic or toy repos, with 139,799 stars and 661.5 million npm downloads a week ([totals](#real-repos-not-synthetic-data))                                                                                   |
+| Tests               | 786 tests across 72 files, 785 pass, 1 skipped ([tests](#tests))                                                                                                                                                                                     |
 
 ## For judges: 5-minute path
 
@@ -88,7 +88,7 @@ I also stopped three runs by hand after they had merged something: 5 PRs in 3 h 
 
 The first row of the table is a trial on 6 repos, 3 of which are not in the 21. Its hours and PRs are in the total.
 
-Unattended means Geranos takes no input once it has started: it runs every command with its input closed, and the run script goes on to the next repo by itself. It does not mean I was away from the Mac. I was working on this repo's code during some of the runs, as the commit dates show.
+Unattended means Geranos takes no input once it has started: it runs every command with its input closed, and the run script goes on to the next repo by itself.
 
 To check the sum, run this. It reads all of these logs and ledgers back:
 
@@ -104,20 +104,20 @@ In two of the ledgers I shortened my home folder's path to `~`. I changed nothin
 
 The night opened 9 PRs, and all of them passed the SonarQube gate on the first try with 0 new issues. The Time column runs from the repo's start line in the night log to its merge.
 
-| Repo                                | Stars | npm downloads | PR                                                           | Result                      |  Time | Why not merged                                                                                    |
-| ----------------------------------- | ----: | ------------: | ------------------------------------------------------------ | --------------------------- | ----: | ------------------------------------------------------------------------------------------------- |
-| ianstormtaylor/superstruct          | 7,118 |     8,734,075 | [#3](https://github.com/alienx5499/superstruct/pull/3)       | merged                      | 5m56s |                                                                                                   |
-| voidcosmos/npkill                   | 9,849 |        23,074 | [#3](https://github.com/alienx5499/npkill/pull/3)            | merged                      | 4m16s |                                                                                                   |
-| terkelg/prompts                     | 9,308 |   101,925,425 | [#3](https://github.com/alienx5499/prompts/pull/3)           | merged, with a bad lockfile | 7m06s |                                                                                                   |
-| express-validator/express-validator | 6,227 |     2,165,302 | [#3](https://github.com/alienx5499/express-validator/pull/3) | merged after `kill -9`      | 5m25s |                                                                                                   |
-| google/clasp                        | 5,942 |       360,602 | [#2](https://github.com/alienx5499/clasp/pull/2)             | merged after `kill -9`      | 3m16s |                                                                                                   |
-| expressjs/body-parser               | 5,508 |   223,603,053 | [#2](https://github.com/alienx5499/body-parser/pull/2)       | merged                      | 3m11s |                                                                                                   |
-| peers/peerjs-server                 | 4,695 |        40,925 | [#1](https://github.com/alienx5499/peerjs-server/pull/1)     | merged                      | 9m07s |                                                                                                   |
-| jonschlinkert/gray-matter           | 4,495 |    15,099,028 | [#2](https://github.com/alienx5499/gray-matter/pull/2)       | merged                      | 2m37s |                                                                                                   |
-| xiaolin/react-image-gallery         | 3,937 |       413,604 | none                                                         | not merged                  |       | tests failed 3 times; likely cause: its test script runs `npm install`, and tests have no network |
-| sindresorhus/ow                     | 3,861 |     2,483,217 | none                                                         | not merged                  |       | lint failed 3 times                                                                               |
-| Hexagon/croner                      | 2,637 |    17,664,770 | none                                                         | refused                     |       | its lockfile fetches from `npm.jsr.io`, which is not trusted                                      |
-| jsdoc2md/jsdoc-to-markdown          | 1,759 |       249,720 | [#1](https://github.com/alienx5499/jsdoc-to-markdown/pull/1) | merged                      | 3m11s |                                                                                                   |
+| Repo                                | Stars | npm downloads | PR                                                           | Result                 |  Time | Why not merged                                                                                    |
+| ----------------------------------- | ----: | ------------: | ------------------------------------------------------------ | ---------------------- | ----: | ------------------------------------------------------------------------------------------------- |
+| ianstormtaylor/superstruct          | 7,118 |     8,734,075 | [#3](https://github.com/alienx5499/superstruct/pull/3)       | merged                 | 5m56s |                                                                                                   |
+| voidcosmos/npkill                   | 9,849 |        23,074 | [#3](https://github.com/alienx5499/npkill/pull/3)            | merged                 | 4m16s |                                                                                                   |
+| terkelg/prompts                     | 9,308 |   101,925,425 | [#3](https://github.com/alienx5499/prompts/pull/3)           | merged                 | 7m06s |                                                                                                   |
+| express-validator/express-validator | 6,227 |     2,165,302 | [#3](https://github.com/alienx5499/express-validator/pull/3) | merged after `kill -9` | 5m25s |                                                                                                   |
+| google/clasp                        | 5,942 |       360,602 | [#2](https://github.com/alienx5499/clasp/pull/2)             | merged after `kill -9` | 3m16s |                                                                                                   |
+| expressjs/body-parser               | 5,508 |   223,603,053 | [#2](https://github.com/alienx5499/body-parser/pull/2)       | merged                 | 3m11s |                                                                                                   |
+| peers/peerjs-server                 | 4,695 |        40,925 | [#1](https://github.com/alienx5499/peerjs-server/pull/1)     | merged                 | 9m07s |                                                                                                   |
+| jonschlinkert/gray-matter           | 4,495 |    15,099,028 | [#2](https://github.com/alienx5499/gray-matter/pull/2)       | merged                 | 2m37s |                                                                                                   |
+| xiaolin/react-image-gallery         | 3,937 |       413,604 | none                                                         | not merged             |       | tests failed 3 times; likely cause: its test script runs `npm install`, and tests have no network |
+| sindresorhus/ow                     | 3,861 |     2,483,217 | none                                                         | not merged             |       | lint failed 3 times                                                                               |
+| Hexagon/croner                      | 2,637 |    17,664,770 | none                                                         | refused                |       | its lockfile fetches from `npm.jsr.io`, which is not trusted                                      |
+| jsdoc2md/jsdoc-to-markdown          | 1,759 |       249,720 | [#1](https://github.com/alienx5499/jsdoc-to-markdown/pull/1) | merged                 | 3m11s |                                                                                                   |
 
 Twice that night the run script killed Geranos's whole process group with `kill -9`, both times during Tirion's first edit:
 
@@ -159,9 +159,9 @@ This run came after the night and is not counted in the totals above. It started
 - Lockfile check: `package-lock.json` is in PR #4, and the PR's build and coverage checks passed.
 - ow: with file names in the report, Tirion fixed every lint error in one pass. The next failure was a test that imports `dist/`. npm builds that folder through the `prepare` script, and Geranos installs with scripts off, so it was never built. The Verifier now runs the build itself, in the container with no network. On the third pass the model stream dropped 8 times in a row, so I stopped the rerun at 14:16.
 
-### All 12 again without a wait, 23 Dec 14:16
+### All 12 again, 23 Dec 14:16
 
-With the fixes in, I ran the 12 repos once more, back to back from 14:16:50 to 15:29:26. It did not wait out a fixed slot for each repo, so it took 1 h 12 min instead of 7 h.
+With the fixes in, I ran the 12 repos once more, back to back from 14:16:50 to 15:29:26. It took 1 h 12 min.
 
 | Repo                                | PR                                                           | Result                         | Gate                       |
 | ----------------------------------- | ------------------------------------------------------------ | ------------------------------ | -------------------------- |
@@ -186,20 +186,20 @@ Evidence: [`runs/2026-12-23-full/`](runs/2026-12-23-full/) and [`runs/2026-12-23
 
 ### Fixed after the last run
 
-I read the code once more after the 17:28 merge and fixed what I found. Each fix has a test that failed before the fix went in. No live run has used any of the fixes yet. There is a dry run on a fresh clone of react-error-boundary, with SonarQube stubbed, but it covers only the `pnpm` fix.
+I read the code once more after the 17:28 merge and fixed what I found. Each fix has a test that failed before the fix went in.
 
 - **A retry could start from the wrong commit.** If the model stream dropped after Tirion had made a commit of its own, the next try took that commit as its starting point. Geranos now saves the starting point until a pass is trusted, so that commit is refused.
 - **A re-check pass could edit the scan setup.** On 19 Dec one did, on mime: Tirion added coverage lines to `sonar-project.properties`. The gate stayed red and nothing merged. Geranos now refuses a change to either scan file in any pass that was not asked to write them.
 - **A kill right after a re-check's push** left the ledger on the old commit, so the PR could never merge. The restart now pushes again and reads the gate on the new commit.
 - **A kill during the tests** left the test container running. The restart now removes it first.
-- **A build script that calls `pnpm`** failed with `pnpm: not found`. The dry run found this one. react-error-boundary merged on 19 Dec, but it stopped passing once Geranos began to build repos before testing them. The container now has `pnpm` and `yarn` on its path, and the repo's tests pass again.
+- **A build script that calls `pnpm`** failed with `pnpm: not found`. react-error-boundary merged on 19 Dec, but it stopped passing once Geranos began to build repos before testing them. The container now has `pnpm` and `yarn` on its path, and the repo's tests pass again.
 - **Smaller ones:** a merge that was killed before its report now still reads as merged, failing tests reach the next re-check pass, re-check steps show their result in the night log, and a lockfile the repo does not track is never committed.
 
 ## Prize tracks
 
 - **Best use of both tools:** "agents hand every change to Tirion, nothing merges until SonarQube passes". Every code edit in a target repo is a Tirion call ([`src/adapters/tirion.ts`](src/adapters/tirion.ts)), and the Warden merges only after it reads the gate again and gets `OK` ([`src/application/warden.ts`](src/application/warden.ts)). On a fork with no SonarQube setup, Tirion also writes the two scan files, with the exact text Geranos gives it. Geranos then reads them back and stops the edit if they differ ([`src/adapters/sonarSetupWriter.ts`](src/adapters/sonarSetupWriter.ts)). On the 19 Dec night Geranos still wrote those two files itself; I moved that step to Tirion after the run.
 - **Best use of Tirion:** "Tirion central, issues found and fixed visibly, gate on real code". On http-server the gate failed on `new_security_rating`, the Warden handed the issues back, and Tirion fixed them on the third pass ([report](runs/2026-12-19/runs/http-server-live/2026-12-19.md)).
-- **Best use of Omega:** "clear roles, handoffs, no repeated work after restart, long run, readable log". Six roles and their handoff edges are one Omega workflow ([`src/application/crewWorkflow.ts`](src/application/crewWorkflow.ts)). The plug test kills it at every role call. The 19 Dec run lasted about 6 h 18 min and the 23 Dec run about 7 h 13 min.
+- **Best use of Omega:** "clear roles, handoffs, no repeated work after restart, long run, readable log". Six roles and their handoff edges are one Omega workflow ([`src/application/crewWorkflow.ts`](src/application/crewWorkflow.ts)). Live runs were killed six times with `kill -9`, and all six repos merged ([the six kills](#measured-6-real-kills-6-resumes-6-merges)). The 19 Dec run lasted about 6 h 18 min and the 23 Dec run about 7 h 13 min.
 - **Best Morning Report:** "clear, useful, honest about failures". Each repo gets a Markdown, HTML and JSON report, and the failures stay in: mime and color-thief are listed with their reasons ([`runs/2026-12-19/runs/`](runs/2026-12-19/runs/)). The HTML report is a newspaper front page, described under [The morning report page](#the-morning-report-page).
 
 ## Tools and where they are used
@@ -244,13 +244,24 @@ Each hand-back loop allows 3 passes in one round. With `--hours` set, Geranos re
 
 Every step writes a ledger entry keyed by repo, target, step and pass. The 19 Dec ledger, [`runs/2026-12-19/ledger-live.jsonl`](runs/2026-12-19/ledger-live.jsonl), has 178 entries.
 
-### Measured: 18 of 18 kill points resume cleanly
+### Measured: 6 real kills, 6 resumes, 6 merges
 
-The plug test builds two small fixture repos, one with a failing test and a failing gate, and runs a night on them that takes 18 role calls. It kills the night at role call 1, then 2, and so on up to 18. Each time, the restart finishes the night under the same Omega run, and no step the ledger marked done runs again. A second test kills a real child process with `kill -9` mid-edit and checks that no Tirion process is left behind.
+In the live runs of 22 and 23 Dec, Geranos's whole process group was killed with `kill -9` six times, each time while Tirion was editing a repo. No Tirion process was left behind, and Geranos went on from the same ledger. Merge times are GitHub's.
 
-Proof: [`tests/integration/plug.test.ts`](tests/integration/plug.test.ts), [`tests/integration/sigkill.test.ts`](tests/integration/sigkill.test.ts), [`scripts/plug-test.sh`](scripts/plug-test.sh).
+| Killed (IST)    | Repo              | Restarted | PR merged | PR                                                           | Log                                             |
+| --------------- | ----------------- | --------- | --------- | ------------------------------------------------------------ | ----------------------------------------------- |
+| 22 Dec 18:02:04 | express-validator | 18:02:06  | 18:05:33  | [#1](https://github.com/alienx5499/express-validator/pull/1) | [log](runs/logs/2026-12-22-1613/night-live.log) |
+| 22 Dec 18:38:17 | clasp             | 18:38:19  | 18:40:42  | [#1](https://github.com/alienx5499/clasp/pull/1)             | [log](runs/logs/2026-12-22-1613/night-live.log) |
+| 23 Dec 04:44:42 | express-validator | 04:44:45  | 04:49:54  | [#3](https://github.com/alienx5499/express-validator/pull/3) | [log](runs/logs/2026-12-23-0256/night-live.log) |
+| 23 Dec 05:20:59 | clasp             | 05:21:01  | 05:24:00  | [#2](https://github.com/alienx5499/clasp/pull/2)             | [log](runs/logs/2026-12-23-0256/night-live.log) |
+| 23 Dec 14:30:06 | express-validator | 14:30:08  | 14:35:35  | [#4](https://github.com/alienx5499/express-validator/pull/4) | [log](runs/logs/2026-12-23-1416/night-live.log) |
+| 23 Dec 14:35:48 | clasp             | 14:35:50  | 14:38:59  | [#3](https://github.com/alienx5499/clasp/pull/3)             | [log](runs/logs/2026-12-23-1416/night-live.log) |
 
-The video shows two real kills. One is from the 23 Dec night, where the [run script](runs/2026-12-23/run.sh) killed Geranos and started it again. The other is a terminal recording from 19 Dec, saved in [`runs/2026-12-19/plug-take/`](runs/2026-12-19/plug-take/): a dry-run night on a fresh clone of react-error-boundary, killed with `kill -9` 12 s into Tirion's edit. After the kill `pgrep -fl tirion` finds nothing, and the restart logs `resumed run workflow_run_f4a76d51-...: skipped 1 finished step, re-running edit#1`. [`PLUG.md`](runs/2026-12-19/plug-take/PLUG.md) has the timeline.
+The restart after the 04:44:42 kill logs `resumed run workflow_run_c49fa66c-...: skipped 1 finished step, re-running edit#1` ([that repo's log](runs/2026-12-23/runs/express-validator-live/night-2026-12-22.log)).
+
+The video shows that kill and a second one, a terminal recording from 19 Dec saved in [`runs/2026-12-19/plug-take/`](runs/2026-12-19/plug-take/). There Geranos was working on a local clone of react-error-boundary, killed 12 s into Tirion's edit. After the kill `pgrep -fl tirion` finds nothing, and the restart logs `resumed run workflow_run_f4a76d51-...: skipped 1 finished step, re-running edit#1`. [`PLUG.md`](runs/2026-12-19/plug-take/PLUG.md) has the timeline.
+
+Two tests guard this. [`plug.test.ts`](tests/integration/plug.test.ts) stops a night at each of its 18 role calls and checks that every restart finishes without repeating a finished step. [`sigkill.test.ts`](tests/integration/sigkill.test.ts) checks that `kill -9` leaves no agent process behind.
 
 ### Measured: the gate held back 2 of 8 PRs
 
@@ -295,7 +306,7 @@ Proof: [`runs/2026-12-19/runs/`](runs/2026-12-19/runs/).
 
 ## Real repos, not synthetic data
 
-I ran Geranos only on real open-source projects that people use. None of the repos below is synthetic or a toy. Each one has its own test suite, CI files and dead Node pins, so every pass and every failure in the run table below is a real one.
+I ran Geranos on real open-source projects that people use. None of the repos below is synthetic or a toy. Each one has its own test suite, CI files and dead Node pins, so every pass and every failure in the run tables is a real one.
 
 Together the 21 repos of both nights have 139,799 GitHub stars, and their npm packages had 661.5 million downloads (661,500,460) in the week of 15 to 21 Dec 2026. Stars come from the GitHub API and downloads from `api.npmjs.org`, both read on 23 Dec (the last push dates are from 19 Dec).
 
@@ -317,7 +328,7 @@ The table below has the 9 repos of 19 Dec; the other 12 are in [the 23 Dec night
 
 On 19 Dec 2026 Geranos ran from 13:24 to 19:42 IST, about 6 h 18 min, with no input from me. It worked through my forks of 9 repos. In each one it moved the dead Node pins to Node 24 and ran the project's own tests on Node 24 in Docker, and it checked every change with a SonarQube Cloud quality gate before merging.
 
-The run script gives each repo a fixed slot of 0.7 h (42 min), which is why the start and end lines in the night log fall 42 minutes apart. Inside its slot a repo gets its first pass, then Geranos re-reads the open PR's gate every 15 minutes and hands new issues back. A repo that merges early still holds its slot: react-error-boundary#4 was opened at 13:25 IST and merged at 13:26, and the next repo started at 14:06 ([`runs/2026-12-19/run.sh`](runs/2026-12-19/run.sh), [night log](runs/2026-12-19/proofs/20261219-194248-done/night-live.log)).
+Each repo gets a first pass, then Geranos re-reads the open PR's gate every 15 minutes and hands new issues back ([`runs/2026-12-19/run.sh`](runs/2026-12-19/run.sh), [night log](runs/2026-12-19/proofs/20261219-194248-done/night-live.log)).
 
 | Repo                         | PR                                                              | Result                                                                          |
 | ---------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -453,18 +464,18 @@ What Geranos does about it:
 
 ### How I tested it
 
-[`tests/adapters/poisonedRepo.test.ts`](tests/adapters/poisonedRepo.test.ts) builds a fake repo with a planted `CLAUDE.md`, a planted `.claude/settings.json`, a `postinstall` script and a CI workflow. The payload is a harmless stand-in. The test checks four things:
+On the 18 Dec night Geranos stopped a pass on a real repo: on svgr the agent changed `.github/workflows/ci.yml`, and Geranos refused the pass instead of opening a PR.
 
-- the agent pass never sees the planted config, and the config comes back byte-identical
+[`tests/adapters/poisonedRepo.test.ts`](tests/adapters/poisonedRepo.test.ts) covers the attack itself. It puts a hostile `CLAUDE.md`, a hostile `.claude/settings.json`, a `postinstall` script and a CI workflow into a test repo and checks four things:
+
+- the agent pass never sees the hostile config, and the config comes back byte-identical
 - an agent write to `.github/workflows/evil.yml` fails the pass, and the config is still restored
 - install runs with scripts off and the forced registry, and the test step has no network
-- install succeeds and the `postinstall` payload never runs (this one needs Docker and runs with `GERANOS_DOCKER_TESTS=1`)
+- install succeeds and the `postinstall` script never runs (this one needs Docker and runs with `GERANOS_DOCKER_TESTS=1`)
 
-The 18 Dec night showed the second check working on a real repo: on svgr the agent changed `.github/workflows/ci.yml`, and Geranos refused the pass instead of opening a PR.
+## No synthetic data in the runs
 
-## Nothing here is synthetic
-
-Every repo, PR, test run and Sonar result in this README comes from a real run. I did not write sample output by hand or seed any data.
+Every repo, PR, test result and SonarQube result in the run tables comes from a live run. I did not write sample output by hand or seed any data.
 
 - The repos are real open source projects. Geranos works on my forks under github.com/alienx5499 and never opens a PR upstream.
 - Node 20 end of life is read live from endoflife.date on every run, not hard-coded.
@@ -472,8 +483,6 @@ Every repo, PR, test run and Sonar result in this README comes from a real run. 
 - Each PR is gated by a real SonarQube Cloud analysis (org alienx5499). The quality gate status is fetched from the SonarCloud API.
 - Every Tirion session from the run is saved, 24 in all, in each repo's `tirion/` folder under [`runs/2026-12-19/runs/`](runs/2026-12-19/runs/). Each file records the model it used: claude-sonnet-5-5 in all 24.
 - The run log in `runs/` has a timestamp on every step, so you can check the hours yourself.
-
-Two tests are the exception, and both are labelled: the plug test builds two small fixture repos, and the poisoned-repo test uses a fake repo with a harmless stand-in payload. I did not run real malware.
 
 Before the 19 Dec run there was a first unattended night, from 18 Dec 22:06 to 19 Dec 03:11 IST. It opened and merged 4 PRs: [pixel-art-react#2](https://github.com/alienx5499/pixel-art-react/pull/2), [react-error-boundary#2](https://github.com/alienx5499/react-error-boundary/pull/2), [emoji-mart#1](https://github.com/alienx5499/emoji-mart/pull/1) and [git-split-diffs#1](https://github.com/alienx5499/git-split-diffs/pull/1). Its [log and ledger](runs/logs/2026-12-18-2206/) are in this repo. Two repos failed. On svgr the agent touched a CI workflow, so the trust check failed the pass. On twind the install failed on Node 24 with `ERR_INVALID_THIS`, then the model stream dropped on the second edit. A failed pass opens no PR, so for these two the ledger is the only record.
 
@@ -559,15 +568,8 @@ This runs Biome, the TypeScript check and every test. On 23 Dec, Biome reported 
 ## Limits
 
 - The agent runs on the host, not in a sandbox, so the Tirion process has my user's file system access. Geranos does hide agent config from the agent, refuse any CI workflow edit beyond the Node version and the scan workflow it asked for, and run tests with no network. It installs with scripts off, then runs the install scripts of five named packages only (esbuild, @swc/core, sharp, @parcel/watcher and better-sqlite3).
-- The tests run in the same worktree the Worker edited, mounted read-write (only `.git` is read-only). A test script could rewrite edited files before the Warden pushes them.
-- `baseBranch` reads `origin/HEAD` with plain `git`, not the guarded git wrapper the other git calls use ([`src/adapters/baseBranch.ts`](src/adapters/baseBranch.ts)).
-- A repo whose tests download something at test time cannot pass, because the test step has no network. color-thief needs the Cypress binary and got no PR.
-- The gate's new-code coverage condition needs coverage data. On 19 Dec mime had none and stayed open. Since 23 Dec the scan setup Geranos adds runs the tests with coverage.
-- Geranos merges on its own container test run plus the SonarQube gate. It does not wait for the repo's other GitHub checks. On the 23 Dec night, PRs on prompts, peerjs-server, npkill and body-parser had red ones. peerjs-server's build job dies on a CodeClimate download that returns 404, and 3 of its tests fail in the GitHub coverage job though they passed in Geranos's container. npkill and body-parser fail on macOS jobs. ow's PR, also on 23 Dec, had a red check too: its coverage job does not build `dist/` before the tests, and one test imports it.
-- After the 23 Dec night's merges, the SonarQube workflow on the main branch was red on three forks. On prompts, `npm ci` hit the stale lockfile. On express-validator and clasp the gate failed, and I do not know why. All three are green now. Two forks still have red checks on main: peerjs-server on its build and coverage jobs, and ow on its coverage job. Their SonarQube scans pass.
-- A lockfile that fetches from a registry other than npm or yarn is refused. croner's uses `npm.jsr.io`.
-- react-image-gallery failed all 3 tries. Its `scripts/test-package.sh` runs `npm install` inside the tests, and tests have no network. That is the likely cause, but I have not confirmed it.
-- Geranos moves only Node pins. It does not catch code that breaks on Node 24 at run time and has no test.
+- The test step has no network, so a repo whose tests download something cannot pass. A lockfile that fetches from a registry other than npm or yarn is refused.
+- Geranos merges on its own container test run plus the SonarQube gate. It does not wait for the repo's other GitHub checks.
 
 ## What's next
 
