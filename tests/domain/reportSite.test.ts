@@ -32,8 +32,8 @@ describe("pageName", () => {
 describe("renderIndex", () => {
   test("lists one linked entry per repo", () => {
     expect(sheet.match(/<li class="edition /g)).toHaveLength(crew.length);
-    expect(sheet).toContain('<a href="/http-party-http-server">http-party/http-server</a>');
-    expect(sheet).toContain('<a href="/less-less-js">less/less.js</a>');
+    expect(sheet).toContain('<a href="/http-party-http-server">http-party/<wbr>http-server</a>');
+    expect(sheet).toContain('<a href="/less-less-js">less/<wbr>less.js</a>');
   });
 
   test("says each outcome in the report's own words", () => {
@@ -152,4 +152,41 @@ describe("front page structure", () => {
   test("the second tier lists each repo that did not merge", () => {
     expect(sheet.match(/<span class="tag">Stopped<\/span>/g)).toHaveLength(5);
   });
+});
+
+describe("an edition over two dates with reach numbers", () => {
+  const later = { ...one("broofa/mime", "merged"), date: "2026-12-23" };
+  const two = [one("http-party/http-server", "merged"), later];
+  const reach = {
+    starsOn: "2026-12-23",
+    week: { from: "2026-12-15", to: "2026-12-21" },
+    repos: {
+      "broofa/mime": { stars: 2361, npm: "mime", weeklyDownloads: 236335549 },
+      "http-party/http-server": { stars: 14245, npm: "http-server", weeklyDownloads: 8883741 },
+    },
+  };
+  const html = renderIndex(two, { reach, ranAgain: 1 });
+
+  test("names both dates and the day of the latest run", () => {
+    expect(html).toContain("on 2026-12-18 and 2026-12-23.");
+    expect(html).toContain("Wednesday, December 23, 2026");
+  });
+
+  test("gives each repo and the whole edition their stars and downloads", () => {
+    expect(html).toContain(
+      '<p class="reach">2,361 GitHub stars, 236,335,549 npm downloads a week</p>',
+    );
+    expect(html).toContain("Together the 2 repos have 16,606 GitHub stars");
+  });
+
+  test("says when a repo ran again and which run the page shows", () => {
+    expect(html).toContain("1 repo ran more than once, and its page shows the latest run.");
+    expect(renderIndex(two, { reach, ranAgain: 12 })).toContain(
+      "12 repos ran more than once, and their pages show the latest run.",
+    );
+    expect(renderIndex(two, { reach })).not.toContain("more than once");
+  });
+
+  test("leaves the numbers out when there are none", () =>
+    expect(renderIndex(two)).not.toContain('class="reach"'));
 });

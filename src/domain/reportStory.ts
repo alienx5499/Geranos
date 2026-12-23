@@ -78,6 +78,9 @@ export const repoCounts = (x: RepoReport, target: number) =>
 export const repoLine = (x: RepoReport, target: number) =>
   `${x.repo}: ${outcomeText(x.outcome)}. ${repoCounts(x, target)}.`;
 
+/** The run dates in words. */
+export const ranOn = (r: MorningReport) => new Intl.ListFormat("en").format(r.dates ?? [r.date]);
+
 export interface FrontPage {
   tag: string;
   headline: string;
@@ -92,7 +95,7 @@ export function frontPage(r: MorningReport): FrontPage {
     headline: headline(r),
     deck: `${deadLines(r)[0]} ${pinsSummary(r)}`,
     body: [
-      `The night crew took ${plural(c.repos, "repo")} to Node ${r.target} on ${r.date}. ${c.merged} merged, ${c.blocked} stopped before merge, ${c.nothingToDo} had no dead pins and ${c.unfinished} did not finish.`,
+      `The night crew took ${plural(c.repos, "repo")} to Node ${r.target} on ${ranOn(r)}. ${c.merged} merged, ${c.blocked} stopped before merge, ${c.nothingToDo} had no dead pins and ${c.unfinished} did not finish.`,
       ...r.repos.map((x) => repoLine(x, r.target)),
       ...(r.crew ? [r.crew] : []),
     ],

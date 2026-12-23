@@ -84,6 +84,8 @@ export interface RepoReport {
 
 export interface MorningReport {
   date: string;
+  /** every run date, oldest first, when an edition covers more than one */
+  dates?: string[];
   target: number;
   counts: {
     repos: number;

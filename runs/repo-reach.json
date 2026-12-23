@@ -1,0 +1,114 @@
+{
+  "starsOn": "2026-12-23",
+  "week": {
+    "from": "2026-12-15",
+    "to": "2026-12-21"
+  },
+  "repos": {
+    "banga/git-split-diffs": {
+      "stars": 2749,
+      "npm": "git-split-diffs",
+      "weeklyDownloads": 329
+    },
+    "broofa/mime": {
+      "stars": 2361,
+      "npm": "mime",
+      "weeklyDownloads": 236335549
+    },
+    "bvaughn/react-error-boundary": {
+      "stars": 7991,
+      "npm": "react-error-boundary",
+      "weeklyDownloads": 22169130
+    },
+    "ctrlplusb/easy-peasy": {
+      "stars": 5039,
+      "npm": "easy-peasy",
+      "weeklyDownloads": 74369
+    },
+    "express-validator/express-validator": {
+      "stars": 6227,
+      "npm": "express-validator",
+      "weeklyDownloads": 2165302
+    },
+    "expressjs/body-parser": {
+      "stars": 5508,
+      "npm": "body-parser",
+      "weeklyDownloads": 223603053
+    },
+    "google/clasp": {
+      "stars": 5942,
+      "npm": "@google/clasp",
+      "weeklyDownloads": 360602
+    },
+    "Hexagon/croner": {
+      "stars": 2637,
+      "npm": "croner",
+      "weeklyDownloads": 17664770
+    },
+    "http-party/http-server": {
+      "stars": 14245,
+      "npm": "http-server",
+      "weeklyDownloads": 8883741
+    },
+    "ianstormtaylor/superstruct": {
+      "stars": 7118,
+      "npm": "superstruct",
+      "weeklyDownloads": 8734075
+    },
+    "jonschlinkert/gray-matter": {
+      "stars": 4495,
+      "npm": "gray-matter",
+      "weeklyDownloads": 15099028
+    },
+    "jsdoc2md/jsdoc-to-markdown": {
+      "stars": 1759,
+      "npm": "jsdoc-to-markdown",
+      "weeklyDownloads": 249720
+    },
+    "less/less.js": {
+      "stars": 16999,
+      "npm": "less",
+      "weeklyDownloads": 15004868
+    },
+    "lokesh/color-thief": {
+      "stars": 13679,
+      "npm": "colorthief",
+      "weeklyDownloads": 481497
+    },
+    "missive/emoji-mart": {
+      "stars": 9399,
+      "npm": "emoji-mart",
+      "weeklyDownloads": 4358714
+    },
+    "peers/peerjs-server": {
+      "stars": 4695,
+      "npm": "peer",
+      "weeklyDownloads": 40925
+    },
+    "pmndrs/react-postprocessing": {
+      "stars": 2001,
+      "npm": "@react-three/postprocessing",
+      "weeklyDownloads": 1429468
+    },
+    "sindresorhus/ow": {
+      "stars": 3861,
+      "npm": "ow",
+      "weeklyDownloads": 2483217
+    },
+    "terkelg/prompts": {
+      "stars": 9308,
+      "npm": "prompts",
+      "weeklyDownloads": 101925425
+    },
+    "voidcosmos/npkill": {
+      "stars": 9849,
+      "npm": "npkill",
+      "weeklyDownloads": 23074
+    },
+    "xiaolin/react-image-gallery": {
+      "stars": 3937,
+      "npm": "react-image-gallery",
+      "weeklyDownloads": 413604
+    }
+  }
+}

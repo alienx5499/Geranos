@@ -1,15 +1,16 @@
 import type { MorningReport, RepoReport } from "./morningReport";
+import { type RepoReach, reachLine } from "./repoReach";
 import { byline, DESK, esc, LEAD, list, numbers, ticker } from "./reportHtml";
 import { pageName } from "./reportSite";
 import { INDEX_STYLE } from "./reportSiteStyle";
-import { keyNumbers } from "./reportSiteText";
+import { type EditionFacts, frontParagraphs, keyNumbers } from "./reportSiteText";
 import { edition, frontPage, leadScene, repoCounts } from "./reportStory";
 import { deadLines, gateStamp, outcomeText } from "./reportText";
 import { nightTotals } from "./reportTotals";
 
-const entry = (x: RepoReport, target: number) => {
+const entry = (x: RepoReport, target: number, reach?: RepoReach) => {
   const stamp = gateStamp(x);
-  return `<li class="edition ${stamp.tone}"><h3><a href="/${pageName(x.repo)}">${esc(x.repo)}</a></h3><p class="outcome">${esc(outcomeText(x.outcome))}</p><p class="nums">${esc(keyNumbers(x, target))}</p><p class="gate ${stamp.tone}">${esc(stamp.text)}</p></li>`;
+  return `<li class="edition ${stamp.tone}"><h3><a href="/${pageName(x.repo)}">${esc(x.repo).replace("/", "/<wbr>")}</a></h3><p class="outcome">${esc(outcomeText(x.outcome))}</p>${reach ? `<p class="reach">${esc(reachLine(reach, x.repo))}</p>` : ""}<p class="nums">${esc(keyNumbers(x, target))}</p><p class="gate ${stamp.tone}">${esc(stamp.text)}</p></li>`;
 };
 
 /** The second tier: each repo that did not merge, with what its own report says. */
@@ -25,15 +26,15 @@ const stopped = (reports: readonly MorningReport[]) =>
     .join("");
 
 /** The front page: the night's result across every repo, a second tier for what stopped, the numbers, and an index of the pages. */
-export function renderIndex(reports: readonly MorningReport[]): string {
+export function renderIndex(reports: readonly MorningReport[], facts: EditionFacts = {}): string {
   const t = nightTotals(reports);
   const page = frontPage(t);
   const { day, number } = edition(t.date);
-  const lede = [page.body[0], t.crew].filter((p): p is string => Boolean(p));
+  const lede = frontParagraphs(t, facts);
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Geranos Times. Morning edition: ${esc(t.date)}</title>
-<meta name="description" content="${esc(`${page.headline}. ${lede[0] ?? ""}`)}">
+<meta name="description" content="${esc(`${page.headline}. ${lede[0]}`)}">
 <style>${INDEX_STYLE}</style></head>
 <body>${ticker(t)}<main class="sheet">
 <header>
@@ -47,7 +48,7 @@ ${LEAD[leadScene(t)]}
 <aside class="rail">${numbers(t)}${stopped(reports)}<section class="story"><span class="tag">Obituaries</span><h2>Dead Node lines</h2>${list(deadLines(t), "")}</section></aside>
 </div>
 <section id="reports"><div class="band"><h2>One page for each repo</h2></div>
-<ul class="editions">${t.repos.map((x) => entry(x, t.target)).join("")}</ul></section>
+<ul class="editions">${t.repos.map((x) => entry(x, t.target, facts.reach)).join("")}</ul></section>
 <footer>Every line comes from the night's ledger and the Scribe's reports.<p class="plain">Plain text: <a href="/index.md">Markdown</a> &middot; <a href="/llms.txt">llms.txt</a></p></footer>
 </main></body></html>
 `;

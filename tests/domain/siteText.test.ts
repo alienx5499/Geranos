@@ -57,6 +57,32 @@ describe("indexMarkdown", () => {
   });
 });
 
+describe("text copies over two dates with reach numbers", () => {
+  const two = [
+    one("http-party/http-server", "merged"),
+    { ...one("broofa/mime", "merged"), date: "2026-12-23" },
+  ];
+  const reach = {
+    starsOn: "2026-12-23",
+    week: { from: "2026-12-15", to: "2026-12-21" },
+    repos: {
+      "broofa/mime": { stars: 2361, npm: "mime", weeklyDownloads: 236335549 },
+      "http-party/http-server": { stars: 14245, npm: "http-server", weeklyDownloads: 8883741 },
+    },
+  };
+  test("both name the dates, the total and each repo's numbers", () => {
+    for (const text of [
+      llmsTxt(two, { reach, ranAgain: 2 }),
+      indexMarkdown(two, { reach, ranAgain: 2 }),
+    ]) {
+      expect(text).toContain("on 2026-12-18 and 2026-12-23.");
+      expect(text).toContain("Together the 2 repos have 16,606 GitHub stars");
+      expect(text).toContain("2 repos ran more than once");
+      expect(text).toContain("2,361 GitHub stars, 236,335,549 npm downloads a week.");
+    }
+  });
+});
+
 describe("site files", () => {
   test("robots allows everything and names the sitemap", () => {
     expect(robotsTxt()).toContain("Allow: /");

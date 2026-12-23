@@ -33,7 +33,7 @@ ${SITE_STYLE}
 .edition a::after{content:"";position:absolute;inset:0}
 .edition p{margin:0 0 6px}
 .edition .outcome{font-style:italic;font-family:var(--ital);color:var(--soft)}
-.edition .nums{font-size:13px;color:var(--faint)}
+.edition .nums{font-size:13px;color:var(--faint)}.edition .reach{font-size:14px}
 .edition .gate{font:700 11px/1.4 var(--head);letter-spacing:.08em;text-transform:uppercase;margin:0}
 .edition .gate.ok{color:var(--ok)}.edition .gate.bad{color:var(--bad)}.edition .gate.none{color:var(--faint)}
 @media(max-width:940px){.frontpage{grid-template-columns:minmax(0,1fr)}.frontpage .lead{padding:0 0 16px;border:0;margin-bottom:16px;border-bottom:1px solid var(--ink)}.rail{padding-left:0}.editions{grid-template-columns:repeat(2,minmax(0,1fr))}}

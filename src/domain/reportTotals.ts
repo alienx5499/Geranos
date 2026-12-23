@@ -1,15 +1,28 @@
 import type { MorningReport } from "./morningReport";
+import { byCodeUnit } from "./text";
 
 const sum = (reports: readonly MorningReport[], pick: (r: MorningReport) => number) =>
   reports.reduce((n, r) => n + pick(r), 0);
 
-/** One report for the whole night: the per-repo reports added together, so the front page reads them as one. */
+/** One report per repo, in run order: a repo that ran again keeps the report of its latest run folder. */
+export function latestPerRepo<T extends { run: string; report: MorningReport }>(
+  runs: readonly T[],
+): T[] {
+  const inOrder = [...runs].sort((a, b) => byCodeUnit(a.run, b.run));
+  const latest = new Map(inOrder.map((x) => [x.report.repos[0]?.repo, x]));
+  return inOrder.filter((x) => latest.get(x.report.repos[0]?.repo) === x);
+}
+
+/** One report for the whole edition: the per-repo reports added together, dated by the latest run. */
 export function nightTotals(reports: readonly MorningReport[]): MorningReport {
   const first = reports[0];
   if (!first) throw new Error("no reports to total");
-  const dead = new Map(reports.flatMap((r) => r.deadFor).map((d) => [d.major, d]));
+  const dates = [...new Set(reports.map((r) => r.date))].sort(byCodeUnit);
+  const byDate = [...reports].sort((a, b) => byCodeUnit(a.date, b.date));
+  const dead = new Map(byDate.flatMap((r) => r.deadFor).map((d) => [d.major, d]));
   return {
-    date: first.date,
+    date: dates.at(-1) ?? first.date,
+    ...(dates.length > 1 ? { dates } : {}),
     target: first.target,
     counts: {
       repos: sum(reports, (r) => r.counts.repos),
