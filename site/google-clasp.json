@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-23",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 1,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 2,
+    "changed": 2,
+    "merged": 2
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 20,
+      "eol": "2026-04-30",
+      "days": 237
+    }
+  ],
+  "untrusted": [
+    "google/clasp: the install added 7 packages the old lockfile did not have; review them: @biomejs/cli-darwin-arm64, @biomejs/cli-darwin-x64, @biomejs/cli-linux-arm64, @biomejs/cli-linux-arm64-musl, @biomejs/cli-linux-x64-musl, @biomejs/cli-win32-arm64, @biomejs/cli-win32-x64"
+  ],
+  "caught": [],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "google/clasp",
+      "outcome": "merged",
+      "moves": [
+        {
+          "file": ".github/workflows/ci.yaml",
+          "line": 16,
+          "major": 20,
+          "from": "[20]",
+          "to": "[24]",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 9,
+          "major": 20,
+          "from": " >=20.0.0",
+          "to": ">=24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "OK",
+          "passed": true,
+          "reason": "",
+          "failedConditions": [],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/clasp/pull/3",
+      "merge": {
+        "merged": true,
+        "reason": null
+      },
+      "workerPasses": 1,
+      "handBacks": 0,
+      "rerunAfterKill": 1,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [
+        "@biomejs/cli-darwin-arm64",
+        "@biomejs/cli-darwin-x64",
+        "@biomejs/cli-linux-arm64",
+        "@biomejs/cli-linux-arm64-musl",
+        "@biomejs/cli-linux-x64-musl",
+        "@biomejs/cli-win32-arm64",
+        "@biomejs/cli-win32-x64"
+      ],
+      "otherFiles": [
+        {
+          "file": "package-lock.json",
+          "reason": "mirrored the root `engines.node` change from `package.json` (`\" >=24\"`) so the lockfile matches the manifest."
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

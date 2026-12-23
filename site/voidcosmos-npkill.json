@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-23",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 1,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 4,
+    "changed": 4,
+    "merged": 4
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 20,
+      "eol": "2026-04-30",
+      "days": 237
+    }
+  ],
+  "untrusted": [],
+  "caught": [],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "voidcosmos/npkill",
+      "outcome": "merged",
+      "moves": [
+        {
+          "file": ".github/workflows/nodejs.yml",
+          "line": 14,
+          "major": 20,
+          "from": "[20, 22, 24]",
+          "to": "[24]",
+          "changed": true
+        },
+        {
+          "file": ".github/workflows/nodejs.yml",
+          "line": 38,
+          "major": 20,
+          "from": "[20, 24]",
+          "to": "[24]",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 15,
+          "major": 20,
+          "from": ">=20.19.0",
+          "to": ">=24",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 81,
+          "major": 20,
+          "from": "20.19.43",
+          "to": "24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "OK",
+          "passed": true,
+          "reason": "",
+          "failedConditions": [],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/npkill/pull/4",
+      "merge": {
+        "merged": true,
+        "reason": null
+      },
+      "workerPasses": 1,
+      "handBacks": 0,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [],
+      "otherFiles": [
+        {
+          "file": "API.md",
+          "reason": "the stated Node requirement said \"20.19 or later\"; it now says \"24 or later\"."
+        },
+        {
+          "file": "package-lock.json",
+          "reason": "the root entry's `engines.node` is now `>=24` and its `@types/node` spec is now `24`, to match `package.json`. The resolved `@types/node` entry still needs regenerating (see above)."
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}
