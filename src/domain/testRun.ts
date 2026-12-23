@@ -69,16 +69,18 @@ export interface Verdict {
   failing: string[];
 }
 
-const PR_TRIGGER = /^[^#\n]*\bpull_request\b/m;
-const BUILD_COMMAND = /^[^#\n]*\b(?:(?:npm|pnpm|yarn|bun) run|pnpm|yarn) build(?![\w:-])/m;
+/** Drops `#` comments, so a commented-out line does not count. */
+const uncommented = (text: string): string => text.replace(/#.*/g, "");
+const PR_TRIGGER = /\bpull_request\b/;
+const BUILD_COMMAND = /\b(?:(?:npm|pnpm|yarn|bun) run|pnpm|yarn) build(?![\w:-])/;
 
 /** Does the repo's own pull request CI build it? Then its tests may need the build output. */
 export const ciBuilds = (workflows: readonly string[]): boolean =>
-  workflows.some((w) => PR_TRIGGER.test(w) && BUILD_COMMAND.test(w));
+  workflows.map(uncommented).some((w) => PR_TRIGGER.test(w) && BUILD_COMMAND.test(w));
 
 /** Does `prepare` run the build? npm runs it on a plain install; the Verifier's install runs no scripts. */
 export const prepareBuilds = (prepare: string | undefined): boolean =>
-  BUILD_COMMAND.test(prepare ?? "");
+  BUILD_COMMAND.test(uncommented(prepare ?? ""));
 
 const isGreen = (s: StepRun) => s.end.kind === "exit" && s.end.code === 0;
 
