@@ -147,7 +147,10 @@ function repoReport(repo: string, entries: readonly LedgerEntry[], given?: JobOu
   const last = entries.at(-1);
   return {
     repo,
-    outcome: given ?? ((of("report").at(-1)?.c.outcome as JobOutcome | undefined) || null),
+    outcome:
+      merge?.merged === true
+        ? "merged"
+        : (given ?? ((of("report").at(-1)?.c.outcome as JobOutcome | undefined) || null)),
     moves: survey
       ? pins
           .filter((p) => p.replacement)

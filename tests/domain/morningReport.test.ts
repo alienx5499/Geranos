@@ -213,4 +213,13 @@ describe("buildMorningReport", () => {
 
   test("carries the crew line through to the report", () =>
     expect(buildMorningReport(night({ crew: "Built by Tirion" })).crew).toBe("Built by Tirion"));
+
+  test("a merge the ledger holds is the outcome, also when a kill came before its report", () => {
+    const api = at("acme/api");
+    const report = { repo: "acme/api", target: 24, outcome: "gate-blocked" };
+    const entries = [api.done("report", report), api.done("merge", { merged: true })];
+    expect(buildMorningReport(night({ entries, repos: ["acme/api"] })).repos[0]?.outcome).toBe(
+      "merged",
+    );
+  });
 });
