@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-23",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 1,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 2,
+    "changed": 2,
+    "merged": 2
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 12,
+      "eol": "2022-04-30",
+      "days": 1698
+    }
+  ],
+  "untrusted": [
+    "jsdoc2md/jsdoc-to-markdown: the install added 55 packages the old lockfile did not have; review them: @75lb/nature, @jridgewell/sourcemap-codec, @rollup/plugin-commonjs, @rollup/plugin-node-resolve, @rollup/pluginutils, @rollup/rollup-android-arm-eabi, @rollup/rollup-android-arm64, @rollup/rollup-android-x64, @rollup/rollup-darwin-arm64, @rollup/rollup-darwin-x64, @rollup/rollup-freebsd-arm64, @rollup/rollup-freebsd-x64, @rollup/rollup-linux-arm-gnueabihf, @rollup/rollup-linux-arm-musleabihf, @rollup/rollup-linux-arm64-gnu, @rollup/rollup-linux-arm64-musl, @rollup/rollup-linux-loong64-gnu, @rollup/rollup-linux-loong64-musl, @rollup/rollup-linux-ppc64-gnu, @rollup/rollup-linux-ppc64-musl, @rollup/rollup-linux-riscv64-gnu, @rollup/rollup-linux-riscv64-musl, @rollup/rollup-linux-s390x-gnu, @rollup/rollup-linux-x64-gnu, @rollup/rollup-linux-x64-musl, @rollup/rollup-openbsd-x64, @rollup/rollup-openharmony-arm64, @rollup/rollup-win32-arm64-msvc, @rollup/rollup-win32-ia32-msvc, @rollup/rollup-win32-x64-gnu, @rollup/rollup-win32-x64-msvc, @types/estree, @types/resolve, ansi-escape-sequences, commondir, deepmerge, es-errors, estree-walker, fdir, fsevents, function-bind, hasown, is-core-module, is-module, is-reference, jsdoc-to-markdown, load-module, magic-string, nature, path-parse, resolve, rollup, supports-preserve-symlinks-flag, test-runner, work"
+  ],
+  "caught": [
+    "jsdoc2md/jsdoc-to-markdown: the Verifier caught 1 failing test on pass 1: test: sh: 1: 75lb-nature: not found"
+  ],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "jsdoc2md/jsdoc-to-markdown",
+      "outcome": "merged",
+      "moves": [
+        {
+          "file": ".github/workflows/node.js.yml",
+          "line": 19,
+          "major": 12,
+          "from": "[12, 14, 16, 18, 20, 22, 24]",
+          "to": "[24]",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 14,
+          "major": 12,
+          "from": ">=12.17",
+          "to": ">=24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "failing": [
+            "test: sh: 1: 75lb-nature: not found"
+          ]
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "OK",
+          "passed": true,
+          "reason": "",
+          "failedConditions": [],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/jsdoc-to-markdown/pull/1",
+      "merge": {
+        "merged": true,
+        "reason": null
+      },
+      "workerPasses": 2,
+      "handBacks": 1,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [
+        "@75lb/nature",
+        "@jridgewell/sourcemap-codec",
+        "@rollup/plugin-commonjs",
+        "@rollup/plugin-node-resolve",
+        "@rollup/pluginutils",
+        "@rollup/rollup-android-arm-eabi",
+        "@rollup/rollup-android-arm64",
+        "@rollup/rollup-android-x64",
+        "@rollup/rollup-darwin-arm64",
+        "@rollup/rollup-darwin-x64",
+        "@rollup/rollup-freebsd-arm64",
+        "@rollup/rollup-freebsd-x64",
+        "@rollup/rollup-linux-arm-gnueabihf",
+        "@rollup/rollup-linux-arm-musleabihf",
+        "@rollup/rollup-linux-arm64-gnu",
+        "@rollup/rollup-linux-arm64-musl",
+        "@rollup/rollup-linux-loong64-gnu",
+        "@rollup/rollup-linux-loong64-musl",
+        "@rollup/rollup-linux-ppc64-gnu",
+        "@rollup/rollup-linux-ppc64-musl",
+        "@rollup/rollup-linux-riscv64-gnu",
+        "@rollup/rollup-linux-riscv64-musl",
+        "@rollup/rollup-linux-s390x-gnu",
+        "@rollup/rollup-linux-x64-gnu",
+        "@rollup/rollup-linux-x64-musl",
+        "@rollup/rollup-openbsd-x64",
+        "@rollup/rollup-openharmony-arm64",
+        "@rollup/rollup-win32-arm64-msvc",
+        "@rollup/rollup-win32-ia32-msvc",
+        "@rollup/rollup-win32-x64-gnu",
+        "@rollup/rollup-win32-x64-msvc",
+        "@types/estree",
+        "@types/resolve",
+        "ansi-escape-sequences",
+        "commondir",
+        "deepmerge",
+        "es-errors",
+        "estree-walker",
+        "fdir",
+        "fsevents",
+        "function-bind",
+        "hasown",
+        "is-core-module",
+        "is-module",
+        "is-reference",
+        "jsdoc-to-markdown",
+        "load-module",
+        "magic-string",
+        "nature",
+        "path-parse",
+        "resolve",
+        "rollup",
+        "supports-preserve-symlinks-flag",
+        "test-runner",
+        "work"
+      ],
+      "otherFiles": [
+        {
+          "file": "package-lock.json",
+          "reason": "no reason given"
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

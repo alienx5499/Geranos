@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-23",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 0,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 1
+  },
+  "pins": {
+    "planned": 2,
+    "changed": 2,
+    "merged": 0
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 18,
+      "eol": "2025-04-30",
+      "days": 602
+    }
+  ],
+  "untrusted": [
+    "Hexagon/croner: the run stopped before the report; last step recorded: verify#1 failed, because: verify: package-lock.json fetches from npm.jsr.io; only the npm and yarn registries are trusted",
+    "Hexagon/croner: pins were planned but no test run was recorded"
+  ],
+  "caught": [],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "Hexagon/croner",
+      "outcome": null,
+      "moves": [
+        {
+          "file": ".github/workflows/test.yml",
+          "line": 18,
+          "major": 18,
+          "from": "[18.x, 20.x, 22.x, 24.x, 26.x]",
+          "to": "[24.x, 26.x]",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 37,
+          "major": 18,
+          "from": ">=18.0",
+          "to": ">=24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [],
+      "gates": [],
+      "pr": null,
+      "merge": null,
+      "workerPasses": 1,
+      "handBacks": 0,
+      "rerunAfterKill": 1,
+      "lastStep": "verify#1 failed",
+      "failure": "verify: package-lock.json fetches from npm.jsr.io; only the npm and yarn registries are trusted",
+      "vortex": [],
+      "asks": [],
+      "newPackages": [],
+      "otherFiles": [
+        {
+          "file": "README.md",
+          "reason": "the \"Works in Node.js >=18.0\" line now says `>=24`, to match the new `engines` value."
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

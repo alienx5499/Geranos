@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-23",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 1,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 2,
+    "changed": 2,
+    "merged": 2
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 14,
+      "eol": "2023-04-30",
+      "days": 1333
+    },
+    {
+      "major": 6,
+      "eol": "2019-04-30",
+      "days": 2794
+    }
+  ],
+  "untrusted": [],
+  "caught": [],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "jonschlinkert/gray-matter",
+      "outcome": "merged",
+      "moves": [
+        {
+          "file": ".nvmrc",
+          "line": 1,
+          "major": 14,
+          "from": "14",
+          "to": "24",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 31,
+          "major": 6,
+          "from": ">=6.0",
+          "to": ">=24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "OK",
+          "passed": true,
+          "reason": "",
+          "failedConditions": [],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/gray-matter/pull/2",
+      "merge": {
+        "merged": true,
+        "reason": null
+      },
+      "workerPasses": 1,
+      "handBacks": 0,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [],
+      "otherFiles": [
+        {
+          "file": ".travis.yml",
+          "reason": "the matrix ran Node 6 to 14, which `engines >=24` no longer supports. I reduced it to `'24'`."
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

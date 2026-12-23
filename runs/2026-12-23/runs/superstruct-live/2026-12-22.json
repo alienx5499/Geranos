@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-22",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 1,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 3,
+    "changed": 3,
+    "merged": 3
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 18,
+      "eol": "2025-04-30",
+      "days": 601
+    },
+    {
+      "major": 16,
+      "eol": "2023-09-11",
+      "days": 1198
+    },
+    {
+      "major": 14,
+      "eol": "2023-04-30",
+      "days": 1332
+    }
+  ],
+  "untrusted": [],
+  "caught": [
+    "ianstormtaylor/superstruct: the Verifier caught 2 failing tests on pass 1: test: src/structs/refinements.ts(119,10): error TS2365: Operator '<=' cannot be applied to types 'number' and '(T & number) | (T & Date)'., test: src/structs/refinements.ts(119,26): error TS2365: Operator '<=' cannot be applied to types '(T & number) | (T & Date)' and 'number'."
+  ],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "ianstormtaylor/superstruct",
+      "outcome": "merged",
+      "moves": [
+        {
+          "file": ".github/workflows/ci.yml",
+          "line": 8,
+          "major": 16,
+          "from": "[16.x, 18.x, 20.x, 22.x]",
+          "to": "[24.x]",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 19,
+          "major": 14,
+          "from": ">=14.0.0",
+          "to": ">=24",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 25,
+          "major": 18,
+          "from": "^18.7.14",
+          "to": "^24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "failing": [
+            "test: src/structs/refinements.ts(119,10): error TS2365: Operator '<=' cannot be applied to types 'number' and '(T & number) | (T & Date)'.",
+            "test: src/structs/refinements.ts(119,26): error TS2365: Operator '<=' cannot be applied to types '(T & number) | (T & Date)' and 'number'."
+          ]
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "OK",
+          "passed": true,
+          "reason": "",
+          "failedConditions": [],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/superstruct/pull/3",
+      "merge": {
+        "merged": true,
+        "reason": null
+      },
+      "workerPasses": 2,
+      "handBacks": 1,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [],
+      "otherFiles": [
+        {
+          "file": "src/structs/refinements.ts",
+          "reason": "compare `value.valueOf()` in `size()` to fix the TS2365 error."
+        },
+        {
+          "file": "tsconfig.json",
+          "reason": "no reason given"
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

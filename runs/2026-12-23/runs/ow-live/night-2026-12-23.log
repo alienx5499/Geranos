@@ -1,0 +1,25 @@
+2026-12-23T02:51:14Z night: started on sindresorhus/ow, target Node 24, live; Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.
+2026-12-23T02:51:14Z sindresorhus/ow survey#1 Surveyor: started
+2026-12-23T02:51:14Z sindresorhus/ow survey#1 Surveyor: done, 2 dead pins, target Node 24
+2026-12-23T02:51:14Z sindresorhus/ow edit#1 Worker: started
+2026-12-23T02:51:37Z sindresorhus/ow edit#1 Worker: done, changed .github/workflows/main.yml, package.json, .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-d9e234e7c757d441, $0.09
+2026-12-23T02:51:37Z sindresorhus/ow verify#1 Verifier: started
+2026-12-23T02:52:34Z sindresorhus/ow verify#1 Verifier: done, tests failed: 73:23  This assertion is unnecessary since it does not change the type of the expression.             @typescript-eslint/no-unnecessary-type-assertion, 126:23  This assertion is unnecessary since it does not change the type of the expression.             @typescript-eslint/no-unnecessary-type-assertion, 104:10  This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion, 26:6   This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion
+2026-12-23T02:52:34Z sindresorhus/ow edit#2 Worker: started
+2026-12-23T02:54:42Z sindresorhus/ow edit#2 Worker: done, changed .github/workflows/main.yml, package.json, source/utils/match-shape.ts, test/optional.ts, .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-47f22e1748cd3461, $0.38
+2026-12-23T02:54:42Z sindresorhus/ow verify#2 Verifier: started
+2026-12-23T02:55:10Z sindresorhus/ow verify#2 Verifier: done, tests failed: 104:10  This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion
+2026-12-23T02:55:10Z sindresorhus/ow edit#3 Worker: started
+2026-12-23T02:56:14Z sindresorhus/ow edit#3 Worker: still working, 1 min so far
+2026-12-23T02:57:27Z sindresorhus/ow edit#3 Worker: done, changed .github/workflows/main.yml, package.json, source/predicates/string.ts, .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-dd5da4932554a310, $0.42
+2026-12-23T02:57:27Z sindresorhus/ow verify#3 Verifier: started
+2026-12-23T02:57:47Z sindresorhus/ow verify#3 Verifier: done, tests failed: 73:23  This assertion is unnecessary since it does not change the type of the expression.             @typescript-eslint/no-unnecessary-type-assertion, 126:23  This assertion is unnecessary since it does not change the type of the expression.             @typescript-eslint/no-unnecessary-type-assertion, 26:6   This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion
+2026-12-23T02:57:47Z sindresorhus/ow report#1 Scribe: started
+2026-12-23T02:57:47Z sindresorhus/ow report#1 Scribe: done, tests-failed
+2026-12-23T03:12:47Z night: re-check round 1
+2026-12-23T03:12:47Z night: holding the slot 14 min until its hours end
+2026-12-23T03:27:14Z night: 0.6 h window closed after 1 re-check rounds
+2026-12-23T03:27:14Z night: finished: sindresorhus/ow succeeded
+2026-12-23T04:39:23Z night: started on sindresorhus/ow, target Node 24, live; Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.
+2026-12-23T04:39:23Z night: sindresorhus/ow finished in an earlier run; not run again
+2026-12-23T04:39:23Z night: finished: sindresorhus/ow succeeded

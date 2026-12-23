@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-23",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 0,
+    "blocked": 1,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 3,
+    "changed": 3,
+    "merged": 0
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 25,
+      "eol": "2026-06-01",
+      "days": 205
+    },
+    {
+      "major": 20,
+      "eol": "2026-04-30",
+      "days": 237
+    }
+  ],
+  "untrusted": [
+    "xiaolin/react-image-gallery: test pass 1 failed but no test names were found in the output",
+    "xiaolin/react-image-gallery: test pass 2 failed but no test names were found in the output",
+    "xiaolin/react-image-gallery: test pass 3 failed but no test names were found in the output"
+  ],
+  "caught": [
+    "xiaolin/react-image-gallery: the Verifier caught a failing test run on pass 1 (no test names found)",
+    "xiaolin/react-image-gallery: the Verifier caught a failing test run on pass 2 (no test names found)",
+    "xiaolin/react-image-gallery: the Verifier caught a failing test run on pass 3 (no test names found)"
+  ],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "xiaolin/react-image-gallery",
+      "outcome": "tests-failed",
+      "moves": [
+        {
+          "file": ".github/workflows/ci.yml",
+          "line": 22,
+          "major": 20,
+          "from": "\"20\"",
+          "to": "\"24\"",
+          "changed": true
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "line": 41,
+          "major": 20,
+          "from": "\"20\"",
+          "to": "\"24\"",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 78,
+          "major": 25,
+          "from": "^25.1.0",
+          "to": "^24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "failing": []
+        },
+        {
+          "attempt": 2,
+          "passed": false,
+          "failing": []
+        },
+        {
+          "attempt": 3,
+          "passed": false,
+          "failing": []
+        }
+      ],
+      "gates": [],
+      "pr": null,
+      "merge": null,
+      "workerPasses": 3,
+      "handBacks": 2,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [],
+      "otherFiles": [
+        {
+          "file": "package-lock.json",
+          "reason": "`@types/node` entry moved to 24.10.0 so it matches the `^24` pin and `npm ci` doesn't fail on a mismatch."
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

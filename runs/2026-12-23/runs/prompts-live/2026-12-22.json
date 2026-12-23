@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-22",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 1,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 3,
+    "changed": 3,
+    "merged": 3
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 18,
+      "eol": "2025-04-30",
+      "days": 601
+    },
+    {
+      "major": 14,
+      "eol": "2023-04-30",
+      "days": 1332
+    }
+  ],
+  "untrusted": [
+    "terkelg/prompts: the install added 1 package the old lockfile did not have; review them: undici-types"
+  ],
+  "caught": [],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "terkelg/prompts",
+      "outcome": "merged",
+      "moves": [
+        {
+          "file": ".github/workflows/test.yml",
+          "line": 16,
+          "major": 14,
+          "from": "[14.x, 16.x, 18.x, 19.x]",
+          "to": "[24.x]",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 43,
+          "major": 18,
+          "from": "^18.11.17",
+          "to": "^24",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 49,
+          "major": 14,
+          "from": ">= 14",
+          "to": ">= 24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "OK",
+          "passed": true,
+          "reason": "",
+          "failedConditions": [],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/prompts/pull/3",
+      "merge": {
+        "merged": true,
+        "reason": null
+      },
+      "workerPasses": 1,
+      "handBacks": 0,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [
+        "undici-types"
+      ],
+      "otherFiles": []
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

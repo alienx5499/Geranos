@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-23",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 1,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 2,
+    "changed": 2,
+    "merged": 2
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 18,
+      "eol": "2025-04-30",
+      "days": 602
+    }
+  ],
+  "untrusted": [],
+  "caught": [],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "expressjs/body-parser",
+      "outcome": "merged",
+      "moves": [
+        {
+          "file": ".github/workflows/ci.yml",
+          "line": 43,
+          "major": 18,
+          "from": "[18.0.0, 18, 19, 20, 21, 22, 23, 24, 25, 26]",
+          "to": "[24, 25, 26]",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 52,
+          "major": 18,
+          "from": ">=18",
+          "to": ">=24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "OK",
+          "passed": true,
+          "reason": "",
+          "failedConditions": [],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/body-parser/pull/2",
+      "merge": {
+        "merged": true,
+        "reason": null
+      },
+      "workerPasses": 1,
+      "handBacks": 0,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [],
+      "otherFiles": []
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}
