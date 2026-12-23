@@ -270,9 +270,11 @@ The Warden builds the Worker's next prompt from the gate's issue list ([`fixRequ
 
 ### The morning report page
 
-<img src="docs/morning-report.png" alt="The Geranos Times, the morning report for broofa/mime from the 19 Dec 2026 run: the headline reads The gate stops broofa/mime, with the five failed gate passes listed in the right column" width="820">
+<img src="docs/morning-report.png" alt="The Geranos Times, the morning report for all 21 repos, dated 23 Dec 2026: the headline reads 17 merged, 4 stopped before merge, with the four stopped repos and the dead Node lines listed in the right column" width="820">
 
 The Scribe writes each repo's report three times: Markdown for GitHub, JSON for tools, and an HTML file that I read in the morning. That one is laid out as a newspaper front page called The Geranos Times.
+
+The picture above is the front page for all 21 repos, live at [geranos.0xprabal.com](https://geranos.0xprabal.com). Each repo also has a page of its own:
 
 - The headline is the outcome: "http-party/http-server merges on a green gate" or "The gate stops broofa/mime".
 - The picture under it follows the outcome too: barrier up for a merge, barrier down when the gate blocked the repo. The pictures are drawings, and each caption says so.
