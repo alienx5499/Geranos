@@ -13,6 +13,8 @@ export interface NodeRunner {
   prepare(major: number): string[];
   argv(major: number, cmd: string[], dir: string, name: string, step?: StepEnv): string[];
   cleanup(name: string): string[];
+  /** lists what a killed verify of `repo` may have left running, one id per line; empty when nothing can be */
+  leftovers(repo: string): string[];
 }
 
 /**
@@ -83,7 +85,20 @@ export const dockerNode = (image = pinnedNode): NodeRunner => ({
   ],
   // Killing the docker CLI after a timeout leaves the container running.
   cleanup: (name) => ["docker", "rm", "-f", name],
+  // the same holds for a kill -9 of Geranos: the restart must not install beside a container still at work
+  leftovers: (repo) => [
+    "docker",
+    "ps",
+    "-aq",
+    ...CONTAINER_STEPS.flatMap((step) => [
+      "--filter",
+      `name=^${containerName(repo, step, Date.now()).replace(/\d+$/, "[0-9]+")}$`,
+    ]),
+  ],
 });
+
+/** Every step that runs in a container of its own. */
+const CONTAINER_STEPS = ["install", "rebuild", "relock", "build", "test"];
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9_.-]/g, "-");
 
@@ -105,4 +120,5 @@ export const fnmNode = (fnm = "fnm"): NodeRunner => ({
     ...cmd,
   ],
   cleanup: () => [],
+  leftovers: () => [],
 });

@@ -106,7 +106,9 @@ describe("lockfile hosts and new packages", () => {
   });
   test("packages the relock added are returned for the report; the run still passes", async () => {
     const dir = repo({ "package.json": WITH_TEST, "pnpm-lock.yaml": PNPM_LOCK("a@1.0.0") });
-    const f = fake([exit(0), stale], (argv) => {
+    // docker ps, image pull, install, relock, test, git ls-files
+    const tracked = exit(0, "pnpm-lock.yaml\n");
+    const f = fake([exit(0), exit(0), stale, exit(0), exit(0), tracked], (argv) => {
       if (argv.includes("--no-frozen-lockfile"))
         writeFileSync(join(dir, "pnpm-lock.yaml"), PNPM_LOCK("a@1.0.0", "brand-new@0.0.1"));
     });

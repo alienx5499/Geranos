@@ -22,6 +22,7 @@ import {
   type TestRun,
   verdictOf,
 } from "../domain/testRun";
+import { safeGit } from "./agentGuard";
 import { containerName, fnmNode, type NodeRunner, type StepEnv } from "./dockerNode";
 import { type RunProcess, runProcess } from "./process";
 
@@ -219,22 +220,40 @@ export async function runRepoTests(
   return result;
 }
 
+async function removeLeftovers(
+  dir: string,
+  repo: string,
+  { runner, run = runProcess }: VerifierOptions,
+) {
+  const list = runner?.leftovers(repo) ?? [];
+  if (!runner || !list.length) return;
+  const at = { cwd: dir, timeoutMs: 60_000, env: RUN_ENV };
+  const ids = (await run(list, at)).stdout.split("\n").filter(Boolean);
+  await Promise.all(ids.map((id) => run(runner.cleanup(id), at)));
+}
+
 /** Verifier port: runs the tests in the repo's worktree; the domain verdict decides pass or fail. */
 export const fnmVerifier = (
   worktreeFor: (repo: string) => string,
   options: VerifierOptions = {},
 ): Verifier => ({
   async verify(job) {
-    const run = await runRepoTests(worktreeFor(job.repo), job.target, {
+    const dir = worktreeFor(job.repo);
+    await removeLeftovers(dir, job.repo, options);
+    const run = await runRepoTests(dir, job.target, {
       repo: job.repo,
       ...options,
     });
     const { passed, failing } = verdictOf(run);
+    // a lockfile the repo does not track is not the Warden's to commit
+    const tracked =
+      run.relocked &&
+      (await safeGit(options.run ?? runProcess, dir, ["ls-files", "--", run.relocked]));
     return {
       passed,
       failing,
       ...(run.newPackages?.length ? { newPackages: run.newPackages } : {}),
-      ...(run.relocked ? { relocked: run.relocked } : {}),
+      ...(tracked ? { relocked: run.relocked } : {}),
     };
   },
 });
