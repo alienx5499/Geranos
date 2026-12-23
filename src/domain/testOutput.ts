@@ -12,6 +12,9 @@ const DURATION = /^\(\d+(?:\.\d+)?m?s\)$/;
 const TAP_NOT_OK = /^not ok \d+ - (.+)$/;
 const TAP_DIRECTIVE = /\s#\s*(?:SKIP|TODO)\b/i;
 const AVA_FAIL = /^✘\s+\[fail\]:\s+(\S.*)$/;
+// xo prints `path:line:column` once per file, then `✖  line:column  message` for each error in it
+const LINT_FILE = /^(\S+\.\w+):\d+:\d+$/;
+const LINT_ERROR = /^\d+:\d+\s/;
 const MOCHA_TITLE = /^\d+\) (.+)$/;
 const MOCHA_SUMMARY = /^\s*\d+ failing\s*$/;
 /** Headers the runners print with a failure marker that are not test names. */
@@ -57,10 +60,13 @@ export function failingTests(output: string): string[] {
   const names = new Set<string>();
   const mocha: string[] = [];
   let mochaDone = false;
+  let lintFile = "";
   for (const raw of output.replace(ANSI, "").split(NEWLINE)) {
     const line = raw.trim();
+    lintFile = LINT_FILE.exec(line)?.[1] ?? lintFile;
     const name = nameOn(line);
-    if (name !== undefined && !NOT_A_TEST.has(name)) names.add(name);
+    if (name !== undefined && !NOT_A_TEST.has(name))
+      names.add(lintFile && LINT_ERROR.test(name) ? `${lintFile}:${name}` : name);
     if (mochaDone) continue;
     // mocha repeats each title after `N failing` split over several lines; the inline list is enough
     if (MOCHA_SUMMARY.test(line)) mochaDone = true;

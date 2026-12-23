@@ -156,3 +156,27 @@ describe("errorLines", () => {
     expect(errorLines(out)).toEqual(["gyp ERR! node -v v24", "ERR_PNPM_FETCH_404 x"]);
   });
 });
+
+describe("failingTests with a linter in the test script", () => {
+  const XO = `
+  source/predicates/string.ts:104:10
+  ✖  104:10  This assertion is unnecessary.  @typescript-eslint/no-unnecessary-type-assertion
+
+  source/utils/match-shape.ts:73:23
+  ✖   73:23  This assertion is unnecessary.  @typescript-eslint/no-unnecessary-type-assertion
+  ✖  126:23  This assertion is unnecessary.  @typescript-eslint/no-unnecessary-type-assertion
+
+  3 errors
+`;
+  test("names the file of every lint error", () => {
+    const rule = "This assertion is unnecessary.  @typescript-eslint/no-unnecessary-type-assertion";
+    expect(failingTests(XO)).toEqual([
+      `source/predicates/string.ts:104:10  ${rule}`,
+      `source/utils/match-shape.ts:73:23  ${rule}`,
+      `source/utils/match-shape.ts:126:23  ${rule}`,
+    ]);
+  });
+  test("leaves a lint error alone when no file was printed before it", () => {
+    expect(failingTests("✖  104:10  Unexpected any")).toEqual(["104:10  Unexpected any"]);
+  });
+});
