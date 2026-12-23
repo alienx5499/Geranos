@@ -1,0 +1,22 @@
+2026-12-23T11:54:31Z night: started on sindresorhus/ow, target Node 24, live; Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.
+2026-12-23T11:54:31Z sindresorhus/ow survey#1 Surveyor: started
+2026-12-23T11:54:31Z sindresorhus/ow survey#1 Surveyor: done, 2 dead pins, target Node 24
+2026-12-23T11:54:31Z sindresorhus/ow edit#1 Worker: started
+2026-12-23T11:55:02Z sindresorhus/ow edit#1 Worker: done, changed .github/workflows/main.yml, package.json, .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-d9e234e7c757d441, $0.14
+2026-12-23T11:55:02Z sindresorhus/ow verify#1 Verifier: started
+2026-12-23T11:55:25Z sindresorhus/ow verify#1 Verifier: done, tests failed: source/utils/match-shape.ts:73:23  This assertion is unnecessary since it does not change the type of the expression.             @typescript-eslint/no-unnecessary-type-assertion, source/utils/match-shape.ts:126:23  This assertion is unnecessary since it does not change the type of the expression.             @typescript-eslint/no-unnecessary-type-assertion, test/optional.ts:26:6   This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion, source/predicates/string.ts:104:10  This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion
+2026-12-23T11:55:25Z sindresorhus/ow edit#2 Worker: started
+2026-12-23T11:55:55Z sindresorhus/ow edit#2 Worker: done, changed .github/workflows/main.yml, package.json, source/predicates/string.ts, source/utils/match-shape.ts, test/optional.ts, .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-47f22e1748cd3461, $0.16
+2026-12-23T11:55:55Z sindresorhus/ow verify#2 Verifier: started
+2026-12-23T11:56:30Z sindresorhus/ow verify#2 Verifier: done, tests passed
+2026-12-23T11:56:30Z sindresorhus/ow open-pr#1 Warden: started
+2026-12-23T11:56:38Z sindresorhus/ow open-pr#1 Warden: done, PR https://github.com/alienx5499/ow/pull/1
+2026-12-23T11:56:38Z sindresorhus/ow gate#1 Warden: started
+2026-12-23T11:56:39Z sindresorhus/ow PR 1 SonarQube: analysis is of commit 23cddbe, not the pushed d775b6c
+2026-12-23T11:58:42Z sindresorhus/ow PR 1 SonarQube: analysis of the pushed commit, gate OK, waited 2 min
+2026-12-23T11:58:48Z sindresorhus/ow gate#1 Warden: done, gate OK; fixed 0, introduced 0, unchanged 0
+2026-12-23T11:58:48Z sindresorhus/ow merge#1 Warden: started
+2026-12-23T11:58:53Z sindresorhus/ow merge#1 Warden: done, merged
+2026-12-23T11:58:53Z sindresorhus/ow report#1 Scribe: started
+2026-12-23T11:58:53Z sindresorhus/ow report#1 Scribe: done, merged
+2026-12-23T11:58:53Z night: finished: sindresorhus/ow succeeded
