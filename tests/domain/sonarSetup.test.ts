@@ -47,7 +47,7 @@ describe("sonarSetup", () => {
       expect(line).toMatch(/@[0-9a-f]{40} /);
     expect(workflow).toContain("SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}");
     expect(properties).toBe(
-      "sonar.organization=night\nsonar.projectKey=night_api\n# the scan job fails when the quality gate fails, so the PR check turns red\nsonar.qualitygate.wait=true\n# written by the coverage job, so changed lines count as covered when the tests run them\nsonar.javascript.lcov.reportPaths=sonar-coverage/lcov.info\n",
+      "sonar.organization=night\nsonar.projectKey=night_api\n# the scan job fails when the quality gate fails, so the PR check turns red\nsonar.qualitygate.wait=true\n# written by the coverage job, so changed lines count as covered when the tests run them\nsonar.javascript.lcov.reportPaths=sonar-coverage/lcov.info\n# test files are still scanned for issues, but they are not code that needs tests of its own\nsonar.coverage.exclusions=**/test/**,**/tests/**,**/__test__/**,**/__tests__/**,**/*.test.*,**/*.spec.*\n",
     );
     for (const f of files) expect(isSonarSetup(f.path, f.content)).toBe(true);
   });

@@ -8,6 +8,14 @@ export const SONAR_SETUP_PATHS = [SONAR_WORKFLOW, SONAR_PROPERTIES] as const;
 
 const COVERAGE_DIR = "sonar-coverage";
 const MENTIONS_SONAR = /sonar/i;
+const TEST_FILES = [
+  "**/test/**",
+  "**/tests/**",
+  "**/__test__/**",
+  "**/__tests__/**",
+  "**/*.test.*",
+  "**/*.spec.*",
+];
 
 /** SonarQube Cloud names an imported GitHub repo `<organization>_<repo name>`. */
 export const projectKey = (organization: string, repo: string) =>
@@ -90,6 +98,8 @@ sonar.projectKey=${projectKey(organization, repo)}
 sonar.qualitygate.wait=true
 # written by the coverage job, so changed lines count as covered when the tests run them
 sonar.javascript.lcov.reportPaths=${COVERAGE_DIR}/lcov.info
+# test files are still scanned for issues, but they are not code that needs tests of its own
+sonar.coverage.exclusions=${TEST_FILES.join(",")}
 `;
   return [
     { path: SONAR_WORKFLOW, content: workflow },
