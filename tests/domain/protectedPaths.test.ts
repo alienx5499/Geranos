@@ -44,8 +44,15 @@ describe("untrustedPaths", () => {
   test("pin and source edits are trusted", () => {
     expect(untrustedPaths(["package.json", ".nvmrc", "src/a.ts", "Dockerfile"])).toEqual([]);
   });
-  test("Geranos's own SonarQube workflow is exempt; any other .github path is not", () => {
-    expect(untrustedPaths([".github/workflows/sonarqube.yml"])).toEqual([]);
+  test("the scan files are trusted only in the pass that was given their text", () => {
+    const scan = [".github/workflows/sonarqube.yml", "sonar-project.properties"];
+    expect(untrustedPaths(scan, [], scan)).toEqual([]);
+    expect(untrustedPaths(scan)).toEqual(scan);
+    expect(untrustedPaths(["sonar-project.properties"], ["sonar-project.properties"])).toEqual([
+      "sonar-project.properties",
+    ]);
+  });
+  test("a .github path outside the plan is not trusted", () => {
     expect(untrustedPaths([".github/workflows/evil.yml", ".github/CODEOWNERS"])).toEqual([
       ".github/workflows/evil.yml",
       ".github/CODEOWNERS",

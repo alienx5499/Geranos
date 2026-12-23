@@ -21,6 +21,8 @@ export interface PassFacts {
   asks: readonly string[];
   /** the dead pins the Surveyor planned, so a workflow whose only change is those pins may pass */
   pins?: readonly { file: string; line: number; raw: string; replacement: string | null }[];
+  /** the scan files whose text this pass was given to write */
+  setup?: readonly string[];
 }
 
 const committed = async (run: RunProcess, worktree: string, path: string) =>
@@ -41,7 +43,7 @@ export async function assertPassTrusted(run: RunProcess, f: PassFacts): Promise<
   }
   const bad = [
     ...new Set([
-      ...untrustedPaths(f.changed, pinOnly),
+      ...untrustedPaths(f.changed, pinOnly, f.setup),
       ...f.plantedConfig,
       ...outsidePaths(f.asks, f.worktree),
     ]),

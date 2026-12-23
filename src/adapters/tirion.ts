@@ -125,7 +125,7 @@ export function editPrompt(task: EditTask, parked: readonly string[] = []): stri
     "If SonarQube (Vortex) tools are available, check your changes with them and fix what they find.",
     "Only add or change tests when a move needs a guard or the tests broke. Do not commit, push or open a pull request.",
     "Do not run install, build, test, lint or type-check commands: the network is closed, node_modules was installed for Linux and its tools may not start here, and Geranos runs every check in a container after you finish. Fix reported errors by reading the code, then finish.",
-    'Under .github/ change only the pin lines listed above, plus a missing node-version or node-version-file input on actions/setup-node; any other change there, or to the "scripts" block of package.json, makes Geranos discard the whole pass.',
+    'Under .github/ change only the pin lines listed above, plus a missing node-version or node-version-file input on actions/setup-node; any other change there, or to the "scripts" block of package.json, makes Geranos discard the whole pass. So does any change to sonar-project.properties or the SonarQube workflow that was not asked for above.',
     "When you finish, list every file you changed other than the pin files and the SonarQube files above, one line each, under this heading:",
     "Other files:\n- path: one-line reason",
   ].join("\n");
@@ -265,6 +265,7 @@ export const tirionWorker = (
       plantedConfig,
       asks,
       pins: task.edits,
+      setup: task.setup,
     });
     await rm(baseline, { force: true });
     return {

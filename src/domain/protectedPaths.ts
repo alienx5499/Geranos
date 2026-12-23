@@ -1,5 +1,5 @@
 import { WORKFLOW_FILE } from "./parsers";
-import { SONAR_WORKFLOW } from "./sonarSetup";
+import { SONAR_PROPERTIES } from "./sonarSetup";
 import { trimEndOf } from "./text";
 
 /** Agent and IDE config a repo can plant (the AI Hulud worm writes these) at the repo root. */
@@ -38,19 +38,22 @@ const escapes = (p: string) => p.startsWith("/") || p.split("/").includes("..");
  * Changed paths an agent pass may not touch: CI, hooks, registry config, agent config, or outside the worktree.
  * `planned` are workflow files whose only change is their dead pins (see `onlyPinLinesChanged`): those may
  * change, since the pin lives there. Planning never clears agent config, rc files or a path outside the worktree.
+ * `setup` are the scan files this pass was given the text of. In any other pass they are protected too: the
+ * workflow holds the Sonar token, and the properties decide what the gate counts.
  */
 export function untrustedPaths(
   changed: readonly string[],
   planned: readonly string[] = [],
+  setup: readonly string[] = [],
 ): string[] {
   return changed.filter(
     (p) =>
       escapes(p) ||
       isRcFile(base(p)) ||
       isAgentConfig(p) ||
-      (p !== SONAR_WORKFLOW &&
+      (!setup.includes(p) &&
         !(WORKFLOW_FILE.test(p) && planned.includes(p)) &&
-        PROTECTED_DIRS.some((d) => p.startsWith(d))),
+        (p === SONAR_PROPERTIES || PROTECTED_DIRS.some((d) => p.startsWith(d)))),
   );
 }
 

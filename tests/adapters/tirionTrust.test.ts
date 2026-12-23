@@ -115,10 +115,12 @@ describe("protected paths fail the pass closed", () => {
       "protected paths: .claude",
     );
   });
-  test("Geranos's own SonarQube workflow is not protected", async () => {
+  test("the SonarQube workflow may change only in the pass that sets it up", async () => {
+    const path = ".github/workflows/sonarqube.yml";
     const wt = repo({ "a.js": "1" });
-    const w = worker(wt, (d) => write(d, ".github/workflows/sonarqube.yml"));
-    expect((await w.edit(task)).changed).toEqual([".github/workflows/sonarqube.yml"]);
+    const w = worker(wt, (d) => write(d, path));
+    expect((await w.edit({ ...task, setup: [path] })).changed).toEqual([path]);
+    await expect(w.edit(task)).rejects.toThrow(`protected paths: ${path}`);
   });
   test("wiring setup-node to the repo's pin file in a workflow with no pin is trusted", async () => {
     const ci =
