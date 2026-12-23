@@ -4,7 +4,7 @@ import { byCodeUnit } from "./text";
 const sum = (reports: readonly MorningReport[], pick: (r: MorningReport) => number) =>
   reports.reduce((n, r) => n + pick(r), 0);
 
-/** One report per repo, in run order: a repo that ran again keeps the report of its latest run folder. */
+/** One report per repo, in run order: a repo that ran again keeps the report of its latest run folder. "Latest" is folder name order, so name folders to sort that way. */
 export function latestPerRepo<T extends { run: string; report: MorningReport }>(
   runs: readonly T[],
 ): T[] {

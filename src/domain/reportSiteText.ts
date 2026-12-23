@@ -1,7 +1,7 @@
 import type { MorningReport, RepoReport } from "./morningReport";
 import { type RepoReach, reachLine, reachTotal } from "./repoReach";
 import { pageName } from "./reportSite";
-import { edition, frontPage, plural, ranOn, repoCounts } from "./reportStory";
+import { edition, frontPage, plural, ranOn, repoCounts, resultLine } from "./reportStory";
 import { deadLines, headlineNumbers, outcomeText } from "./reportText";
 import { nightTotals } from "./reportTotals";
 import { SITE_ORIGIN } from "./siteConfig";
@@ -55,7 +55,7 @@ export function llmsTxt(reports: readonly MorningReport[], facts: EditionFacts =
   );
   return `# The Geranos Times
 
-> I took ${plural(c.repos, "repo")} to Node ${t.target} on ${ranOn(t)}. ${c.merged} merged, ${c.blocked} stopped before merge, ${c.nothingToDo} had no dead pins and ${c.unfinished} did not finish.${editionNotes(
+> I ran Geranos on ${plural(c.repos, "repo")} on ${ranOn(t)}, target Node ${t.target}. ${resultLine(t)}.${editionNotes(
     t,
     facts,
   )

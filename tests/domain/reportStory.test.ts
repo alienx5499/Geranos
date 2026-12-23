@@ -33,7 +33,7 @@ describe("frontPage", () => {
       "Node 20 has been dead 232 days (end of life 2026-04-30). Dead pins: 3 planned, 3 changed by the Worker, 2 in merged PRs.",
     );
     expect(page.body[0]).toBe(
-      "The night crew took 2 repos to Node 24 on 2026-12-18. 1 merged, 1 stopped before merge, 0 had no dead pins and 0 did not finish.",
+      "The night crew worked on 2 repos on 2026-12-18, target Node 24. 1 merged, 1 stopped before merge.",
     );
     expect(page.body[1]).toBe(
       "acme/api: merged. 2 test runs on Node 24, 2 gate reads, 2 Worker passes handed back.",

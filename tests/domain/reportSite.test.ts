@@ -146,7 +146,7 @@ describe("front page structure", () => {
 
   test("the lead is the night's result across every repo, with the biggest headline", () => {
     expect(sheet).toContain('<article class="lead" id="top">');
-    expect(sheet).toContain(`The night crew took ${nightTotals(crew).counts.repos} repos to Node`);
+    expect(sheet).toContain(`The night crew worked on ${nightTotals(crew).counts.repos} repos on`);
   });
 
   test("the second tier lists each repo that did not merge", () => {
@@ -168,7 +168,7 @@ describe("an edition over two dates with reach numbers", () => {
   const html = renderIndex(two, { reach, ranAgain: 1 });
 
   test("names both dates and the day of the latest run", () => {
-    expect(html).toContain("on 2026-12-18 and 2026-12-23.");
+    expect(html).toContain("on 2026-12-18 and 2026-12-23, target Node 24.");
     expect(html).toContain("Wednesday, December 23, 2026");
   });
 

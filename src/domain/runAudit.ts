@@ -1,4 +1,5 @@
 import type { LedgerEntry } from "./ledger";
+import { plural } from "./reportStory";
 
 /** What a night's own files show about it: how long it ran, its quietest stretch, restarts and repeated work. */
 export interface RunAudit {
@@ -52,6 +53,6 @@ export const auditLines = (a: RunAudit): string[] => [
   `longest quiet stretch: ${a.longestQuietMinutes} min, from ${a.quietFrom ?? "none"}`,
   `restarts resumed: ${a.resumes}; steps skipped as already done: ${a.replayed}`,
   a.doneTwice.length
-    ? `REPEATED WORK: ${a.doneTwice.length} step${a.doneTwice.length === 1 ? "" : "s"} done twice: ${a.doneTwice.join(", ")}`
+    ? `REPEATED WORK: ${plural(a.doneTwice.length, "step")} done twice: ${a.doneTwice.join(", ")}`
     : "no step was done twice",
 ];

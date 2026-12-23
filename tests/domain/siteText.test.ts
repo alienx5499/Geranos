@@ -30,7 +30,7 @@ describe("nightTotals", () => {
 describe("llmsTxt", () => {
   const txt = llmsTxt(crew);
   test("opens with the title and plain sentences in first person", () => {
-    expect(txt.startsWith("# The Geranos Times\n\n> I took 2 repos to Node")).toBe(true);
+    expect(txt.startsWith("# The Geranos Times\n\n> I ran Geranos on 2 repos on")).toBe(true);
   });
   test("has one line per page with outcome, numbers and the text copies", () => {
     expect(txt).toContain(
@@ -75,7 +75,7 @@ describe("text copies over two dates with reach numbers", () => {
       llmsTxt(two, { reach, ranAgain: 2 }),
       indexMarkdown(two, { reach, ranAgain: 2 }),
     ]) {
-      expect(text).toContain("on 2026-12-18 and 2026-12-23.");
+      expect(text).toContain("on 2026-12-18 and 2026-12-23, target Node 24.");
       expect(text).toContain("Together the 2 repos have 16,606 GitHub stars");
       expect(text).toContain("2 repos ran more than once");
       expect(text).toContain("2,361 GitHub stars, 236,335,549 npm downloads a week.");

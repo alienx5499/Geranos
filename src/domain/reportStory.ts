@@ -41,7 +41,7 @@ const STOPPED_ALONE: Record<string, (repo: string) => string> = {
 };
 
 function headline(r: MorningReport): string {
-  const { repos, merged, blocked, nothingToDo, unfinished } = r.counts;
+  const { repos, merged, blocked, unfinished } = r.counts;
   const alone = repos === 1 ? r.repos[0] : undefined;
   if (repos > 0 && merged === repos)
     return alone
@@ -53,16 +53,7 @@ function headline(r: MorningReport): string {
     );
   if (repos > 0 && unfinished === repos) return "The night did not finish";
   if (merged === 0 && blocked === 0 && unfinished === 0) return "Quiet night: no dead pins to lift";
-  const parts: [number, string][] = [
-    [merged, "merged"],
-    [blocked, "stopped before merge"],
-    [nothingToDo, "with no dead pins"],
-    [unfinished, "unfinished"],
-  ];
-  return parts
-    .filter(([n]) => n > 0)
-    .map(([n, label]) => `${n} ${label}`)
-    .join(", ");
+  return resultLine(r);
 }
 
 function tag(r: MorningReport): string {
@@ -88,6 +79,20 @@ export interface FrontPage {
   body: string[];
 }
 
+/** How the repos ended; an outcome no repo had is left out. */
+export function resultLine({ counts: c }: MorningReport): string {
+  const parts: [number, string][] = [
+    [c.merged, "merged"],
+    [c.blocked, "stopped before merge"],
+    [c.nothingToDo, "with no dead pins"],
+    [c.unfinished, "unfinished"],
+  ];
+  return parts
+    .filter(([n]) => n > 0)
+    .map(([n, label]) => `${n} ${label}`)
+    .join(", ");
+}
+
 export function frontPage(r: MorningReport): FrontPage {
   const c = r.counts;
   return {
@@ -95,7 +100,7 @@ export function frontPage(r: MorningReport): FrontPage {
     headline: headline(r),
     deck: `${deadLines(r)[0]} ${pinsSummary(r)}`,
     body: [
-      `The night crew took ${plural(c.repos, "repo")} to Node ${r.target} on ${ranOn(r)}. ${c.merged} merged, ${c.blocked} stopped before merge, ${c.nothingToDo} had no dead pins and ${c.unfinished} did not finish.`,
+      `The night crew worked on ${plural(c.repos, "repo")} on ${ranOn(r)}, target Node ${r.target}. ${resultLine(r)}.`,
       ...r.repos.map((x) => repoLine(x, r.target)),
       ...(r.crew ? [r.crew] : []),
     ],
