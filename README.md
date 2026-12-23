@@ -11,7 +11,7 @@
 <a href="https://github.com/alienx5499/Geranos/actions/workflows/ci.yml"><img src="https://github.com/alienx5499/Geranos/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-3fae74?style=flat-square" alt="Apache 2.0 license"></a>
 <a href="https://geranos.0xprabal.com"><img src="https://img.shields.io/badge/site-geranos.0xprabal.com-3fae74?style=flat-square" alt="Live site: geranos.0xprabal.com"></a>
-<a href="https://youtu.be/W-yjeBVfMik"><img src="https://img.shields.io/badge/demo_video-2%3A58-red?style=flat-square&logo=youtube&logoColor=white" alt="Demo video, 2 minutes 58 seconds"></a>
+<a href="https://youtu.be/H6POpT4Hd7M"><img src="https://img.shields.io/badge/demo_video-2%3A58-red?style=flat-square&logo=youtube&logoColor=white" alt="Demo video, 2 minutes 58 seconds"></a>
 </p>
 
 <p align="center"><img src="docs/hero.jpg" alt="A harbour crane on a stone quay at night under a full moon, with shipping containers on a wooden pier" width="100%"></p>
@@ -25,9 +25,9 @@ Built for WeMakeDevs Night Shift.
 - **Site:** https://geranos.0xprabal.com (the morning report of all 21 repos)
 - **Repo:** https://github.com/alienx5499/Geranos
 - **SonarQube Cloud project:** https://sonarcloud.io/summary/new_code?id=alienx5499_Geranos (quality gate: the built-in Sonar way)
-- **Video:** https://youtu.be/W-yjeBVfMik (2:58)
+- **Video:** https://youtu.be/H6POpT4Hd7M (2:58)
 
-https://github.com/user-attachments/assets/0f246c21-c6f3-4cb6-8e20-c2a998b30e2c
+https://github.com/user-attachments/assets/3a5487cc-9a4d-433f-b453-0cb87f054b1d
 
 Safety: Geranos works only on my forks under [github.com/alienx5499](https://github.com/alienx5499) and never opens a PR upstream.
 
@@ -46,7 +46,15 @@ Safety: Geranos works only on my forks under [github.com/alienx5499](https://git
 
 ## For judges: 5-minute path
 
-1. Open [`runs/2026-12-19/runs/http-server-live/2026-12-19.md`](runs/2026-12-19/runs/http-server-live/2026-12-19.md). It is the morning report for the repo where the gate failed twice and passed on the third pass. The same report as a newspaper page is [`2026-12-19.html`](runs/2026-12-19/runs/http-server-live/2026-12-19.html); download it and open it in a browser, it needs no network.
+| Criterion                          | Points | The proof to open                                                                                                                                                                                                                                            |
+| ---------------------------------- | -----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tirion and SonarQube               |     25 | On http-server the gate failed twice, Tirion fixed the 3 issues it was handed, and the third pass merged: [issue, session and commit for each](#measured-the-gate-held-back-2-of-8-prs)                                                                      |
+| Omega                              |     25 | Six roles in one workflow ([`crewWorkflow.ts`](src/application/crewWorkflow.ts)), and a real `kill -9` at 04:44 on 23 Dec. The log says `resumed run workflow_run_c49fa66c-...: skipped 1 finished step, re-running edit#1` ([the night](#the-23-dec-night)) |
+| Tools together                     |     20 | Every code edit in a target repo is a Tirion call, and the Warden merges only after it reads `OK` from SonarQube a second time ([`warden.ts`](src/application/warden.ts))                                                                                    |
+| Would a real team leave it running |     20 | 26 h 31 min unattended on 24 real repos, 6 of them never merged ([every run](#every-run-added-up)), and a written list of [what went wrong](#what-went-wrong-and-what-i-changed)                                                                             |
+| Demo video                         |     10 | [Watch it](https://youtu.be/H6POpT4Hd7M): [Tirion at work](https://youtu.be/H6POpT4Hd7M?t=60), [the gate](https://youtu.be/H6POpT4Hd7M?t=99), [pull the plug](https://youtu.be/H6POpT4Hd7M?t=124), [the morning report](https://youtu.be/H6POpT4Hd7M?t=157)  |
+
+1. Open [`runs/2026-12-19/runs/http-server-live/2026-12-19.md`](runs/2026-12-19/runs/http-server-live/2026-12-19.md). It is the morning report for the repo where the gate failed twice and passed on the third pass. The same report is also a newspaper page, [`2026-12-19.html`](runs/2026-12-19/runs/http-server-live/2026-12-19.html). Download it and open it in a browser; it needs no network.
 2. Open [alienx5499/http-server#1](https://github.com/alienx5499/http-server/pull/1). The PR body lists every changed pin, and the Warden's comments show each gate result.
 3. Open [alienx5499/mime#1](https://github.com/alienx5499/mime/pull/1). It is still open: the gate failed all 5 passes on new-code coverage, so Geranos did not merge it.
 4. Read [`runs/2026-12-19/proofs/20261219-194248-done/night-live.log`](runs/2026-12-19/proofs/20261219-194248-done/night-live.log). It has one start and one end line per repo, from 13:24:37 to 19:42:48 IST.
