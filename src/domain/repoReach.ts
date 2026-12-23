@@ -1,3 +1,4 @@
+import type { MorningReport } from "./morningReport";
 import { plural } from "./reportStory";
 
 /** How widely each repo is used, as read from GitHub and npm; it is not part of any night's ledger. */
@@ -15,6 +16,22 @@ function reachOf(reach: RepoReach, repo: string) {
   const found = reach.repos[repo];
   if (!found) throw new Error(`no stars and downloads recorded for ${repo}`);
   return found;
+}
+
+/** Front page order: merged repos first, then the stopped ones, each group with the most stars first. */
+export function frontOrder<T extends { report: MorningReport }>(
+  edition: readonly T[],
+  reach: RepoReach,
+): T[] {
+  const ranked = edition.map((x) => {
+    const repo = x.report.repos[0];
+    return {
+      x,
+      merged: repo?.outcome === "merged" ? 1 : 0,
+      stars: repo ? reachOf(reach, repo.repo).stars : 0,
+    };
+  });
+  return ranked.sort((a, b) => b.merged - a.merged || b.stars - a.stars).map(({ x }) => x);
 }
 
 export function reachLine(reach: RepoReach, repo: string): string {

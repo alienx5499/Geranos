@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { MorningReport } from "../src/domain/morningReport";
-import type { RepoReach } from "../src/domain/repoReach";
+import { frontOrder, type RepoReach } from "../src/domain/repoReach";
 import { renderHtml } from "../src/domain/reportHtml";
 import { pageName, sitePage } from "../src/domain/reportSite";
 import { renderIndex } from "../src/domain/reportSiteFront";
@@ -36,12 +36,12 @@ const all = await Promise.all(
   }),
 );
 const runs = all.flat();
-const edition = latestPerRepo(runs);
+const reach: RepoReach = await Bun.file(join(runsDir, "repo-reach.json")).json();
+const edition = frontOrder(latestPerRepo(runs), reach);
 const shown = new Set(edition);
 const ranAgain = new Set(runs.filter((x) => !shown.has(x)).map((x) => x.report.repos[0]?.repo))
   .size;
 const reports = edition.map((x) => x.report);
-const reach: RepoReach = await Bun.file(join(runsDir, "repo-reach.json")).json();
 const facts = { reach, ranAgain };
 
 // name -> every file one report writes

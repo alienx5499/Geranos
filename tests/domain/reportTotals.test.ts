@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { MorningReport, RepoReport } from "../../src/domain/morningReport";
+import { frontOrder } from "../../src/domain/repoReach";
 import { outcomeText } from "../../src/domain/reportText";
 import { latestPerRepo, nightTotals } from "../../src/domain/reportTotals";
 import { REPORT } from "../support/morning";
@@ -39,8 +40,8 @@ describe("a repo stopped by a failed step", () => {
   });
 });
 
-describe("latestPerRepo", () => {
-  test("keeps the later folder's report when a repo ran twice", () => {
+describe("the edition", () => {
+  test("keeps a repo's latest run, then lists merged repos by stars and the stopped ones last", () => {
     const runs = [
       { run: "2026-12-23", report: on("2026-12-23", "a/b", 1) },
       { run: "2026-12-23-full", report: on("2026-12-23", "a/b", 2) },
@@ -48,5 +49,19 @@ describe("latestPerRepo", () => {
     ];
     const kept = latestPerRepo(runs);
     expect(kept.map((x) => x.run)).toEqual(["2026-12-19", "2026-12-23-full"]);
+
+    const stars = { "a/b": 5, "c/d": 9, "e/stopped": 99 };
+    const reach = {
+      starsOn: "2026-12-23",
+      week: { from: "2026-12-15", to: "2026-12-21" },
+      repos: Object.fromEntries(
+        Object.entries(stars).map(([npm, n]) => [npm, { stars: n, npm, weeklyDownloads: 1 }]),
+      ),
+    };
+    const failed = on("2026-12-23", "e/stopped");
+    const [x] = failed.repos as [RepoReport];
+    const stopped = { ...failed, repos: [{ ...x, outcome: "tests-failed" as const }] };
+    const front = frontOrder([{ report: stopped }, ...[...kept].reverse()], reach);
+    expect(front.map((e) => e.report.repos[0]?.repo)).toEqual(["c/d", "a/b", "e/stopped"]);
   });
 });
