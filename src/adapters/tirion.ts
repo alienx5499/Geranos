@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { EditTask, Worker } from "../application/ports";
 import { redact } from "../domain/redact";
@@ -7,6 +7,7 @@ import { agentEnv, gitControlSnapshot, safeGit } from "./agentGuard";
 import { findAgentConfig, quarantineAgentConfig, restoreAgentConfig } from "./agentQuarantine";
 import { assertPassTrusted } from "./passTrust";
 import { type RunProcess, runProcess } from "./process";
+import { sha256 } from "./sha256";
 import { failureText, interpretTirion, permissionLines } from "./tirionResult";
 
 // `--prompt` treats a leading @ as a file, / as a slash command and ! as a shell line run outside the sandbox.
@@ -193,8 +194,17 @@ export const tirionWorker = (
     await mkdir(resultDir, { recursive: true });
     // a result left by a killed earlier run of this pass must not be read as this run's
     await rm(resultFile, { force: true });
-    const head = await headOf(run, worktree);
-    const control = await gitControlSnapshot(worktree);
+    const gitState = async () => ({
+      head: await headOf(run, worktree),
+      control: sha256(await gitControlSnapshot(worktree)),
+    });
+    // kept until a pass is trusted: a retry or a restart must not take what the last try left as its start
+    const baseline = join(resultDir, ".baseline");
+    const kept = await readFile(baseline, "utf8").catch(() => null);
+    const start = kept
+      ? (JSON.parse(kept) as Awaited<ReturnType<typeof gitState>>)
+      : await gitState();
+    if (!kept) await writeFile(baseline, JSON.stringify(start));
     // a sibling of the worktree: outside it, and on the same volume so rename keeps every byte
     const quarantine = `${worktree}.geranos-quarantine`;
     const parked = await quarantineAgentConfig(worktree, quarantine);
@@ -236,12 +246,13 @@ export const tirionWorker = (
     if (outcome.result.approvalBypass)
       throw new Error("tirion: an approval was skipped (approval_bypass); the pass is not trusted");
     // a hook or config line written by the agent would run on the host at the Warden's commit
-    if ((await gitControlSnapshot(worktree)) !== control)
+    const now = await gitState();
+    if (now.control !== start.control)
       throw new Error(
         "tirion: the Worker changed .git/config or .git/hooks; the pass is not trusted",
       );
     // Tirion's workspace access lets it commit; only the Warden may, so a moved HEAD fails the pass.
-    if ((await headOf(run, worktree)) !== head)
+    if (now.head !== start.head)
       throw new Error("tirion: the Worker made a git commit (HEAD moved); only the Warden commits");
     const status = await safeGit(run, worktree, ["status", "--porcelain=v1", "-z", "-uall"]);
     if (status === null) throw new Error("tirion: git status failed");
@@ -255,6 +266,7 @@ export const tirionWorker = (
       asks,
       pins: task.edits,
     });
+    await rm(baseline, { force: true });
     return {
       changed,
       vortex: outcome.result.vortex,
