@@ -8,6 +8,14 @@ export interface StepEnv {
 }
 const OFFLINE: StepEnv = { network: "none", env: [] };
 
+/** A repo's own scripts may call `pnpm` or `yarn` by name; the image has only corepack, so its shims go on PATH. */
+const WITH_SHIMS = [
+  "sh",
+  "-c",
+  'mkdir -p /tmp/bin && corepack enable --install-directory /tmp/bin && PATH="/tmp/bin:$PATH" exec "$@"',
+  "sh",
+];
+
 /** How a Node major is provided and how a command runs on it. */
 export interface NodeRunner {
   prepare(major: number): string[];
@@ -81,6 +89,7 @@ export const dockerNode = (image = pinnedNode): NodeRunner => ({
     "COREPACK_HOME=/cache/corepack",
     ...step.env.flatMap((e) => ["-e", e]),
     image(major),
+    ...(cmd[0] === "corepack" ? WITH_SHIMS : []),
     ...cmd,
   ],
   // Killing the docker CLI after a timeout leaves the container running.

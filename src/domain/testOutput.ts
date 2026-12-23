@@ -85,7 +85,7 @@ export function tailLines(text: string, n: number): string {
 }
 
 const STALE_LOCKFILE = [
-  /ERR_PNPM_OUTDATED_LOCKFILE/,
+  /ERR_PNPM_(?:FROZEN_LOCKFILE_WITH_)?OUTDATED_LOCKFILE/,
   /npm ci` can only install packages when your package\.json and package-lock\.json/,
   /lockfile needs to be updated/i,
   // yarn 2+ under --immutable

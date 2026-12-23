@@ -180,3 +180,6 @@ describe("failingTests with a linter in the test script", () => {
     expect(failingTests("✖  104:10  Unexpected any")).toEqual(["104:10  Unexpected any"]);
   });
 });
+
+test("pnpm's longer name for a stale lockfile counts too", () =>
+  expect(staleLockfile("Error: ERR_PNPM_FROZEN_LOCKFILE_WITH_OUTDATED_LOCKFILE")).toBe(true));

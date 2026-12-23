@@ -85,6 +85,33 @@ describe("dockerNode", () => {
   });
 });
 
+describe("corepack tools", () => {
+  test("a script that calls pnpm itself finds it: the shims go on PATH inside the container", () => {
+    const a = dockerNode().argv(24, ["corepack", "pnpm", "run", "build"], "/tmp/x", "geranos-a");
+    expect(a.slice(-8, -5)).toEqual([
+      "sh",
+      "-c",
+      'mkdir -p /tmp/bin && corepack enable --install-directory /tmp/bin && PATH="/tmp/bin:$PATH" exec "$@"',
+    ]);
+    expect(a.slice(-5)).toEqual(["sh", "corepack", "pnpm", "run", "build"]);
+  });
+});
+
+describe("leftovers", () => {
+  const filters = (repo: string) =>
+    dockerNode()
+      .leftovers(repo)
+      .filter((a) => a.startsWith("name="));
+  const finds = (repo: string, name: string) =>
+    filters(repo).some((f) => new RegExp(f.slice("name=".length)).test(name));
+  test("finds this repo's containers from any earlier run, and no other repo's", () => {
+    for (const step of ["install", "rebuild", "relock", "build", "test"])
+      expect(finds("o/r", containerName("o/r", step, 1766490000000))).toBe(true);
+    expect(finds("o/r", containerName("o/r-2", "test", 1766490000000))).toBe(false);
+    expect(finds("o/r", "someone-elses-db")).toBe(false);
+  });
+});
+
 describe("containerName", () => {
   test("lowercase, allowed characters only, geranos- prefix", () => {
     const name = containerName("Org/Repo.Name", "install", 2);
