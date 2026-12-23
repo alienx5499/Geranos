@@ -95,15 +95,17 @@ export const dockerNode = (image = pinnedNode): NodeRunner => ({
   // Killing the docker CLI after a timeout leaves the container running.
   cleanup: (name) => ["docker", "rm", "-f", name],
   // the same holds for a kill -9 of Geranos: the restart must not install beside a container still at work
-  leftovers: (repo) => [
-    "docker",
-    "ps",
-    "-aq",
-    ...CONTAINER_STEPS.flatMap((step) => [
-      "--filter",
-      `name=^${containerName(repo, step, Date.now()).replace(/\d+$/, "[0-9]+")}$`,
-    ]),
-  ],
+  leftovers: (repo) => {
+    const now = Date.now();
+    const anyTime = (step: string) =>
+      `${containerName(repo, step, now).slice(0, -String(now).length)}[0-9]+`;
+    return [
+      "docker",
+      "ps",
+      "-aq",
+      ...CONTAINER_STEPS.flatMap((step) => ["--filter", `name=^${anyTime(step)}$`]),
+    ];
+  },
 });
 
 /** Every step that runs in a container of its own. */
