@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-23",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 0,
+    "blocked": 1,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 2,
+    "changed": 2,
+    "merged": 0
+  },
+  "gateBlocked": [
+    {
+      "repo": "sindresorhus/ow",
+      "reason": "gate status ERROR: 1 failed conditions, 0 new issues"
+    }
+  ],
+  "deadFor": [
+    {
+      "major": 20,
+      "eol": "2026-04-30",
+      "days": 237
+    }
+  ],
+  "untrusted": [],
+  "caught": [
+    "sindresorhus/ow: the Verifier caught 4 failing tests on pass 1: source/utils/match-shape.ts:73:23  This assertion is unnecessary since it does not change the type of the expression.             @typescript-eslint/no-unnecessary-type-assertion, source/utils/match-shape.ts:126:23  This assertion is unnecessary since it does not change the type of the expression.             @typescript-eslint/no-unnecessary-type-assertion, test/optional.ts:26:6   This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion, source/predicates/string.ts:104:10  This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion",
+    "sindresorhus/ow: the Verifier caught 1 failing test on pass 2: source/predicates/string.ts:104:10  This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion",
+    "sindresorhus/ow: gate pass 1 failed on: new_coverage is 75.0, limit 80",
+    "sindresorhus/ow: gate pass 2 failed on: new_coverage is 23.1, limit 80",
+    "sindresorhus/ow: gate pass 3 failed on: new_coverage is 23.1, limit 80"
+  ],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "sindresorhus/ow",
+      "outcome": "gate-blocked",
+      "moves": [
+        {
+          "file": ".github/workflows/main.yml",
+          "line": 14,
+          "major": 20,
+          "from": "20",
+          "to": "24",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 26,
+          "major": 20,
+          "from": ">=20",
+          "to": ">=24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "failing": [
+            "source/utils/match-shape.ts:73:23  This assertion is unnecessary since it does not change the type of the expression.             @typescript-eslint/no-unnecessary-type-assertion",
+            "source/utils/match-shape.ts:126:23  This assertion is unnecessary since it does not change the type of the expression.             @typescript-eslint/no-unnecessary-type-assertion",
+            "test/optional.ts:26:6   This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion",
+            "source/predicates/string.ts:104:10  This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion"
+          ]
+        },
+        {
+          "attempt": 2,
+          "passed": false,
+          "failing": [
+            "source/predicates/string.ts:104:10  This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion"
+          ]
+        },
+        {
+          "attempt": 3,
+          "passed": true,
+          "failing": []
+        },
+        {
+          "attempt": 4,
+          "passed": true,
+          "failing": []
+        },
+        {
+          "attempt": 5,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "ERROR",
+          "passed": false,
+          "reason": "gate status ERROR: 1 failed conditions, 0 new issues",
+          "failedConditions": [
+            "new_coverage is 75.0, limit 80"
+          ],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        },
+        {
+          "attempt": 2,
+          "status": "ERROR",
+          "passed": false,
+          "reason": "gate status ERROR: 1 failed conditions, 0 new issues",
+          "failedConditions": [
+            "new_coverage is 23.1, limit 80"
+          ],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        },
+        {
+          "attempt": 3,
+          "status": "ERROR",
+          "passed": false,
+          "reason": "gate status ERROR: 1 failed conditions, 0 new issues",
+          "failedConditions": [
+            "new_coverage is 23.1, limit 80"
+          ],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/ow/pull/1",
+      "merge": null,
+      "workerPasses": 5,
+      "handBacks": 4,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [],
+      "otherFiles": []
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

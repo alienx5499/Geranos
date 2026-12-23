@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-23",
+  "target": 24,
+  "counts": {
+    "repos": 1,
+    "merged": 1,
+    "blocked": 0,
+    "nothingToDo": 0,
+    "unfinished": 0
+  },
+  "pins": {
+    "planned": 4,
+    "changed": 4,
+    "merged": 4
+  },
+  "gateBlocked": [],
+  "deadFor": [
+    {
+      "major": 16,
+      "eol": "2023-09-11",
+      "days": 1199
+    },
+    {
+      "major": 14,
+      "eol": "2023-04-30",
+      "days": 1333
+    }
+  ],
+  "untrusted": [
+    "peers/peerjs-server: the install added 1 package the old lockfile did not have; review them: undici-types"
+  ],
+  "caught": [
+    "peers/peerjs-server: the Verifier caught 2 failing tests on pass 1: __test__/services/checkBrokenConnections/index.spec.ts, CheckBrokenConnections › should remove client after 1 ping"
+  ],
+  "stubs": [],
+  "repos": [
+    {
+      "repo": "peers/peerjs-server",
+      "outcome": "merged",
+      "moves": [
+        {
+          "file": ".github/workflows/node.js.yml",
+          "line": 17,
+          "major": 16,
+          "from": "[16.x, 18.x, 20.x]",
+          "to": "[24.x]",
+          "changed": true
+        },
+        {
+          "file": ".github/workflows/prettier.yml",
+          "line": 16,
+          "major": 16,
+          "from": "16",
+          "to": "24",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 54,
+          "major": 14,
+          "from": ">=14",
+          "to": ">=24",
+          "changed": true
+        },
+        {
+          "file": "package.json",
+          "line": 98,
+          "major": 14,
+          "from": "^14.18.33",
+          "to": "^24",
+          "changed": true
+        }
+      ],
+      "deadLeft": [],
+      "tests": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "failing": [
+            "__test__/services/checkBrokenConnections/index.spec.ts",
+            "CheckBrokenConnections › should remove client after 1 ping"
+          ]
+        },
+        {
+          "attempt": 2,
+          "passed": true,
+          "failing": []
+        }
+      ],
+      "gates": [
+        {
+          "attempt": 1,
+          "status": "OK",
+          "passed": true,
+          "reason": "",
+          "failedConditions": [],
+          "fixed": [],
+          "introduced": [],
+          "unchanged": []
+        }
+      ],
+      "pr": "https://github.com/alienx5499/peerjs-server/pull/2",
+      "merge": {
+        "merged": true,
+        "reason": null
+      },
+      "workerPasses": 2,
+      "handBacks": 1,
+      "rerunAfterKill": 0,
+      "lastStep": "report#1 done",
+      "failure": null,
+      "vortex": [],
+      "asks": [],
+      "newPackages": [
+        "undici-types"
+      ],
+      "otherFiles": [
+        {
+          "file": ".devcontainer/devcontainer.json",
+          "reason": "image moved from `typescript-node:0-18` to `typescript-node:1-24-bookworm`."
+        },
+        {
+          "file": "Dockerfile",
+          "reason": "base images moved from `node:18.20.8` to `node:24` and `node:24-alpine`."
+        },
+        {
+          "file": "package-lock.json",
+          "reason": "kept in line with the `@types/node` `^24` and `engines >=24` pins, with `@types/node` 24.19.5 and its `undici-types` dependency. I couldn't run `npm install` offline to regenerate it, so I checked ..."
+        },
+        {
+          "file": "src/services/checkBrokenConnections/index.ts",
+          "reason": "the fixed-cadence scheduling fix described above."
+        }
+      ]
+    }
+  ],
+  "crew": "Built by Tirion with Claude (claude-sonnet-5-5), run by Omega."
+}

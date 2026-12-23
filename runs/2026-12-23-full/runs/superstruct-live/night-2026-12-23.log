@@ -1,0 +1,23 @@
+2026-12-23T08:46:52Z night: started on ianstormtaylor/superstruct, target Node 24, live; Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.
+2026-12-23T08:46:52Z ianstormtaylor/superstruct survey#1 Surveyor: started
+2026-12-23T08:46:52Z ianstormtaylor/superstruct survey#1 Surveyor: done, 3 dead pins, target Node 24
+2026-12-23T08:46:52Z ianstormtaylor/superstruct edit#1 Worker: started
+2026-12-23T08:47:42Z ianstormtaylor/superstruct edit#1 Worker: done, changed .github/workflows/ci.yml, package.json, tsconfig.json, .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-8be4ff38aabd15d2, $0.15
+2026-12-23T08:47:42Z ianstormtaylor/superstruct verify#1 Verifier: started
+2026-12-23T08:49:04Z ianstormtaylor/superstruct verify#1 Verifier: done, tests failed: test: src/structs/refinements.ts(119,10): error TS2365: Operator '<=' cannot be applied to types 'number' and '(T & number) | (T & Date)'., test: src/structs/refinements.ts(119,26): error TS2365: Operator '<=' cannot be applied to types '(T & number) | (T & Date)' and 'number'.
+2026-12-23T08:49:04Z ianstormtaylor/superstruct edit#2 Worker: started
+2026-12-23T08:49:21Z ianstormtaylor/superstruct edit#2 Worker: done, changed .github/workflows/ci.yml, package.json, src/structs/refinements.ts, tsconfig.json, .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-e65f52f3f5c06284, $0.09
+2026-12-23T08:49:21Z ianstormtaylor/superstruct verify#2 Verifier: started
+2026-12-23T08:50:00Z ianstormtaylor/superstruct verify#2 Verifier: done, tests passed
+2026-12-23T08:50:00Z ianstormtaylor/superstruct open-pr#1 Warden: started
+2026-12-23T08:50:13Z ianstormtaylor/superstruct open-pr#1 Warden: done, PR https://github.com/alienx5499/superstruct/pull/4
+2026-12-23T08:50:13Z ianstormtaylor/superstruct gate#1 Warden: started
+2026-12-23T08:50:14Z ianstormtaylor/superstruct PR 4 SonarQube: no analysis yet
+2026-12-23T08:51:52Z ianstormtaylor/superstruct gate#1 Warden: still working, 1 min so far
+2026-12-23T08:53:18Z ianstormtaylor/superstruct PR 4 SonarQube: analysis of the pushed commit, gate OK, waited 3 min
+2026-12-23T08:53:25Z ianstormtaylor/superstruct gate#1 Warden: done, gate OK; fixed 0, introduced 0, unchanged 0
+2026-12-23T08:53:25Z ianstormtaylor/superstruct merge#1 Warden: started
+2026-12-23T08:53:31Z ianstormtaylor/superstruct merge#1 Warden: done, merged
+2026-12-23T08:53:31Z ianstormtaylor/superstruct report#1 Scribe: started
+2026-12-23T08:53:31Z ianstormtaylor/superstruct report#1 Scribe: done, merged
+2026-12-23T08:53:31Z night: finished: ianstormtaylor/superstruct succeeded

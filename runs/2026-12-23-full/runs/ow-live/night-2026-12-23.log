@@ -1,0 +1,49 @@
+2026-12-23T09:41:58Z night: started on sindresorhus/ow, target Node 24, live; Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.
+2026-12-23T09:41:58Z sindresorhus/ow survey#1 Surveyor: started
+2026-12-23T09:41:58Z sindresorhus/ow survey#1 Surveyor: done, 2 dead pins, target Node 24
+2026-12-23T09:41:58Z sindresorhus/ow edit#1 Worker: started
+2026-12-23T09:42:22Z sindresorhus/ow edit#1 Worker: done, changed .github/workflows/main.yml, package.json, .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-d9e234e7c757d441, $0.09
+2026-12-23T09:42:22Z sindresorhus/ow verify#1 Verifier: started
+2026-12-23T09:43:54Z sindresorhus/ow verify#1 Verifier: done, tests failed: source/utils/match-shape.ts:73:23  This assertion is unnecessary since it does not change the type of the expression.             @typescript-eslint/no-unnecessary-type-assertion, source/utils/match-shape.ts:126:23  This assertion is unnecessary since it does not change the type of the expression.             @typescript-eslint/no-unnecessary-type-assertion, test/optional.ts:26:6   This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion, source/predicates/string.ts:104:10  This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion
+2026-12-23T09:43:54Z sindresorhus/ow edit#2 Worker: started
+2026-12-23T09:44:41Z sindresorhus/ow edit#2 Worker: done, changed .github/workflows/main.yml, package.json, source/predicates/string.ts, source/utils/match-shape.ts, test/optional.ts, .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-47f22e1748cd3461, $0.17
+2026-12-23T09:44:41Z sindresorhus/ow verify#2 Verifier: started
+2026-12-23T09:45:13Z sindresorhus/ow verify#2 Verifier: done, tests failed: source/predicates/string.ts:104:10  This assertion is unnecessary since the receiver accepts the original type of the expression.  @typescript-eslint/no-unnecessary-type-assertion
+2026-12-23T09:45:13Z sindresorhus/ow edit#3 Worker: started
+2026-12-23T09:45:40Z sindresorhus/ow edit#3 Worker: done, changed .github/workflows/main.yml, package.json, source/predicates/string.ts, source/utils/match-shape.ts, test/optional.ts, .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-dd5da4932554a310, $0.10
+2026-12-23T09:45:40Z sindresorhus/ow verify#3 Verifier: started
+2026-12-23T09:46:19Z sindresorhus/ow verify#3 Verifier: done, tests passed
+2026-12-23T09:46:19Z sindresorhus/ow open-pr#1 Warden: started
+2026-12-23T09:46:29Z sindresorhus/ow open-pr#1 Warden: done, PR https://github.com/alienx5499/ow/pull/1
+2026-12-23T09:46:29Z sindresorhus/ow gate#1 Warden: started
+2026-12-23T09:46:30Z sindresorhus/ow PR 1 SonarQube: no analysis yet
+2026-12-23T09:46:57Z sindresorhus/ow gate#1 Warden: still working, 0 min so far
+2026-12-23T09:48:32Z sindresorhus/ow PR 1 SonarQube: analysis of the pushed commit, gate ERROR, waited 2 min
+2026-12-23T09:48:38Z sindresorhus/ow gate#1 Warden: done, gate status ERROR: 1 failed conditions, 0 new issues; fixed 0, introduced 0, unchanged 0; failed: new_coverage is 75.0, limit 80; handed back to Worker
+2026-12-23T09:48:38Z sindresorhus/ow edit#4 Worker: started
+2026-12-23T09:49:31Z sindresorhus/ow edit#4 Worker: done, changed test/optional.ts, .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-d9f20b51792ac44a, $0.20
+2026-12-23T09:49:31Z sindresorhus/ow verify#4 Verifier: started
+2026-12-23T09:50:05Z sindresorhus/ow verify#4 Verifier: done, tests passed
+2026-12-23T09:50:05Z sindresorhus/ow open-pr#2 Warden: started
+2026-12-23T09:50:13Z sindresorhus/ow open-pr#2 Warden: done, PR https://github.com/alienx5499/ow/pull/1
+2026-12-23T09:50:13Z sindresorhus/ow gate#2 Warden: started
+2026-12-23T09:50:14Z sindresorhus/ow PR 1 SonarQube: analysis is of commit e72ce86, not the pushed b710a65
+2026-12-23T09:51:57Z sindresorhus/ow gate#2 Warden: still working, 1 min so far
+2026-12-23T09:52:16Z sindresorhus/ow PR 1 SonarQube: analysis of the pushed commit, gate ERROR, waited 2 min
+2026-12-23T09:52:24Z sindresorhus/ow gate#2 Warden: done, gate status ERROR: 1 failed conditions, 0 new issues; fixed 0, introduced 0, unchanged 0; failed: new_coverage is 23.1, limit 80; handed back to Worker
+2026-12-23T09:52:24Z sindresorhus/ow edit#5 Worker: started
+2026-12-23T09:52:48Z sindresorhus/ow edit#5 Worker: done, changed .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-e86d9beb4deda5fa, $0.09
+2026-12-23T09:52:48Z sindresorhus/ow verify#5 Verifier: started
+2026-12-23T09:53:20Z sindresorhus/ow verify#5 Verifier: done, tests passed
+2026-12-23T09:53:20Z sindresorhus/ow open-pr#3 Warden: started
+2026-12-23T09:53:28Z sindresorhus/ow open-pr#3 Warden: done, PR https://github.com/alienx5499/ow/pull/1
+2026-12-23T09:53:28Z sindresorhus/ow gate#3 Warden: started
+2026-12-23T09:53:28Z sindresorhus/ow PR 1 SonarQube: analysis is of commit b710a65, not the pushed 23cddbe
+2026-12-23T09:55:30Z sindresorhus/ow PR 1 SonarQube: analysis of the pushed commit, gate ERROR, waited 2 min
+2026-12-23T09:55:37Z sindresorhus/ow gate#3 Warden: done, gate status ERROR: 1 failed conditions, 0 new issues; fixed 0, introduced 0, unchanged 0; failed: new_coverage is 23.1, limit 80; handed back to Worker
+2026-12-23T09:55:37Z sindresorhus/ow report#1 Scribe: started
+2026-12-23T09:55:37Z sindresorhus/ow report#1 Scribe: done, gate-blocked
+2026-12-23T09:55:37Z night: finished: sindresorhus/ow succeeded
+2026-12-23T09:59:24Z night: started on sindresorhus/ow, target Node 24, live; Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.
+2026-12-23T09:59:24Z night: sindresorhus/ow finished in an earlier run; not run again
+2026-12-23T09:59:24Z night: finished: sindresorhus/ow succeeded

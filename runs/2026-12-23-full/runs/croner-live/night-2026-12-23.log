@@ -1,0 +1,14 @@
+2026-12-23T09:55:39Z night: started on Hexagon/croner, target Node 24, live; Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.
+2026-12-23T09:55:39Z Hexagon/croner survey#1 Surveyor: started
+2026-12-23T09:55:39Z Hexagon/croner survey#1 Surveyor: done, 2 dead pins, target Node 24
+2026-12-23T09:55:39Z Hexagon/croner edit#1 Worker: started
+2026-12-23T09:56:04Z Hexagon/croner edit#1 Worker: done, changed .github/workflows/test.yml, CONTRIBUTING.md, README.md, package.json, .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-3db7c17ddc21c9a7, $0.10
+2026-12-23T09:56:04Z Hexagon/croner verify#1 Verifier: started
+2026-12-23T09:56:24Z Hexagon/croner verify#1 Verifier: FAILED, verify: package-lock.json fetches from npm.jsr.io; only the npm and yarn registries are trusted
+2026-12-23T09:56:24Z night: finished: Hexagon/croner failed
+2026-12-23T09:59:25Z night: started on Hexagon/croner, target Node 24, live; Built by Tirion with Claude (claude-sonnet-5-5), run by Omega.
+2026-12-23T09:59:25Z Hexagon/croner survey#1 Surveyor: already done before the restart, not run again (2 dead pins, target Node 24)
+2026-12-23T09:59:25Z Hexagon/croner edit#1 Worker: already done before the restart, not run again (changed .github/workflows/test.yml, CONTRIBUTING.md, README.md, package.json, .github/workflows/sonarqube.yml, sonar-project.properties; Tirion session geranos-3db7c17ddc21c9a7, $0.10)
+2026-12-23T09:59:25Z Hexagon/croner verify#1 Verifier: started
+2026-12-23T09:59:25Z Hexagon/croner verify#1 Verifier: FAILED, verify: package-lock.json fetches from npm.jsr.io; only the npm and yarn registries are trusted
+2026-12-23T09:59:25Z night: finished: Hexagon/croner failed
